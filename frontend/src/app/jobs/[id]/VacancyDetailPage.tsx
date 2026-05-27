@@ -18,6 +18,7 @@ import {
   formatVacancySalary
 } from "@/entities/vacancy/model/format";
 import { getApiErrorMessage, getApiErrorStatus } from "@/shared/api/error";
+import { useT } from "@/shared/i18n";
 import { Badge, Button, Card, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
 
 import styles from "./VacancyDetailPage.module.scss";
@@ -34,6 +35,7 @@ function splitText(value: string | undefined, fallback: string): string[] {
 }
 
 export function VacancyDetailPage() {
+  const t = useT();
   const params = useParams<{ id: string }>();
   const vacancyID = params?.id ?? "";
   const { data: vacancy, isLoading, error, refetch } = useGetVacancyQuery(vacancyID, {
@@ -103,11 +105,11 @@ export function VacancyDetailPage() {
     return (
       <div className={`container ${styles.page}`}>
         <EmptyState
-          title="Vacancy not found"
-          description="This job may have been unpublished or the link may be incorrect."
+          title={t.jobs.vacancy.vacancyNotFound}
+          description={t.jobs.vacancy.vacancyNotFoundDesc}
           action={
             <Link className={styles.linkButton} href="/jobs">
-              Back to jobs
+              {t.jobs.vacancy.backToJobs}
             </Link>
           }
         />
@@ -119,11 +121,11 @@ export function VacancyDetailPage() {
     return (
       <div className={`container ${styles.page}`}>
         <ErrorState
-          title="Vacancy unavailable"
-          message={error ? getApiErrorMessage(error) : "The vacancy could not be found."}
+          title={t.jobs.vacancy.vacancyUnavailable}
+          message={error ? getApiErrorMessage(error) : t.jobs.vacancy.vacancyCouldNotLoad}
           action={
             <Button type="button" variant="secondary" onClick={() => refetch()}>
-              Retry
+              {t.jobs.vacancy.retry}
             </Button>
           }
         />
@@ -132,10 +134,10 @@ export function VacancyDetailPage() {
   }
 
   const location = formatVacancyLocation(vacancy);
-  const salary = formatVacancySalary(vacancy) ?? "Salary not listed";
-  const responsibilities = splitText(vacancy.description, "Role responsibilities are not listed yet.");
-  const requirements = splitText(vacancy.requirements, "Requirements are not listed yet.");
-  const benefits = splitText(vacancy.benefits, "Benefits are not listed yet.");
+  const salary = formatVacancySalary(vacancy) ?? t.jobs.vacancy.locationNotListed;
+  const responsibilities = splitText(vacancy.description, `${vacancy.company.name} ${t.jobs.vacancy.hiringFor}`);
+  const requirements = splitText(vacancy.requirements, t.jobs.vacancy.requirements);
+  const benefits = splitText(vacancy.benefits, t.jobs.vacancy.benefits);
 
   return (
     <div className={`container ${styles.page}`}>
@@ -144,30 +146,30 @@ export function VacancyDetailPage() {
           <Card className={styles.summaryCard}>
             <h1>{vacancy.title}</h1>
             <p>
-              {vacancy.company.name} · {location} · Posted {formatPublishedDate(vacancy.publishedAt)}
+              {vacancy.company.name} · {location} · {t.jobs.vacancy.posted} {formatPublishedDate(vacancy.publishedAt)}
             </p>
             <div className={styles.factGrid}>
               <div>
-                <span>Salary</span>
+                <span>{t.jobs.vacancy.salary}</span>
                 <strong>{salary}</strong>
               </div>
               <div>
-                <span>Type</span>
+                <span>{t.jobs.vacancy.type}</span>
                 <strong>{formatVacancyEnum(vacancy.employmentType)}</strong>
               </div>
               <div>
-                <span>Level</span>
+                <span>{t.jobs.vacancy.level}</span>
                 <strong>{formatVacancyEnum(vacancy.seniorityLevel)}</strong>
               </div>
               <div>
-                <span>Workplace</span>
+                <span>{t.jobs.vacancy.workplace}</span>
                 <strong>{formatVacancyEnum(vacancy.workplaceType)}</strong>
               </div>
             </div>
 
             {applySuccess ? (
               <div className={styles.successNotice}>
-                Application submitted successfully. The employer has received your resume.
+                {t.jobs.vacancy.applicationSuccess}
               </div>
             ) : null}
 
@@ -178,11 +180,11 @@ export function VacancyDetailPage() {
             {isCandidate && !applySuccess && !hasApplied ? (
               showApplyForm ? (
                 <div className={styles.applyForm}>
-                  <label htmlFor="cover_letter">Cover letter (optional)</label>
+                  <label htmlFor="cover_letter">{t.jobs.vacancy.coverLetterLabel}</label>
                   <textarea
                     id="cover_letter"
                     className={styles.coverLetterInput}
-                    placeholder="Tell the employer why you are a good fit..."
+                    placeholder={t.jobs.vacancy.coverLetterPlaceholder}
                     value={coverLetter}
                     onChange={(e) => setCoverLetter(e.target.value)}
                     rows={4}
@@ -194,21 +196,21 @@ export function VacancyDetailPage() {
                       loading={applyState.isLoading}
                       onClick={handleApply}
                     >
-                      Submit application
+                      {t.jobs.vacancy.submitApplication}
                     </Button>
                     <Button
                       type="button"
                       variant="secondary"
                       onClick={() => { setShowApplyForm(false); setApplyError(""); }}
                     >
-                      Cancel
+                      {t.jobs.vacancy.cancel}
                     </Button>
                   </div>
                 </div>
               ) : (
                 <div className={styles.applyActions}>
                   <Button type="button" onClick={() => setShowApplyForm(true)}>
-                    Apply now
+                    {t.jobs.vacancy.applyNow}
                   </Button>
                   {isCandidate ? (
                     <Button
@@ -217,7 +219,7 @@ export function VacancyDetailPage() {
                       loading={isSavePending}
                       onClick={handleSaveToggle}
                     >
-                      {isSaved ? "Saved" : "Save job"}
+                      {isSaved ? t.jobs.vacancy.saved : t.jobs.vacancy.saveJob}
                     </Button>
                   ) : null}
                 </div>
@@ -226,7 +228,7 @@ export function VacancyDetailPage() {
 
             {isCandidate && (applySuccess || hasApplied) ? (
               <div className={styles.applyActions}>
-                <span className={styles.appliedBadge}>Applied</span>
+                <span className={styles.appliedBadge}>{t.jobs.vacancy.applied}</span>
                 {isCandidate ? (
                   <Button
                     type="button"
@@ -234,7 +236,7 @@ export function VacancyDetailPage() {
                     loading={isSavePending}
                     onClick={handleSaveToggle}
                   >
-                    {isSaved ? "Saved" : "Save job"}
+                    {isSaved ? t.jobs.vacancy.saved : t.jobs.vacancy.saveJob}
                   </Button>
                 ) : null}
               </div>
@@ -243,38 +245,38 @@ export function VacancyDetailPage() {
             {!isAuthenticated ? (
               <div className={styles.applyActions}>
                 <Link className={styles.linkButton} href="/auth/sign-in">
-                  Sign in to apply
+                  {t.jobs.vacancy.signInToApply}
                 </Link>
               </div>
             ) : null}
           </Card>
 
           <Card className={styles.contentCard}>
-            <h2>Overview</h2>
-            <p>{vacancy.description || `${vacancy.company.name} is hiring for this role.`}</p>
+            <h2>{t.jobs.vacancy.overview}</h2>
+            <p>{vacancy.description || `${vacancy.company.name} ${t.jobs.vacancy.hiringFor}`}</p>
 
-            <h2>Responsibilities</h2>
+            <h2>{t.jobs.vacancy.responsibilities}</h2>
             {responsibilities.map((item) => (
               <div className={styles.infoPill} key={`responsibility-${item}`}>
                 {item}
               </div>
             ))}
 
-            <h2>Requirements</h2>
+            <h2>{t.jobs.vacancy.requirements}</h2>
             {requirements.map((item) => (
               <div className={styles.infoPill} key={`requirement-${item}`}>
                 {item}
               </div>
             ))}
 
-            <h2>Benefits</h2>
+            <h2>{t.jobs.vacancy.benefits}</h2>
             <div className={styles.inlineBadges}>
               {benefits.map((item) => (
                 <Badge key={`benefit-${item}`}>{item}</Badge>
               ))}
             </div>
 
-            <h2>Skills</h2>
+            <h2>{t.jobs.vacancy.skills}</h2>
             <div className={styles.inlineBadges}>
               <Badge tone="primary">{formatVacancyEnum(vacancy.seniorityLevel)}</Badge>
               <Badge>{formatVacancyEnum(vacancy.employmentType)}</Badge>
@@ -285,16 +287,16 @@ export function VacancyDetailPage() {
 
         <aside className={styles.sidebar}>
           <Card className={styles.sideCard}>
-            <h2>Company info</h2>
+            <h2>{t.jobs.vacancy.companyInfo}</h2>
             <div className={styles.companyBox}>
               <strong>{vacancy.company.name}</strong>
-              <span>{[vacancy.company.city, vacancy.company.country].filter(Boolean).join(", ") || "Location not listed"}</span>
+              <span>{[vacancy.company.city, vacancy.company.country].filter(Boolean).join(", ") || t.jobs.vacancy.locationNotListed}</span>
             </div>
           </Card>
 
           {similarJobs.length > 0 ? (
             <Card className={styles.sideCard}>
-              <h2>Similar jobs</h2>
+              <h2>{t.jobs.vacancy.similarJobs}</h2>
               {similarJobs.map((sj) => (
                 <div className={styles.similarCard} key={sj.id}>
                   <strong>{sj.title}</strong>

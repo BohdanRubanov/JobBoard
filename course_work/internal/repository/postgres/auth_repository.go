@@ -25,10 +25,6 @@ type SessionRepository struct {
 	pool *pgxpool.Pool
 }
 
-type PasswordResetTokenRepository struct {
-	pool *pgxpool.Pool
-}
-
 type EmailVerificationTokenRepository struct {
 	pool *pgxpool.Pool
 }
@@ -43,10 +39,6 @@ func NewUserRepository(pool *pgxpool.Pool) *UserRepository {
 
 func NewSessionRepository(pool *pgxpool.Pool) *SessionRepository {
 	return &SessionRepository{pool: pool}
-}
-
-func NewPasswordResetTokenRepository(pool *pgxpool.Pool) *PasswordResetTokenRepository {
-	return &PasswordResetTokenRepository{pool: pool}
 }
 
 func NewEmailVerificationTokenRepository(pool *pgxpool.Pool) *EmailVerificationTokenRepository {
@@ -64,12 +56,11 @@ INSERT INTO users (
 	password_hash,
 	role,
 	status,
-	google_subject_id,
 	avatar_file_id,
 	avatar_url,
 	email_verified_at,
 	last_login_at
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 RETURNING id, created_at, updated_at;
 `
 
@@ -80,7 +71,6 @@ RETURNING id, created_at, updated_at;
 		user.PasswordHash,
 		user.Role,
 		user.Status,
-		user.GoogleSubjectID,
 		user.AvatarFileID,
 		nullIfEmpty(user.AvatarURL),
 		user.EmailVerifiedAt,
@@ -89,9 +79,6 @@ RETURNING id, created_at, updated_at;
 	if err != nil {
 		if isUniqueViolation(err, "users_email_key") {
 			return apperrors.Conflict("email is already taken")
-		}
-		if isUniqueViolation(err, "users_google_subject_id_key") {
-			return apperrors.Conflict("google account is already linked")
 		}
 
 		return fmt.Errorf("create user: %w", err)
@@ -108,7 +95,6 @@ SELECT
 	u.password_hash,
 	u.role,
 	u.status,
-	u.google_subject_id,
 	u.avatar_file_id,
 	COALESCE(u.avatar_url, ''),
 	af.id,
@@ -132,38 +118,6 @@ WHERE u.email = $1;
 	return scanUser(db.QuerierFromContext(ctx, r.pool).QueryRow(ctx, query, email))
 }
 
-func (r *UserRepository) GetByGoogleSubjectID(ctx context.Context, googleSubjectID string) (*domain.User, error) {
-	const query = `
-SELECT
-	u.id,
-	u.email,
-	u.password_hash,
-	u.role,
-	u.status,
-	u.google_subject_id,
-	u.avatar_file_id,
-	COALESCE(u.avatar_url, ''),
-	af.id,
-	af.owner_user_id,
-	COALESCE(af.original_name, ''),
-	COALESCE(af.stored_name, ''),
-	COALESCE(af.storage_path, ''),
-	COALESCE(af.mime_type, ''),
-	af.size_bytes,
-	COALESCE(af.purpose, ''),
-	af.created_at,
-	u.email_verified_at,
-	u.last_login_at,
-	u.created_at,
-	u.updated_at
-FROM users u
-LEFT JOIN files af ON af.id = u.avatar_file_id
-WHERE u.google_subject_id = $1;
-`
-
-	return scanUser(db.QuerierFromContext(ctx, r.pool).QueryRow(ctx, query, googleSubjectID))
-}
-
 func (r *UserRepository) GetByID(ctx context.Context, userID uuid.UUID) (*domain.User, error) {
 	const query = `
 SELECT
@@ -172,7 +126,6 @@ SELECT
 	u.password_hash,
 	u.role,
 	u.status,
-	u.google_subject_id,
 	u.avatar_file_id,
 	COALESCE(u.avatar_url, ''),
 	af.id,
@@ -231,26 +184,6 @@ WHERE id = $1;
 		return apperrors.NotFound("user not found")
 	}
 
-	return nil
-}
-
-func (r *UserRepository) UpdateGoogleSubjectID(ctx context.Context, userID uuid.UUID, googleSubjectID string) error {
-	const query = `
-UPDATE users
-SET google_subject_id = $2, updated_at = NOW()
-WHERE id = $1;
-`
-
-	tag, err := db.QuerierFromContext(ctx, r.pool).Exec(ctx, query, userID, googleSubjectID)
-	if err != nil {
-		if isUniqueViolation(err, "users_google_subject_id_key") {
-			return apperrors.Conflict("google account is already linked")
-		}
-		return fmt.Errorf("update google subject id: %w", err)
-	}
-	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("user not found")
-	}
 	return nil
 }
 
@@ -480,71 +413,6 @@ WHERE user_id = $1
 	return nil
 }
 
-func (r *PasswordResetTokenRepository) Create(ctx context.Context, token *domain.PasswordResetToken) error {
-	const query = `
-INSERT INTO password_reset_tokens (
-	user_id,
-	token_hash,
-	expires_at,
-	used_at
-) VALUES ($1, $2, $3, $4)
-RETURNING id, created_at;
-`
-
-	err := db.QuerierFromContext(ctx, r.pool).QueryRow(
-		ctx,
-		query,
-		token.UserID,
-		token.TokenHash,
-		token.ExpiresAt,
-		token.UsedAt,
-	).Scan(&token.ID, &token.CreatedAt)
-	if err != nil {
-		if isUniqueViolation(err, "password_reset_tokens_token_hash_key") {
-			return apperrors.Conflict("password reset token conflict")
-		}
-
-		return fmt.Errorf("create password reset token: %w", err)
-	}
-
-	return nil
-}
-
-func (r *PasswordResetTokenRepository) GetByTokenHash(ctx context.Context, tokenHash string) (*domain.PasswordResetToken, error) {
-	const query = `
-SELECT
-	id,
-	user_id,
-	token_hash,
-	expires_at,
-	used_at,
-	created_at
-FROM password_reset_tokens
-WHERE token_hash = $1;
-`
-
-	return scanPasswordResetToken(db.QuerierFromContext(ctx, r.pool).QueryRow(ctx, query, tokenHash))
-}
-
-func (r *PasswordResetTokenRepository) MarkUsed(ctx context.Context, tokenID uuid.UUID, usedAt time.Time) error {
-	const query = `
-UPDATE password_reset_tokens
-SET used_at = $2
-WHERE id = $1;
-`
-
-	tag, err := db.QuerierFromContext(ctx, r.pool).Exec(ctx, query, tokenID, usedAt)
-	if err != nil {
-		return fmt.Errorf("mark password reset token used: %w", err)
-	}
-
-	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("password reset token not found")
-	}
-
-	return nil
-}
-
 func (r *EmailVerificationTokenRepository) Create(ctx context.Context, token *domain.EmailVerificationToken) error {
 	const query = `
 INSERT INTO email_verification_tokens (
@@ -591,11 +459,29 @@ WHERE token_hash = $1;
 	return scanEmailVerificationToken(db.QuerierFromContext(ctx, r.pool).QueryRow(ctx, query, tokenHash))
 }
 
+func (r *EmailVerificationTokenRepository) GetByTokenHashForUpdate(ctx context.Context, tokenHash string) (*domain.EmailVerificationToken, error) {
+	const query = `
+SELECT
+	id,
+	user_id,
+	token_hash,
+	expires_at,
+	used_at,
+	created_at
+FROM email_verification_tokens
+WHERE token_hash = $1
+FOR UPDATE;
+`
+
+	return scanEmailVerificationToken(db.QuerierFromContext(ctx, r.pool).QueryRow(ctx, query, tokenHash))
+}
+
 func (r *EmailVerificationTokenRepository) MarkUsed(ctx context.Context, tokenID uuid.UUID, usedAt time.Time) error {
 	const query = `
 UPDATE email_verification_tokens
 SET used_at = $2
-WHERE id = $1;
+WHERE id = $1
+  AND used_at IS NULL;
 `
 
 	tag, err := db.QuerierFromContext(ctx, r.pool).Exec(ctx, query, tokenID, usedAt)
@@ -764,7 +650,6 @@ func scanUser(scanner userScanner) (*domain.User, error) {
 	var user domain.User
 	var emailVerifiedAt pgtype.Timestamptz
 	var lastLoginAt pgtype.Timestamptz
-	var googleSubjectID pgtype.Text
 	var avatarFileID pgtype.UUID
 	var fileID pgtype.UUID
 	var fileOwnerUserID pgtype.UUID
@@ -778,7 +663,6 @@ func scanUser(scanner userScanner) (*domain.User, error) {
 		&user.PasswordHash,
 		&user.Role,
 		&user.Status,
-		&googleSubjectID,
 		&avatarFileID,
 		&user.AvatarURL,
 		&fileID,
@@ -802,9 +686,6 @@ func scanUser(scanner userScanner) (*domain.User, error) {
 		return nil, fmt.Errorf("scan user: %w", err)
 	}
 
-	if googleSubjectID.Valid {
-		user.GoogleSubjectID = &googleSubjectID.String
-	}
 	user.AvatarFileID = uuidPtrFromPGUUID(avatarFileID)
 	if fileID.Valid {
 		user.AvatarFile = &avatarFile
@@ -858,29 +739,6 @@ func scanSession(scanner sessionScanner) (*domain.Session, error) {
 	session.RevokedAt = timestamptzPtr(revokedAt)
 
 	return &session, nil
-}
-
-func scanPasswordResetToken(scanner sessionScanner) (*domain.PasswordResetToken, error) {
-	var token domain.PasswordResetToken
-	var usedAt pgtype.Timestamptz
-
-	if err := scanner.Scan(
-		&token.ID,
-		&token.UserID,
-		&token.TokenHash,
-		&token.ExpiresAt,
-		&usedAt,
-		&token.CreatedAt,
-	); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, apperrors.NotFound("password reset token not found")
-		}
-
-		return nil, fmt.Errorf("scan password reset token: %w", err)
-	}
-
-	token.UsedAt = timestamptzPtr(usedAt)
-	return &token, nil
 }
 
 func scanEmailVerificationToken(scanner sessionScanner) (*domain.EmailVerificationToken, error) {

@@ -39,7 +39,9 @@ The API listens on `http://localhost:8080`; the frontend expects `NEXT_PUBLIC_AP
 
 Optional local feature configuration:
 
-- `GOOGLE_CLIENT_ID`: Google Identity Services OAuth client ID. Required for `/api/v1/auth/google`; the frontend must use the same value as `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+- `FRONTEND_URL`: public frontend origin used in email links, default `http://localhost:3000`.
+- `EMAIL_ADAPTER`: use `log` for local stub logging or `smtp` to send real emails.
+- `EMAIL_FROM`, `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_USER`, `EMAIL_SMTP_PASSWORD`: SMTP settings used when `EMAIL_ADAPTER=smtp`.
 - `TWO_FACTOR_ISSUER`: issuer label used in TOTP authenticator apps.
 - `TWO_FACTOR_TEMP_TOKEN_TTL`: short lifetime for password-login 2FA challenge tokens, default `5m`.
 
@@ -80,7 +82,6 @@ Resume upload accepts PDF, DOCX, and TXT files up to 5MB. Avatar upload accepts 
 
 ## Feature endpoints
 
-- Google OAuth: `POST /api/v1/auth/google` with a verified Google ID token credential.
 - Two-factor authentication: `/api/v1/security/2fa/status`, `/setup`, `/enable`, `/disable`, plus `POST /api/v1/auth/2fa/verify` for login challenges.
 - Interviews: recruiters can create, update, and cancel interviews for owned applications; candidates can view their own scheduled interviews.
 - CSV export: `GET /api/v1/vacancies/:id/applicants/export.csv` downloads applicants for recruiter-owned vacancies.

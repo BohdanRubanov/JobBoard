@@ -1,22 +1,27 @@
+"use client";
+
 import { Suspense } from "react";
 
 import { AuthCard, AuthPageGate, AuthSplitScreen, SignUpForm } from "@/features/auth/ui";
+import { useT } from "@/shared/i18n";
 import { Loader } from "@/shared/ui";
 
 export default function SignUpPage() {
+  const t = useT();
+
   return (
     <AuthPageGate>
       <AuthSplitScreen
-        title="Create your account and start applying faster"
-        description="Build a trusted profile once, then use it across every application."
+        title={t.auth.signUp.heroTitle}
+        description={t.auth.signUp.heroDesc}
         benefits={[
-          { title: "Saved jobs", description: "Keep interesting roles organized." },
-          { title: "Resume profile", description: "Reuse your details across applications." },
-          { title: "Application tracking", description: "Follow each role from one place." }
+          { title: t.auth.signUp.benefit1Title, description: t.auth.signUp.benefit1Desc },
+          { title: t.auth.signUp.benefit2Title, description: t.auth.signUp.benefit2Desc },
+          { title: t.auth.signUp.benefit3Title, description: t.auth.signUp.benefit3Desc }
         ]}
       >
-        <AuthCard title="Create account" description="Join as a candidate or employer.">
-          <Suspense fallback={<Loader label="Loading sign up" />}>
+        <AuthCard title={t.auth.signUp.cardTitle} description={t.auth.signUp.cardDesc}>
+          <Suspense fallback={<Loader label={t.auth.loadingSignUp} />}>
             <SignUpForm />
           </Suspense>
         </AuthCard>

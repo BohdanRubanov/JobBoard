@@ -45,10 +45,17 @@ services:
       HTTP_BODY_LIMIT_BYTES: 6291456
       MIGRATIONS_DIR: /app/migrations
       FILE_STORAGE_DIR: /app/storage/uploads
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-only-change-me}
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-http://localhost:3000}
       REDIS_ENABLED: "true"
       REDIS_ADDR: redis:6379
+      EMAIL_ADAPTER: ${EMAIL_ADAPTER:-log}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@example.local}
+      EMAIL_SMTP_HOST: ${EMAIL_SMTP_HOST:-}
+      EMAIL_SMTP_PORT: ${EMAIL_SMTP_PORT:-587}
+      EMAIL_SMTP_USER: ${EMAIL_SMTP_USER:-}
+      EMAIL_SMTP_PASSWORD: ${EMAIL_SMTP_PASSWORD:-}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
     volumes:
       - file_storage:/app/storage/uploads

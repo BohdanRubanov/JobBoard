@@ -39,10 +39,7 @@ type ApiErrorResponse = {
 const PUBLIC_ENDPOINTS = new Set([
   "register",
   "login",
-  "googleAuth",
   "verifyTwoFactorLogin",
-  "forgotPassword",
-  "resetPassword",
   "verifyEmail",
   "listVacancies",
   "getVacancy",

@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useLanguage } from "@/shared/i18n";
+
 import styles from "./LanguageSelector.module.scss";
 
 const LANGUAGES = [
-  { code: "en", label: "English" },
-  { code: "uk", label: "Українська" }
+  { code: "en" as const, label: "English" },
+  { code: "uk" as const, label: "Українська" }
 ];
-
-const STORAGE_KEY = "preferred_language";
 
 function GlobeIcon() {
   return (
@@ -29,10 +29,7 @@ function ChevronDownIcon() {
 }
 
 export function LanguageSelector() {
-  const [lang, setLang] = useState<string>(() => {
-    if (typeof window === "undefined") return "en";
-    return localStorage.getItem(STORAGE_KEY) ?? "en";
-  });
+  const { lang, setLang } = useLanguage();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -47,9 +44,8 @@ export function LanguageSelector() {
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [open]);
 
-  function selectLang(code: string) {
+  function selectLang(code: "en" | "uk") {
     setLang(code);
-    localStorage.setItem(STORAGE_KEY, code);
     setOpen(false);
   }
 

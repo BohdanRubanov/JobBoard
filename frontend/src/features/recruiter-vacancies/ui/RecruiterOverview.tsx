@@ -5,12 +5,14 @@ import Image from "next/image";
 import { useListRecruiterVacanciesQuery } from "@/entities/vacancy/api/vacanciesApi";
 import { formatVacancyEnum } from "@/entities/vacancy/model/format";
 import { designAssets, wideIllustrationSize } from "@/shared/config/designAssets";
+import { useT } from "@/shared/i18n";
 import { Badge, Button, Card, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
 import { getApiErrorMessage } from "@/shared/api/error";
 
 import styles from "./VacancyManagement.module.scss";
 
 export function RecruiterOverview() {
+  const t = useT();
   const { data, isLoading, error, refetch } = useListRecruiterVacanciesQuery({ limit: 100, sort: "updated_desc" });
 
   if (isLoading) {
@@ -24,7 +26,7 @@ export function RecruiterOverview() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>Retry</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
   }
 
   const vacancies = data?.items ?? [];
@@ -38,9 +40,9 @@ export function RecruiterOverview() {
     <div className={styles.stack}>
       <section className={styles.recruiterHero}>
         <div>
-          <span>Hiring command center</span>
-          <h2>Manage vacancies, applicants, and hiring momentum.</h2>
-          <p>Use one dashboard to understand live roles, pipeline pressure, and where your recruiting workflow needs attention.</p>
+          <span>{t.recruiter.dashboard.heroLabel}</span>
+          <h2>{t.recruiter.dashboard.heroTitle}</h2>
+          <p>{t.recruiter.dashboard.heroDesc}</p>
         </div>
         <Image
           src={designAssets.recruiterDashboard}
@@ -51,50 +53,50 @@ export function RecruiterOverview() {
       </section>
       <div className={styles.facts}>
         <div className={styles.fact}>
-          <span>Vacancies</span>
+          <span>{t.recruiter.stats.vacancies}</span>
           <strong>{vacancies.length}</strong>
         </div>
         <div className={styles.fact}>
-          <span>Published</span>
+          <span>{t.recruiter.stats.published}</span>
           <strong>{published}</strong>
         </div>
         <div className={styles.fact}>
-          <span>Drafts</span>
+          <span>{t.recruiter.stats.drafts}</span>
           <strong>{draft}</strong>
         </div>
         <div className={styles.fact}>
-          <span>Applicants</span>
+          <span>{t.recruiter.stats.applicants}</span>
           <strong>{totalApplicants}</strong>
         </div>
         <div className={styles.fact}>
-          <span>Closed roles</span>
+          <span>{t.recruiter.stats.closedRoles}</span>
           <strong>{closed}</strong>
-          <small>Roles no longer visible to candidates.</small>
+          <small>{t.recruiter.stats.closedRolesNote}</small>
         </div>
       </div>
       <Card className={styles.quickPanel}>
         {vacancies.length === 0 ? (
           <EmptyState
-            title="No vacancies yet"
-            description="Create your first draft vacancy to start recruiting."
-            action={<Button href="/recruiter/vacancies/create">Create vacancy</Button>}
+            title={t.recruiter.noVacancies.title}
+            description={t.recruiter.noVacancies.desc}
+            action={<Button href="/recruiter/vacancies/create">{t.recruiter.noVacancies.createVacancy}</Button>}
           />
         ) : (
           <>
             <div>
-              <h2>Quick actions</h2>
-              <p>Review job posts, open applicant lists, or create a new vacancy.</p>
+              <h2>{t.recruiter.quickActions.title}</h2>
+              <p>{t.recruiter.quickActions.desc}</p>
             </div>
             <div className={styles.quickActions}>
-              <Button href="/recruiter/vacancies">Manage vacancies</Button>
-              <Button href="/recruiter/vacancies/create" variant="secondary">Create vacancy</Button>
+              <Button href="/recruiter/vacancies">{t.recruiter.quickActions.manageVacancies}</Button>
+              <Button href="/recruiter/vacancies/create" variant="secondary">{t.recruiter.quickActions.createVacancy}</Button>
             </div>
           </>
         )}
       </Card>
       {topVacancies.length > 0 ? (
         <section className={styles.panel}>
-          <h2>Vacancy performance</h2>
+          <h2>{t.recruiter.vacancyPerformance.title}</h2>
           <div className={styles.cards}>
             {topVacancies.map((vacancy) => (
               <article key={vacancy.id} className={styles.performanceCard}>
@@ -104,10 +106,10 @@ export function RecruiterOverview() {
                     {formatVacancyEnum(vacancy.status ?? "draft")}
                   </Badge>
                 </div>
-                <strong>{vacancy.applicantCount ?? 0} applicants</strong>
+                <strong>{vacancy.applicantCount ?? 0} {t.recruiter.vacancyPerformance.applicantsLabel}</strong>
                 <div className={styles.rowActions}>
-                  <Button href={`/recruiter/vacancies/${vacancy.id}/applicants`} size="sm" variant="secondary">Applicants</Button>
-                  <Button href={`/recruiter/vacancies/${vacancy.id}`} size="sm">Preview</Button>
+                  <Button href={`/recruiter/vacancies/${vacancy.id}/applicants`} size="sm" variant="secondary">{t.recruiter.vacancyPerformance.viewApplicants}</Button>
+                  <Button href={`/recruiter/vacancies/${vacancy.id}`} size="sm">{t.recruiter.vacancyPerformance.preview}</Button>
                 </div>
               </article>
             ))}

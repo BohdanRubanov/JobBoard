@@ -14,6 +14,7 @@ import {
 } from "@/entities/application/api/applicationsApi";
 import { getApiErrorMessage, getApiErrorStatus } from "@/shared/api/error";
 import { getApiBaseUrl } from "@/shared/config/env";
+import { useT } from "@/shared/i18n";
 import { Badge, Button, EmptyState, ErrorState, Modal, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
@@ -107,6 +108,7 @@ function InterviewModal({
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
+  const t = useT();
   const [scheduleInterview, scheduleState] = useScheduleInterviewMutation();
   const [updateInterview, updateState] = useUpdateInterviewMutation();
   const [scheduledAt, setScheduledAt] = useState(() => toLocalDateTimeValue(interview?.scheduled_at ?? new Date(Date.now() + 24 * 60 * 60 * 1000)));
@@ -120,7 +122,7 @@ function InterviewModal({
     setError("");
     const parsedDate = new Date(scheduledAt);
     if (Number.isNaN(parsedDate.getTime()) || parsedDate <= new Date()) {
-      setError("Choose a future date and time.");
+      setError(t.recruiter.applicationDetail.interviewModal.chooseFuture);
       return;
     }
 
@@ -135,10 +137,10 @@ function InterviewModal({
     try {
       if (interview) {
         await updateInterview({ id: interview.id, applicationId, body }).unwrap();
-        onSaved("Interview updated.");
+        onSaved(t.recruiter.applicationDetail.interviewModal.updated);
       } else {
         await scheduleInterview({ applicationId, body }).unwrap();
-        onSaved("Interview scheduled.");
+        onSaved(t.recruiter.applicationDetail.interviewModal.scheduled);
       }
       onClose();
     } catch (err) {
@@ -149,41 +151,45 @@ function InterviewModal({
   const saving = scheduleState.isLoading || updateState.isLoading;
 
   return (
-    <Modal open={open} title={interview ? "Reschedule interview" : "Schedule interview"} onClose={saving ? () => undefined : onClose}>
+    <Modal
+      open={open}
+      title={interview ? t.recruiter.applicationDetail.interviewModal.rescheduleTitle : t.recruiter.applicationDetail.interviewModal.scheduleTitle}
+      onClose={saving ? () => undefined : onClose}
+    >
       <div className={styles.modalGrid}>
         <label>
-          <span>Date and time</span>
+          <span>{t.recruiter.applicants.scheduleModal.dateTime}</span>
           <input type="datetime-local" value={scheduledAt} onChange={(event) => setScheduledAt(event.target.value)} />
         </label>
         <label>
-          <span>Duration</span>
+          <span>{t.recruiter.applicants.scheduleModal.duration}</span>
           <select value={duration} onChange={(event) => setDuration(event.target.value)}>
-            <option value="30">30 minutes</option>
-            <option value="45">45 minutes</option>
-            <option value="60">60 minutes</option>
-            <option value="90">90 minutes</option>
+            <option value="30">{t.recruiter.applicants.scheduleModal.min30}</option>
+            <option value="45">{t.recruiter.applicants.scheduleModal.min45}</option>
+            <option value="60">{t.recruiter.applicants.scheduleModal.min60}</option>
+            <option value="90">{t.recruiter.applicants.scheduleModal.min90}</option>
           </select>
         </label>
         <label>
-          <span>Location</span>
-          <input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Office address or phone" />
+          <span>{t.recruiter.applicants.scheduleModal.location}</span>
+          <input value={location} onChange={(event) => setLocation(event.target.value)} placeholder={t.recruiter.applicants.scheduleModal.locationPlaceholder} />
         </label>
         <label>
-          <span>Meeting link</span>
-          <input value={meetingUrl} onChange={(event) => setMeetingUrl(event.target.value)} placeholder="https://meet.example.com/..." />
+          <span>{t.recruiter.applicants.scheduleModal.meetingLink}</span>
+          <input value={meetingUrl} onChange={(event) => setMeetingUrl(event.target.value)} placeholder={t.recruiter.applicants.scheduleModal.meetingLinkPlaceholder} />
         </label>
         <label className={styles.full}>
-          <span>Notes</span>
+          <span>{t.recruiter.applicants.scheduleModal.notes}</span>
           <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} />
         </label>
       </div>
       {error ? <div className={styles.errorNotice}>{error}</div> : null}
       <div className={styles.modalActions}>
         <Button type="button" variant="secondary" disabled={saving} onClick={onClose}>
-          Cancel
+          {t.recruiter.applicants.scheduleModal.cancel}
         </Button>
         <Button type="button" loading={saving} onClick={handleSave}>
-          {interview ? "Save changes" : "Schedule interview"}
+          {interview ? t.recruiter.applicationDetail.interviewModal.saveChanges : t.recruiter.applicants.scheduleModal.schedule}
         </Button>
       </div>
     </Modal>
@@ -191,6 +197,7 @@ function InterviewModal({
 }
 
 function ApplicantDetailContent({ id }: { id: string }) {
+  const t = useT();
   const { data: app, isLoading, error, refetch } = useGetRecruiterApplicationQuery(id);
   const [changeStage, changeStageState] = useChangeApplicationStageMutation();
   const [rejectApp, rejectState] = useRejectApplicationMutation();
@@ -217,11 +224,11 @@ function ApplicantDetailContent({ id }: { id: string }) {
   if (getApiErrorStatus(error) === 404) {
     return (
       <EmptyState
-        title="Application not found"
-        description="This application may have been removed."
+        title={t.recruiter.applicationDetail.notFound}
+        description={t.recruiter.applicationDetail.notFoundDesc}
         action={
           <Button type="button" variant="secondary" onClick={() => history.back()}>
-            Go back
+            {t.recruiter.applicationDetail.goBack}
           </Button>
         }
       />
@@ -231,8 +238,8 @@ function ApplicantDetailContent({ id }: { id: string }) {
   if (error || !app) {
     return (
       <ErrorState
-        message={error ? getApiErrorMessage(error) : "Application could not be loaded."}
-        action={<Button onClick={() => refetch()}>Retry</Button>}
+        message={error ? getApiErrorMessage(error) : t.recruiter.applicationDetail.couldNotLoad}
+        action={<Button onClick={() => refetch()}>{t.common.retry}</Button>}
       />
     );
   }
@@ -243,7 +250,7 @@ function ApplicantDetailContent({ id }: { id: string }) {
     setActionSuccess("");
     try {
       await changeStage({ id, stage: selectedStage }).unwrap();
-      setActionSuccess(`Stage updated to ${formatStage(selectedStage)}.`);
+      setActionSuccess(`${t.recruiter.applicationDetail.stageUpdatedPrefix} ${formatStage(selectedStage)}.`);
       setShowStageModal(false);
     } catch (err) {
       setActionError(getApiErrorMessage(err));
@@ -255,7 +262,7 @@ function ApplicantDetailContent({ id }: { id: string }) {
     setActionSuccess("");
     try {
       await rejectApp({ id, reason: rejectReason }).unwrap();
-      setActionSuccess("Application rejected.");
+      setActionSuccess(t.recruiter.applicationDetail.appRejected);
       setShowRejectModal(false);
     } catch (err) {
       setActionError(getApiErrorMessage(err));
@@ -267,7 +274,7 @@ function ApplicantDetailContent({ id }: { id: string }) {
     setActionSuccess("");
     try {
       await cancelInterview({ id: interview.id, applicationId: id }).unwrap();
-      setActionSuccess("Interview cancelled.");
+      setActionSuccess(t.recruiter.applicationDetail.interviewCancelled);
     } catch (err) {
       setActionError(getApiErrorMessage(err));
     }
@@ -287,8 +294,8 @@ function ApplicantDetailContent({ id }: { id: string }) {
       <section className={styles.panel}>
         <div className={styles.header}>
           <div>
-            <h2>{candidateName || "Unknown candidate"}</h2>
-            <p className={styles.subtle}>{app.candidate.current_title || "No title"}</p>
+            <h2>{candidateName || t.recruiter.applicationDetail.unknownCandidate}</h2>
+            <p className={styles.subtle}>{app.candidate.current_title || t.recruiter.applicationDetail.noTitle}</p>
             {(app.candidate.city || app.candidate.country) ? (
               <p className={styles.subtle}>
                 {[app.candidate.city, app.candidate.country].filter(Boolean).join(", ")}
@@ -300,43 +307,43 @@ function ApplicantDetailContent({ id }: { id: string }) {
       </section>
 
       <section className={styles.panel}>
-        <h3>Application details</h3>
+        <h3>{t.recruiter.applicationDetail.appDetails}</h3>
         <div className={styles.facts}>
           <div className={styles.fact}>
-            <span>Applied for</span>
+            <span>{t.recruiter.applicationDetail.appliedFor}</span>
             <strong>{app.vacancy.title}</strong>
           </div>
           <div className={styles.fact}>
-            <span>Applied on</span>
+            <span>{t.recruiter.applicationDetail.appliedOn}</span>
             <strong>{formatDate(app.applied_at)}</strong>
           </div>
           {app.reviewed_at ? (
             <div className={styles.fact}>
-              <span>Reviewed</span>
+              <span>{t.recruiter.applicationDetail.reviewed}</span>
               <strong>{formatDate(app.reviewed_at)}</strong>
             </div>
           ) : null}
           <div className={styles.fact}>
-            <span>Status</span>
+            <span>{t.recruiter.applicationDetail.status}</span>
             <strong style={{ textTransform: "capitalize" }}>{app.status}</strong>
           </div>
         </div>
       </section>
 
       <section className={styles.panel}>
-        <h3>Contact and resume</h3>
+        <h3>{t.recruiter.applicationDetail.contactAndResume}</h3>
         <div className={styles.facts}>
           <div className={styles.fact}>
-            <span>Email</span>
-            <strong>{app.candidate.email || "Not available"}</strong>
+            <span>{t.recruiter.applicationDetail.email}</span>
+            <strong>{app.candidate.email || t.recruiter.applicationDetail.notAvailable}</strong>
           </div>
           <div className={styles.fact}>
-            <span>Phone</span>
-            <strong>{app.candidate.phone || "Not available"}</strong>
+            <span>{t.recruiter.applicationDetail.phone}</span>
+            <strong>{app.candidate.phone || t.recruiter.applicationDetail.notAvailable}</strong>
           </div>
           <div className={styles.fact}>
-            <span>Resume</span>
-            <strong>{app.resume_file?.original_name ?? "No resume attached"}</strong>
+            <span>{t.recruiter.applicationDetail.resume}</span>
+            <strong>{app.resume_file?.original_name ?? t.recruiter.applicationDetail.noResumeAttached}</strong>
           </div>
         </div>
         {app.resume_file ? (
@@ -346,30 +353,30 @@ function ApplicantDetailContent({ id }: { id: string }) {
             onClick={() => {
               setDownloadError("");
               downloadResume(app.resume_file!.id, app.resume_file!.original_name).catch((requestError: unknown) => {
-                setDownloadError(requestError instanceof Error ? requestError.message : "Resume download failed.");
+                setDownloadError(t.recruiter.applicants.resumeDownloadFailed);
               });
             }}
           >
-            Download resume
+            {t.recruiter.applicationDetail.downloadResume}
           </Button>
         ) : null}
         {downloadError ? <div className={styles.errorNotice}>{downloadError}</div> : null}
       </section>
 
       <section className={styles.panel}>
-        <h3>Skills</h3>
+        <h3>{t.recruiter.applicationDetail.skills}</h3>
         {app.candidate.skills && app.candidate.skills.length > 0 ? (
           <div className={styles.pills}>
             {app.candidate.skills.map((skill) => <span key={skill.id}>{skill.name}</span>)}
           </div>
         ) : (
-          <p className={styles.subtle}>No skills added by candidate yet.</p>
+          <p className={styles.subtle}>{t.recruiter.applicationDetail.noSkillsFromCandidate}</p>
         )}
       </section>
 
       {app.cover_letter ? (
         <section className={styles.panel}>
-          <h3>Cover letter</h3>
+          <h3>{t.recruiter.applicationDetail.coverLetter}</h3>
           <p className={styles.coverLetter}>{app.cover_letter}</p>
         </section>
       ) : null}
@@ -377,12 +384,12 @@ function ApplicantDetailContent({ id }: { id: string }) {
       <section className={styles.panel}>
         <div className={styles.sectionHeader}>
           <div>
-            <h3>Interviews</h3>
-            <p className={styles.subtle}>Scheduled meetings with this applicant.</p>
+            <h3>{t.recruiter.applicationDetail.interviews}</h3>
+            <p className={styles.subtle}>{t.recruiter.applicationDetail.scheduledMeetings}</p>
           </div>
           {!isFinalized ? (
             <Button type="button" size="sm" onClick={() => setInterviewTarget(null)}>
-              Schedule interview
+              {t.recruiter.applicationDetail.scheduleInterviewBtn}
             </Button>
           ) : null}
         </div>
@@ -398,7 +405,7 @@ function ApplicantDetailContent({ id }: { id: string }) {
                     {interview.location ? <p>{interview.location}</p> : null}
                     {interview.meeting_url ? (
                       <a href={interview.meeting_url} target="_blank" rel="noreferrer">
-                        Meeting link
+                        {t.recruiter.applicationDetail.meetingLink}
                       </a>
                     ) : null}
                     {interview.notes ? <p className={styles.interviewNotes}>{interview.notes}</p> : null}
@@ -406,7 +413,7 @@ function ApplicantDetailContent({ id }: { id: string }) {
                   {canChange ? (
                     <div className={styles.interviewActions}>
                       <Button type="button" size="sm" variant="secondary" onClick={() => setInterviewTarget(interview)}>
-                        Reschedule
+                        {t.recruiter.applicationDetail.reschedule}
                       </Button>
                       <Button
                         type="button"
@@ -415,7 +422,7 @@ function ApplicantDetailContent({ id }: { id: string }) {
                         loading={cancelState.isLoading}
                         onClick={() => handleCancelInterview(interview)}
                       >
-                        Cancel
+                        {t.common.cancel}
                       </Button>
                     </div>
                   ) : null}
@@ -424,29 +431,29 @@ function ApplicantDetailContent({ id }: { id: string }) {
             })}
           </div>
         ) : (
-          <p className={styles.subtle}>No interviews scheduled yet.</p>
+          <p className={styles.subtle}>{t.recruiter.applicationDetail.noInterviewsYet}</p>
         )}
       </section>
 
       <div className={styles.actions}>
-        <Button href={`/recruiter/vacancies/${app.vacancy_id}/applicants`} variant="secondary">Back to applicants</Button>
+        <Button href={`/recruiter/vacancies/${app.vacancy_id}/applicants`} variant="secondary">{t.recruiter.applicationDetail.backToApplicants}</Button>
         {!isFinalized ? (
           <>
             <Button
               type="button"
               onClick={() => { setSelectedStage(app.stage); setShowStageModal(true); }}
             >
-              Change stage
+              {t.recruiter.applicationDetail.changeStage}
             </Button>
             <Button type="button" variant="secondary" onClick={() => setInterviewTarget(null)}>
-              Schedule interview
+              {t.recruiter.applicationDetail.scheduleInterviewBtn}
             </Button>
             <Button
               type="button"
               variant="danger"
               onClick={() => setShowRejectModal(true)}
             >
-              Reject
+              {t.recruiter.applicationDetail.reject}
             </Button>
           </>
         ) : null}
@@ -454,7 +461,7 @@ function ApplicantDetailContent({ id }: { id: string }) {
 
       <Modal
         open={showStageModal}
-        title="Change application stage"
+        title={t.recruiter.applicationDetail.stageModal.title}
         onClose={() => setShowStageModal(false)}
       >
         <div className={styles.stageSelect}>
@@ -471,7 +478,7 @@ function ApplicantDetailContent({ id }: { id: string }) {
         </div>
         <div className={styles.modalActions}>
           <Button type="button" variant="secondary" onClick={() => setShowStageModal(false)}>
-            Cancel
+            {t.common.cancel}
           </Button>
           <Button
             type="button"
@@ -479,32 +486,32 @@ function ApplicantDetailContent({ id }: { id: string }) {
             disabled={!selectedStage || selectedStage === app.stage}
             onClick={handleChangeStage}
           >
-            Update stage
+            {t.recruiter.applicationDetail.stageModal.update}
           </Button>
         </div>
       </Modal>
 
       <Modal
         open={showRejectModal}
-        title="Reject application?"
+        title={t.recruiter.applicationDetail.rejectModal.title}
         onClose={() => setShowRejectModal(false)}
       >
-        <p>Reject {candidateName}&apos;s application for {app.vacancy.title}?</p>
+        <p>{candidateName}&apos;s {t.recruiter.applicationDetail.rejectModal.intro} {app.vacancy.title}?</p>
         <div className={styles.field}>
-          <label htmlFor="reject_reason">Reason (optional)</label>
+          <label htmlFor="reject_reason">{t.recruiter.applicationDetail.rejectModal.reasonLabel}</label>
           <textarea
             id="reject_reason"
             className={styles.rejectReason}
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
-            placeholder="Provide a reason for the candidate..."
+            placeholder={t.recruiter.applicationDetail.rejectModal.placeholder}
             rows={3}
             maxLength={2000}
           />
         </div>
         <div className={styles.modalActions}>
           <Button type="button" variant="secondary" onClick={() => setShowRejectModal(false)}>
-            Cancel
+            {t.common.cancel}
           </Button>
           <Button
             type="button"
@@ -512,7 +519,7 @@ function ApplicantDetailContent({ id }: { id: string }) {
             loading={rejectState.isLoading}
             onClick={handleReject}
           >
-            Reject application
+            {t.recruiter.applicationDetail.rejectModal.rejectBtn}
           </Button>
         </div>
       </Modal>
@@ -530,12 +537,13 @@ function ApplicantDetailContent({ id }: { id: string }) {
 }
 
 export default function RecruiterApplicantDetailPage() {
+  const t = useT();
   const params = useParams<{ id: string }>();
   const id = params?.id ?? "";
 
   return (
     <>
-      <DashboardPageHeading title="Applicant details" subtitle="Review and manage this application." />
+      <DashboardPageHeading title={t.recruiter.applicationDetail.title} subtitle={t.recruiter.applicationDetail.subtitle} />
       <ApplicantDetailContent id={id} />
     </>
   );

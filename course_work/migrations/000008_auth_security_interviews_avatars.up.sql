@@ -1,9 +1,6 @@
 ALTER TABLE users
-    ADD COLUMN google_subject_id TEXT NULL UNIQUE,
     ADD COLUMN avatar_file_id UUID NULL REFERENCES files (id) ON DELETE SET NULL,
     ADD COLUMN avatar_url TEXT NULL;
-
-CREATE INDEX idx_users_google_subject_id ON users (google_subject_id) WHERE google_subject_id IS NOT NULL;
 
 ALTER TABLE files
     DROP CONSTRAINT files_purpose_check,

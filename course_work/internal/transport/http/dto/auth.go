@@ -16,11 +16,6 @@ type LoginRequest struct {
 	Password string `json:"password" validate:"required,min=8,max=72"`
 }
 
-type GoogleAuthRequest struct {
-	Credential string `json:"credential" validate:"required"`
-	Role       string `json:"role" validate:"omitempty,oneof=candidate recruiter"`
-}
-
 type VerifyTwoFactorLoginRequest struct {
 	TempToken string `json:"temp_token" validate:"required"`
 	Code      string `json:"code" validate:"required,len=6,numeric"`
@@ -28,15 +23,6 @@ type VerifyTwoFactorLoginRequest struct {
 
 type RefreshRequest struct {
 	RefreshToken string `json:"refresh_token" validate:"required"`
-}
-
-type ForgotPasswordRequest struct {
-	Email string `json:"email" validate:"required,email,max=255"`
-}
-
-type ResetPasswordRequest struct {
-	Token       string `json:"token" validate:"required"`
-	NewPassword string `json:"new_password" validate:"required,min=8,max=72"`
 }
 
 type VerifyEmailRequest struct {

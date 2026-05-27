@@ -20,6 +20,7 @@ import {
   formatVacancyLocation
 } from "@/entities/vacancy/model/format";
 import { getApiErrorMessage } from "@/shared/api/error";
+import { useT } from "@/shared/i18n";
 import { Button, CompanyLogo, ErrorState, Skeleton } from "@/shared/ui";
 import { SearchBar } from "@/shared/ui/SearchBar";
 
@@ -157,36 +158,14 @@ function CheckCircleIcon() {
   );
 }
 
-const howItWorksSteps = [
-  {
-    number: "01",
-    icon: <SearchIcon />,
-    title: "Search verified jobs",
-    description: "Browse thousands of live openings filtered by role, location, salary range, and workplace type.",
-    iconBg: "#fff0ea",
-    iconColor: "var(--color-coral-dark)"
-  },
-  {
-    number: "02",
-    icon: <FileTextIcon />,
-    title: "Apply in a few clicks",
-    description: "Your profile does the heavy lifting. Submit with a single action and track every application in one place.",
-    iconBg: "#e8fbf8",
-    iconColor: "var(--color-teal-deep)"
-  },
-  {
-    number: "03",
-    icon: <CheckCircleIcon />,
-    title: "Land your next role",
-    description: "Get notified when recruiters respond, use salary benchmarks to negotiate confidently, and grow your career.",
-    iconBg: "rgba(74, 18, 63, 0.08)",
-    iconColor: "var(--color-wine)"
-  }
-] as const;
+const howItWorksIconBgs = ["#fff0ea", "#e8fbf8", "rgba(74, 18, 63, 0.08)"] as const;
+const howItWorksIconColors = ["var(--color-coral-dark)", "var(--color-teal-deep)", "var(--color-wine)"] as const;
+const howItWorksIcons = [<SearchIcon />, <FileTextIcon />, <CheckCircleIcon />] as const;
 
 /* ── Auth-aware bottom CTA ──────────────────────────── */
 
 function CtaBanner() {
+  const t = useT();
   const currentUser = useAppSelector((state) => state.auth.currentUser);
   const hydrated = useAppSelector((state) => state.auth.hydrated);
 
@@ -197,12 +176,12 @@ function CtaBanner() {
       <section className={`container ${styles.ctaSection}`}>
         <div className={styles.ctaCard}>
           <div className={styles.ctaCopy}>
-            <h2 className={styles.ctaH2}>Your next opportunity is waiting</h2>
-            <p className={styles.ctaText}>Browse the latest openings and apply directly from your dashboard.</p>
+            <h2 className={styles.ctaH2}>{t.home.cta.candidateTitle}</h2>
+            <p className={styles.ctaText}>{t.home.cta.candidateDesc}</p>
           </div>
           <div className={styles.ctaActions}>
-            <Button href="/jobs" size="lg">Browse Jobs</Button>
-            <Button href="/candidate/saved-jobs" variant="secondary" size="lg">Saved Jobs</Button>
+            <Button href="/jobs" size="lg">{t.home.cta.browseJobs}</Button>
+            <Button href="/candidate/saved-jobs" variant="secondary" size="lg">{t.home.cta.savedJobs}</Button>
           </div>
         </div>
       </section>
@@ -214,12 +193,12 @@ function CtaBanner() {
       <section className={`container ${styles.ctaSection}`}>
         <div className={styles.ctaCard}>
           <div className={styles.ctaCopy}>
-            <h2 className={styles.ctaH2}>Ready to find your next great hire?</h2>
-            <p className={styles.ctaText}>Post a vacancy in minutes and reach thousands of qualified candidates.</p>
+            <h2 className={styles.ctaH2}>{t.home.cta.recruiterTitle}</h2>
+            <p className={styles.ctaText}>{t.home.cta.recruiterDesc}</p>
           </div>
           <div className={styles.ctaActions}>
-            <Button href="/recruiter/vacancies/create" size="lg">Post a Vacancy</Button>
-            <Button href="/recruiter" variant="secondary" size="lg">My Dashboard</Button>
+            <Button href="/recruiter/vacancies/create" size="lg">{t.home.cta.postVacancy}</Button>
+            <Button href="/recruiter" variant="secondary" size="lg">{t.home.cta.myDashboard}</Button>
           </div>
         </div>
       </section>
@@ -230,12 +209,12 @@ function CtaBanner() {
     <section className={`container ${styles.ctaSection}`}>
       <div className={`${styles.ctaCard} ${styles.ctaGuest}`}>
         <div className={styles.ctaCopy}>
-          <h2 className={styles.ctaH2}>Start your career journey today</h2>
-          <p className={styles.ctaText}>Join thousands of candidates and top companies already using the platform.</p>
+          <h2 className={styles.ctaH2}>{t.home.cta.guestTitle}</h2>
+          <p className={styles.ctaText}>{t.home.cta.guestDesc}</p>
         </div>
         <div className={styles.ctaActions}>
-          <Button href="/auth/sign-up" size="lg">Create free account</Button>
-          <Button href="/auth/sign-up?role=recruiter" variant="secondary" size="lg">Post a job</Button>
+          <Button href="/auth/sign-up" size="lg">{t.home.cta.createAccount}</Button>
+          <Button href="/auth/sign-up?role=recruiter" variant="secondary" size="lg">{t.home.cta.postJob}</Button>
         </div>
       </div>
     </section>
@@ -258,12 +237,19 @@ const catPastels = [
 /* ── Main page ─────────────────────────────────────── */
 
 export function HomePage() {
+  const t = useT();
   const router = useRouter();
   const { data, isLoading: jobsLoading, error: jobsError, refetch } = useListVacanciesQuery({ limit: 6, sort: "newest" });
   const { data: companiesData, isLoading: companiesLoading } = useListCompaniesQuery({ limit: 6 });
   const { data: salaryData, isLoading: salariesLoading } = useListSalaryInsightsQuery({ limit: 1 });
   const { data: categoryStats, isLoading: categoriesLoading, error: categoriesError } = useListCategoryStatsQuery();
   const { data: homeStats, isLoading: statsLoading, isError: statsError } = useGetHomeStatsQuery();
+
+  const howItWorksSteps = [
+    { number: "01", icon: howItWorksIcons[0], title: t.home.howItWorks.step1Title, description: t.home.howItWorks.step1Desc, iconBg: howItWorksIconBgs[0], iconColor: howItWorksIconColors[0] },
+    { number: "02", icon: howItWorksIcons[1], title: t.home.howItWorks.step2Title, description: t.home.howItWorks.step2Desc, iconBg: howItWorksIconBgs[1], iconColor: howItWorksIconColors[1] },
+    { number: "03", icon: howItWorksIcons[2], title: t.home.howItWorks.step3Title, description: t.home.howItWorks.step3Desc, iconBg: howItWorksIconBgs[2], iconColor: howItWorksIconColors[2] },
+  ];
 
   const popularSearches = [
     { label: "UI/UX Designer", q: "UI/UX Designer" },
@@ -294,16 +280,16 @@ export function HomePage() {
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>
               <span className={styles.eyebrowDot} aria-hidden="true" />
-              Your career. Elevated.
+              {t.home.eyebrow}
             </p>
 
             <h1 className={styles.heroH1}>
-              Find work that shapes{" "}
-              <em className={styles.heroItalic}>your future.</em>
+              {t.home.heroH1}{" "}
+              <em className={styles.heroItalic}>{t.home.heroItalic}</em>
             </h1>
 
             <p className={styles.heroSub}>
-              Explore thousands of verified jobs, discover top companies, and make confident career moves.
+              {t.home.heroSub}
             </p>
 
             <div className={styles.searchWrap}>
@@ -311,7 +297,7 @@ export function HomePage() {
             </div>
 
             <div className={styles.popularRow}>
-              <span className={styles.popularLabel}>Popular:</span>
+              <span className={styles.popularLabel}>{t.home.popular}</span>
               {popularSearches.map((s) => (
                 <Link
                   key={s.q}
@@ -327,7 +313,7 @@ export function HomePage() {
               <span className={styles.playIconWrap}>
                 <PlayCircleIcon />
               </span>
-              Explore Career Resources
+              {t.home.exploreResources}
             </Link>
           </div>
 
@@ -359,7 +345,7 @@ export function HomePage() {
               <strong>
                 {statsLoading ? "…" : statsError ? "—" : homeStats!.publishedRoles.toLocaleString()}
               </strong>
-              <span>Active Job Listings</span>
+              <span>{t.home.stats.activeJobs}</span>
             </div>
           </div>
 
@@ -373,7 +359,7 @@ export function HomePage() {
               <strong>
                 {statsLoading ? "…" : statsError ? "—" : homeStats!.companiesHiring.toLocaleString()}
               </strong>
-              <span>Hiring Companies</span>
+              <span>{t.home.stats.hiringCompanies}</span>
             </div>
           </div>
 
@@ -387,7 +373,7 @@ export function HomePage() {
               <strong>
                 {statsLoading ? "…" : statsError ? "—" : homeStats!.salaryBenchmarks.toLocaleString()}
               </strong>
-              <span>Salary Benchmarks</span>
+              <span>{t.home.stats.salaryBenchmarks}</span>
             </div>
           </div>
 
@@ -399,7 +385,7 @@ export function HomePage() {
             </span>
             <div className={styles.statText}>
               <strong>{careerArticles.length}</strong>
-              <span>Career Guides</span>
+              <span>{t.home.stats.careerGuides}</span>
             </div>
           </div>
 
@@ -412,9 +398,9 @@ export function HomePage() {
         {/* Col 1: Latest Job Openings */}
         <div className={styles.colCard}>
           <div className={styles.colHeader}>
-            <h2 className={styles.colTitle}>Latest Job Openings</h2>
+            <h2 className={styles.colTitle}>{t.home.latestJobs}</h2>
             <Link href="/jobs" className={styles.viewAll}>
-              View all jobs <ArrowRightIcon />
+              {t.home.viewAllJobs} <ArrowRightIcon />
             </Link>
           </div>
 
@@ -426,7 +412,7 @@ export function HomePage() {
                 message={getApiErrorMessage(jobsError)}
                 action={
                   <button type="button" onClick={() => refetch()} className={styles.retryBtn}>
-                    Retry
+                    {t.common.retry}
                   </button>
                 }
               />
@@ -435,7 +421,7 @@ export function HomePage() {
                 <CompactJobRow key={vacancy.id} vacancy={vacancy} />
               ))
             ) : (
-              <p className={styles.emptyMsg}>No jobs published yet.</p>
+              <p className={styles.emptyMsg}>{t.home.noJobsYet}</p>
             )}
           </div>
         </div>
@@ -443,9 +429,9 @@ export function HomePage() {
         {/* Col 2: Browse by Category */}
         <div className={styles.colCard}>
           <div className={styles.colHeader}>
-            <h2 className={styles.colTitle}>Browse by Category</h2>
+            <h2 className={styles.colTitle}>{t.home.browseByCategory}</h2>
             <Link href="/jobs" className={styles.viewAll}>
-              View all <ArrowRightIcon />
+              {t.home.viewAll} <ArrowRightIcon />
             </Link>
           </div>
 
@@ -453,7 +439,7 @@ export function HomePage() {
             {categoriesLoading ? (
               <Skeleton rows={4} />
             ) : categoriesError ? (
-              <ErrorState message="Could not load categories" />
+              <ErrorState message={t.home.couldNotLoadCategories} />
             ) : categoryStats && categoryStats.length > 0 ? (
               categoryStats.slice(0, 6).map((cat, i) => {
                 const palette = catPastels[i % catPastels.length];
@@ -467,7 +453,7 @@ export function HomePage() {
                     <CategoryIcon categoryKey={cat.key} />
                     <span className={styles.catInfo}>
                       <strong>{cat.label}</strong>
-                      <small>{cat.openCount} open {cat.openCount === 1 ? "role" : "roles"}</small>
+                      <small>{cat.openCount} {cat.openCount === 1 ? t.home.openRolesSingular : t.home.openRolesPlural}</small>
                     </span>
                   </Link>
                 );
@@ -479,9 +465,9 @@ export function HomePage() {
         {/* Col 3: Top Employers */}
         <div className={styles.colCard}>
           <div className={styles.colHeader}>
-            <h2 className={styles.colTitle}>Top Employers</h2>
+            <h2 className={styles.colTitle}>{t.home.topEmployers}</h2>
             <Link href="/companies" className={styles.viewAll}>
-              View all <ArrowRightIcon />
+              {t.home.viewAll} <ArrowRightIcon />
             </Link>
           </div>
 
@@ -500,13 +486,13 @@ export function HomePage() {
                   <span className={styles.employerName}>{company.name}</span>
                   {company.openVacanciesCount > 0 ? (
                     <span className={styles.employerCount}>
-                      {company.openVacanciesCount} open {company.openVacanciesCount === 1 ? "role" : "roles"}
+                      {company.openVacanciesCount} {company.openVacanciesCount === 1 ? t.home.openRolesSingular : t.home.openRolesPlural}
                     </span>
                   ) : null}
                 </Link>
               ))
             ) : (
-              <p className={styles.emptyMsg}>No companies yet.</p>
+              <p className={styles.emptyMsg}>{t.home.noCompanies}</p>
             )}
           </div>
         </div>
@@ -519,10 +505,10 @@ export function HomePage() {
         {/* Salary Guide */}
         <Link href="/salaries" className={`${styles.promoCard} ${styles.salaryPromo}`}>
           <div className={styles.promoContent}>
-            <p className={styles.promoEyebrow}>2024 Salary Guide</p>
-            <h3 className={styles.promoH3}>Know your worth</h3>
+            <p className={styles.promoEyebrow}>{t.home.salaryGuide.eyebrow}</p>
+            <h3 className={styles.promoH3}>{t.home.salaryGuide.title}</h3>
             <p className={styles.promoText}>
-              Explore real salary ranges by role, seniority level, location, and workplace type.
+              {t.home.salaryGuide.desc}
             </p>
             {!salariesLoading && avgSalary ? (
               <div className={styles.salaryMiniCard}>
@@ -535,7 +521,7 @@ export function HomePage() {
               </div>
             ) : null}
             <span className={styles.promoCta}>
-              Explore Salaries <ArrowRightIcon />
+              {t.home.salaryGuide.cta} <ArrowRightIcon />
             </span>
           </div>
           <div className={styles.salaryDecoChartWrap} aria-hidden="true">
@@ -563,13 +549,13 @@ export function HomePage() {
         {/* Career Resources */}
         <Link href="/career-advice" className={`${styles.promoCard} ${styles.resourcesPromo}`}>
           <div className={styles.promoContent}>
-            <p className={styles.promoEyebrow}>Career Resources</p>
-            <h3 className={styles.promoH3}>Grow your career</h3>
+            <p className={styles.promoEyebrow}>{t.home.careerResources.eyebrow}</p>
+            <h3 className={styles.promoH3}>{t.home.careerResources.title}</h3>
             <p className={styles.promoText}>
-              {careerArticles.length} guides, templates, and expert articles for every stage of your job search.
+              {careerArticles.length} {t.home.careerResources.desc}
             </p>
             <span className={styles.promoCta}>
-              Explore Resources <ArrowRightIcon />
+              {t.home.careerResources.cta} <ArrowRightIcon />
             </span>
           </div>
           <div className={styles.resourcesDecoWrap} aria-hidden="true">
@@ -584,8 +570,8 @@ export function HomePage() {
       {/* ══════ HOW IT WORKS ══════════════════════════ */}
       <section className={`container ${styles.howSection}`}>
         <div className={styles.howHeader}>
-          <p className={styles.howEyebrow}>How it works</p>
-          <h2 className={styles.howH2}>Three steps to your next role</h2>
+          <p className={styles.howEyebrow}>{t.home.howItWorks.eyebrow}</p>
+          <h2 className={styles.howH2}>{t.home.howItWorks.title}</h2>
         </div>
         <div className={styles.howSteps}>
           {howItWorksSteps.map((step) => (

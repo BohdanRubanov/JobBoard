@@ -19,6 +19,7 @@ import {
 } from "@/features/job-search";
 import { getApiErrorMessage } from "@/shared/api/error";
 import { designAssets, wideIllustrationSize } from "@/shared/config/designAssets";
+import { useT } from "@/shared/i18n";
 import { Badge, Button, EmptyState, ErrorState, SearchBar, Select, Skeleton } from "@/shared/ui";
 
 import styles from "./JobsPage.module.scss";
@@ -95,6 +96,7 @@ function countActiveFilters(value: JobFiltersValue): number {
 }
 
 export function JobsPage() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const activeSearchParams = useMemo(() => searchParams ?? new URLSearchParams(), [searchParams]);
@@ -144,10 +146,10 @@ export function JobsPage() {
       <div className={`container ${styles.searchPanel}`}>
         <div className={styles.searchContent}>
           <div className={styles.searchIntro}>
-            <Badge tone="primary">Job search</Badge>
+            <Badge tone="primary">{t.jobs.badge}</Badge>
             <div>
-              <h1>Find roles with clear details before you apply.</h1>
-              <p>Filter by salary, workplace type, seniority, and location. Save strong matches and track applications from your dashboard.</p>
+              <h1>{t.jobs.searchTitle}</h1>
+              <p>{t.jobs.searchDesc}</p>
             </div>
           </div>
           <SearchBar
@@ -161,21 +163,21 @@ export function JobsPage() {
               className={query.workplace_type === "remote" ? styles.activeChip : undefined}
               onClick={() => updateParams({ workplace_type: query.workplace_type === "remote" ? undefined : "remote" })}
             >
-              Remote
+              {t.jobs.remote}
             </button>
             <button
               type="button"
               className={query.category === "engineering" ? styles.activeChip : undefined}
               onClick={() => updateParams({ category: query.category === "engineering" ? undefined : "engineering" })}
             >
-              Engineering
+              {t.jobs.engineering}
             </button>
             <button
               type="button"
               className={query.employment_type === "full_time" ? styles.activeChip : undefined}
               onClick={() => updateParams({ employment_type: query.employment_type === "full_time" ? undefined : "full_time" })}
             >
-              Full-time
+              {t.jobs.fullTime}
             </button>
             <button
               type="button"
@@ -201,7 +203,7 @@ export function JobsPage() {
         <JobFilters
           key={activeSearchParams.toString()}
           value={filtersValue}
-          resultSummary={`${resultCount || 0} roles`}
+          resultSummary={`${resultCount || 0} ${t.jobs.roles}`}
           activeFilterCount={activeFilterCount}
           onApply={applyFilters}
           onReset={() => router.push("/jobs")}
@@ -211,7 +213,7 @@ export function JobsPage() {
           <div className={styles.resultsToolbar}>
             <div>
               <p>
-                Showing {data?.items.length ? `1-${data.items.length}` : "0"} of {resultCount || "many"} roles
+                {t.jobs.showing} {data?.items.length ? `1-${data.items.length}` : "0"} {t.jobs.of} {resultCount || "many"} {t.jobs.roles}
               </p>
               {scopedFilters.length > 0 ? (
                 <div className={styles.scopeChips} aria-label="Active URL filters">
@@ -220,15 +222,15 @@ export function JobsPage() {
               ) : null}
             </div>
             <Select
-              aria-label="Sort jobs"
+              aria-label={t.jobs.sortLabel}
               name="sort"
               value={query.sort ?? "relevance"}
               onChange={(event) => updateParams({ sort: event.target.value })}
               options={[
-                { value: "relevance", label: "Most relevant" },
-                { value: "newest", label: "Newest" },
-                { value: "salary_asc", label: "Salary ascending" },
-                { value: "salary_desc", label: "Salary descending" }
+                { value: "relevance", label: t.jobs.sortRelevance },
+                { value: "newest", label: t.jobs.sortNewest },
+                { value: "salary_asc", label: t.jobs.sortSalaryAsc },
+                { value: "salary_desc", label: t.jobs.sortSalaryDesc }
               ]}
             />
           </div>
@@ -245,7 +247,7 @@ export function JobsPage() {
               message={getApiErrorMessage(error)}
               action={
                 <Button type="button" variant="secondary" onClick={() => refetch()}>
-                  Retry
+                  {t.common.retry}
                 </Button>
               }
             />
@@ -253,11 +255,11 @@ export function JobsPage() {
 
           {!isLoading && !error && data?.items.length === 0 ? (
             <EmptyState
-              title="No jobs found"
-              description="Try a broader keyword, location, or filter combination."
+              title={t.jobs.noJobsFound}
+              description={t.jobs.noJobsFoundDesc}
               action={
                 <Button type="button" variant="secondary" onClick={() => router.push("/jobs")}>
-                  Reset search
+                  {t.jobs.resetSearch}
                 </Button>
               }
             />
@@ -279,7 +281,7 @@ export function JobsPage() {
                 disabled={(query.offset ?? 0) <= 0}
                 onClick={() => updateParams({ offset: Math.max(0, (query.offset ?? 0) - PAGE_LIMIT) })}
               >
-                Previous
+                {t.jobs.previous}
               </Button>
               <Badge>Page {Math.floor((query.offset ?? 0) / PAGE_LIMIT) + 1}</Badge>
               <Button
@@ -288,7 +290,7 @@ export function JobsPage() {
                 disabled={data.meta.nextOffset === undefined}
                 onClick={() => updateParams({ offset: data.meta.nextOffset })}
               >
-                Next
+                {t.jobs.next}
               </Button>
             </div>
           ) : null}

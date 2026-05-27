@@ -57,12 +57,10 @@ type AuthConfig struct {
 	JWTIssuer                 string
 	JWTAudience               string
 	JWTAccessSecret           string
-	GoogleClientID            string
 	TwoFactorIssuer           string
 	AccessTokenTTL            time.Duration
 	RefreshTokenTTL           time.Duration
 	TwoFactorTempTokenTTL     time.Duration
-	PasswordResetTokenTTL     time.Duration
 	EmailVerificationTokenTTL time.Duration
 }
 
@@ -78,8 +76,13 @@ type RateLimitConfig struct {
 }
 
 type EmailConfig struct {
-	Adapter string
-	From    string
+	Adapter      string
+	From         string
+	FrontendURL  string
+	SMTPHost     string
+	SMTPPort     int
+	SMTPUser     string
+	SMTPPassword string
 }
 
 type RedisConfig struct {
@@ -125,12 +128,10 @@ func Load() (Config, error) {
 			JWTIssuer:                 envString("JWT_ISSUER", "job-platform-api"),
 			JWTAudience:               envString("JWT_AUDIENCE", "job-platform-clients"),
 			JWTAccessSecret:           envString("JWT_ACCESS_SECRET", "change-me-in-production"),
-			GoogleClientID:            envString("GOOGLE_CLIENT_ID", ""),
 			TwoFactorIssuer:           envString("TWO_FACTOR_ISSUER", "JobBoard"),
 			AccessTokenTTL:            envDuration("JWT_ACCESS_TTL", 15*time.Minute),
 			RefreshTokenTTL:           envDuration("JWT_REFRESH_TTL", 30*24*time.Hour),
 			TwoFactorTempTokenTTL:     envDuration("TWO_FACTOR_TEMP_TOKEN_TTL", 5*time.Minute),
-			PasswordResetTokenTTL:     envDuration("PASSWORD_RESET_TOKEN_TTL", 30*time.Minute),
 			EmailVerificationTokenTTL: envDuration("EMAIL_VERIFICATION_TOKEN_TTL", 24*time.Hour),
 		},
 		CORS: CORSConfig{
@@ -143,8 +144,13 @@ func Load() (Config, error) {
 			PublicMaxRequests: envInt("RATE_LIMIT_PUBLIC_MAX_REQUESTS", 120),
 		},
 		Email: EmailConfig{
-			Adapter: envString("EMAIL_ADAPTER", "log"),
-			From:    envString("EMAIL_FROM", "noreply@example.local"),
+			Adapter:      envString("EMAIL_ADAPTER", "log"),
+			From:         envString("EMAIL_FROM", ""),
+			FrontendURL:  envString("FRONTEND_URL", "http://localhost:3000"),
+			SMTPHost:     envString("EMAIL_SMTP_HOST", ""),
+			SMTPPort:     envInt("EMAIL_SMTP_PORT", 587),
+			SMTPUser:     envString("EMAIL_SMTP_USER", ""),
+			SMTPPassword: envString("EMAIL_SMTP_PASSWORD", ""),
 		},
 		Redis: RedisConfig{
 			Addr:       envString("REDIS_ADDR", "localhost:6379"),
@@ -192,14 +198,17 @@ func (c Config) Validate() error {
 	if c.Auth.TwoFactorTempTokenTTL <= 0 {
 		return fmt.Errorf("TWO_FACTOR_TEMP_TOKEN_TTL must be greater than zero")
 	}
-	if c.Auth.PasswordResetTokenTTL <= 0 || c.Auth.EmailVerificationTokenTTL <= 0 {
-		return fmt.Errorf("auth token TTLs must be greater than zero")
+	if c.Auth.EmailVerificationTokenTTL <= 0 {
+		return fmt.Errorf("EMAIL_VERIFICATION_TOKEN_TTL must be greater than zero")
 	}
 	if len(c.CORS.AllowOrigins) == 0 {
 		return fmt.Errorf("CORS_ALLOW_ORIGINS must contain at least one origin")
 	}
 	if strings.TrimSpace(c.Storage.FileStorageDir) == "" {
 		return fmt.Errorf("FILE_STORAGE_DIR is required")
+	}
+	if strings.TrimSpace(c.Email.FrontendURL) == "" {
+		return fmt.Errorf("FRONTEND_URL is required")
 	}
 	if c.RateLimit.Enabled {
 		if c.RateLimit.Window <= 0 {

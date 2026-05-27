@@ -9,11 +9,13 @@ import { useListVacanciesQuery } from "@/entities/vacancy/api/vacanciesApi";
 import { JobCard } from "@/entities/vacancy/ui";
 import { getApiErrorMessage, getApiErrorStatus } from "@/shared/api/error";
 import { designAssets, wideIllustrationSize } from "@/shared/config/designAssets";
+import { useT } from "@/shared/i18n";
 import { Button, CompanyLogo, EmptyState, ErrorState, Loader, Skeleton } from "@/shared/ui";
 
 import styles from "./CompanyDetailPage.module.scss";
 
 export default function CompanyDetailPage() {
+  const t = useT();
   const params = useParams<{ id: string }>();
   const id = params?.id ?? "";
   const { data: company, isLoading, error, refetch } = useGetPublicCompanyQuery(id, { skip: !id });
@@ -25,7 +27,7 @@ export default function CompanyDetailPage() {
   } = useListVacanciesQuery({ company_id: id, limit: 8 }, { skip: !id });
 
   if (isLoading) {
-    return <main className={styles.page}><Loader label="Loading company" /></main>;
+    return <main className={styles.page}><Loader label={t.companyDetail.loadingLabel} /></main>;
   }
 
   const errorStatus = error ? getApiErrorStatus(error) : null;
@@ -35,9 +37,9 @@ export default function CompanyDetailPage() {
       <main className={styles.page}>
         <div className="container">
           <EmptyState
-            title="Company not found"
-            description="This company does not exist or may have been removed."
-            action={<Button href="/companies">Browse companies</Button>}
+            title={t.companyDetail.notFound}
+            description={t.companyDetail.notFoundDesc}
+            action={<Button href="/companies">{t.companyDetail.browseCompanies}</Button>}
           />
         </div>
       </main>
@@ -46,14 +48,14 @@ export default function CompanyDetailPage() {
 
   if (error) {
     const message = (errorStatus === 401 || errorStatus === 403)
-      ? "This company page is currently unavailable."
+      ? t.companyDetail.unavailable
       : getApiErrorMessage(error);
     return (
       <main className={styles.page}>
         <div className="container">
           <ErrorState
             message={message}
-            action={<Button onClick={() => refetch()}>Retry</Button>}
+            action={<Button onClick={() => refetch()}>{t.common.retry}</Button>}
           />
         </div>
       </main>
@@ -63,13 +65,13 @@ export default function CompanyDetailPage() {
   return (
     <main className={styles.page}>
       <section className={`container ${styles.hero}`}>
-        <Link href="/companies" className={styles.backLink}>Back to companies</Link>
+        <Link href="/companies" className={styles.backLink}>{t.companyDetail.backTo}</Link>
         <div className={styles.heroContent}>
           <CompanyLogo name={company.name} logoUrl={company.logoUrl} size="xl" className={styles.logo} />
           <div>
-            <span className={styles.eyebrow}>{company.industry || "Employer profile"}</span>
+            <span className={styles.eyebrow}>{company.industry || t.companyDetail.employerProfile}</span>
             <h1>{company.name}</h1>
-            <p>{company.description || "This employer has not added a detailed overview yet."}</p>
+            <p>{company.description || t.companyDetail.noOverview}</p>
           </div>
           <div className={styles.companyArt} aria-hidden="true">
             <Image
@@ -81,28 +83,28 @@ export default function CompanyDetailPage() {
           </div>
           <div className={styles.openRolesBadge}>
             <strong>{company.openVacanciesCount}</strong>
-            <span>{company.openVacanciesCount === 1 ? "open role" : "open roles"}</span>
+            <span>{company.openVacanciesCount === 1 ? t.companyDetail.openRole : t.companyDetail.openRoles}</span>
           </div>
         </div>
       </section>
 
       <section className={`container ${styles.details}`}>
-        <div><span>Location</span><strong>{[company.city, company.country].filter(Boolean).join(", ") || "Not specified"}</strong></div>
-        <div><span>Industry</span><strong>{company.industry || "Not specified"}</strong></div>
-        <div><span>Company size</span><strong>{company.sizeRange || "Not specified"}</strong></div>
-        <div><span>Open roles</span><strong>{company.openVacanciesCount}</strong></div>
+        <div><span>{t.companyDetail.location}</span><strong>{[company.city, company.country].filter(Boolean).join(", ") || t.common.notSpecified}</strong></div>
+        <div><span>{t.companyDetail.industry}</span><strong>{company.industry || t.common.notSpecified}</strong></div>
+        <div><span>{t.companyDetail.companySize}</span><strong>{company.sizeRange || t.common.notSpecified}</strong></div>
+        <div><span>{t.companyDetail.openRoles}</span><strong>{company.openVacanciesCount}</strong></div>
         {company.websiteUrl ? (
-          <a href={company.websiteUrl} target="_blank" rel="noreferrer">Company website</a>
+          <a href={company.websiteUrl} target="_blank" rel="noreferrer">{t.companyDetail.website}</a>
         ) : null}
       </section>
 
       <section className={`container ${styles.jobs}`}>
         <div className={styles.sectionHeader}>
           <div>
-            <h2>Open vacancies</h2>
-            <p>Published roles currently available at {company.name}.</p>
+            <h2>{t.companyDetail.openVacancies}</h2>
+            <p>{t.companyDetail.openVacanciesDescPrefix} {company.name}.</p>
           </div>
-          <Button href={`/jobs?company_id=${company.id}`} variant="secondary">View all jobs</Button>
+          <Button href={`/jobs?company_id=${company.id}`} variant="secondary">{t.companyDetail.viewAllJobs}</Button>
         </div>
         {vacanciesLoading ? (
           <div className={styles.jobList}>
@@ -112,12 +114,12 @@ export default function CompanyDetailPage() {
         ) : null}
         {!vacanciesLoading && vacanciesError ? (
           <ErrorState
-            message="Could not load open roles. Please try again."
-            action={<Button type="button" variant="secondary" onClick={() => refetchVacancies()}>Retry</Button>}
+            message={t.companyDetail.couldNotLoad}
+            action={<Button type="button" variant="secondary" onClick={() => refetchVacancies()}>{t.common.retry}</Button>}
           />
         ) : null}
         {!vacanciesLoading && !vacanciesError && vacancies?.items.length === 0 ? (
-          <EmptyState title="No open vacancies" description="This company has no published roles right now." />
+          <EmptyState title={t.companyDetail.noOpenVacancies} description={t.companyDetail.noOpenVacanciesDesc} />
         ) : null}
         {!vacanciesLoading && !vacanciesError && vacancies && vacancies.items.length > 0 ? (
           <div className={styles.jobList}>

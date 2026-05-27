@@ -12,14 +12,6 @@ npm run dev -- --webpack
 
 The default API URL is `http://localhost:8080/api/v1`.
 
-Optional OAuth setup:
-
-```sh
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
-```
-
-Set the same client ID as `GOOGLE_CLIENT_ID` in the Go API. If it is missing, the Google sign-in button is disabled in development instead of failing at runtime.
-
 Implemented public pages:
 
 - `/companies` and `/companies/[id]` use public company and vacancy APIs.

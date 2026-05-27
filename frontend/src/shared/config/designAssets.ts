@@ -10,6 +10,6 @@ export const designAssets = {
 } as const;
 
 export const wideIllustrationSize = {
-  width: 1448,
-  height: 1086
+  width: 1916,
+  height: 821
 } as const;

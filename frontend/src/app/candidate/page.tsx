@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 
 import { useGetMyApplicationsQuery } from "@/entities/application/api/applicationsApi";
@@ -8,19 +9,21 @@ import { useGetNotificationsQuery } from "@/entities/notification/api/notificati
 import { useGetCandidateProfileQuery } from "@/entities/candidate-profile/api/candidateProfileApi";
 import { useListVacanciesQuery } from "@/entities/vacancy/api/vacanciesApi";
 import { JobCard } from "@/entities/vacancy/ui";
+import { designAssets, wideIllustrationSize } from "@/shared/config/designAssets";
+import { useT } from "@/shared/i18n";
 import { Button, Card, EmptyState, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
 import styles from "./CandidateDashboard.module.scss";
 
-function formatStage(stage: string): string {
+function formatStage(stage: string, t: ReturnType<typeof useT>): string {
   const labels: Record<string, string> = {
-    submitted: "Submitted",
-    reviewing: "In review",
-    interview: "Interview",
-    offer: "Offer",
-    hired: "Hired",
-    rejected: "Rejected"
+    submitted: t.stages.submitted,
+    reviewing: t.stages.reviewing,
+    interview: t.stages.interview,
+    offer: t.stages.offer,
+    hired: t.stages.hired,
+    rejected: t.stages.rejected
   };
   return labels[stage] ?? stage;
 }
@@ -41,6 +44,7 @@ function computeProfileCompletion(profile: { firstName?: string; lastName?: stri
 }
 
 function DashboardContent() {
+  const t = useT();
   const { data: applications, isLoading: loadingApps } = useGetMyApplicationsQuery();
   const { data: savedJobs, isLoading: loadingSaved } = useGetSavedJobsQuery();
   const { data: notifications } = useGetNotificationsQuery();
@@ -58,22 +62,28 @@ function DashboardContent() {
   return (
     <div className={styles.stack}>
       <div className={styles.greeting}>
-        <div>
-          <span>Candidate workspace</span>
-          <h2>Welcome back{profile?.firstName ? `, ${profile.firstName}` : ""}</h2>
-          <p>Review active applications, saved roles, profile readiness, and new jobs worth checking next.</p>
+        <div className={styles.greetingCopy}>
+          <span>{t.candidate.dashboard.workspaceLabel}</span>
+          <h2>{t.candidate.dashboard.welcomeBack}{profile?.firstName ? `, ${profile.firstName}` : ""}</h2>
+          <p>{t.candidate.dashboard.desc}</p>
+          <div className={styles.greetingActions}>
+            <Button href="/jobs">{t.candidate.dashboard.browseJobs}</Button>
+            <Button href="/candidate/profile" variant="secondary">{t.candidate.dashboard.improveProfile}</Button>
+          </div>
         </div>
         <div className={styles.greetingArt} aria-hidden="true">
-          {/* <Image
+          <Image
             src={designAssets.candidateWorkspace}
             alt=""
             width={wideIllustrationSize.width}
             height={wideIllustrationSize.height}
-          /> */}
-        </div>
-        <div className={styles.greetingActions}>
-          <Button href="/jobs">Browse jobs</Button>
-          <Button href="/candidate/profile" variant="secondary">Improve profile</Button>
+            className={styles.greetingImage}
+            priority
+          />
+          <div className={styles.artMetric}>
+            <span>{t.candidate.dashboard.profileReady}</span>
+            <strong>{profileCompletion}%</strong>
+          </div>
         </div>
       </div>
 
@@ -82,35 +92,35 @@ function DashboardContent() {
       ) : (
         <div className={styles.stats}>
           <Card className={styles.statCard}>
-            <span>Applications</span>
+            <span>{t.candidate.stats.applications}</span>
             <strong>{appCount}</strong>
-            <Link href="/candidate/applications">View all</Link>
+            <Link href="/candidate/applications">{t.candidate.stats.viewAll}</Link>
           </Card>
           <Card className={styles.statCard}>
-            <span>Active</span>
+            <span>{t.candidate.stats.active}</span>
             <strong>{activeApps.length}</strong>
           </Card>
           <Card className={styles.statCard}>
-            <span>Interviews</span>
+            <span>{t.candidate.stats.interviews}</span>
             <strong>{interviewApps.length}</strong>
           </Card>
           <Card className={styles.statCard}>
-            <span>Saved jobs</span>
+            <span>{t.candidate.stats.savedJobs}</span>
             <strong>{savedCount}</strong>
-            <Link href="/candidate/saved-jobs">View all</Link>
+            <Link href="/candidate/saved-jobs">{t.candidate.stats.viewAll}</Link>
           </Card>
           <Card className={styles.statCard}>
-            <span>Notifications</span>
-            <strong>{unreadCount} unread</strong>
-            <Link href="/candidate/notifications">View</Link>
+            <span>{t.candidate.stats.notifications}</span>
+            <strong>{unreadCount} {t.common.unread}</strong>
+            <Link href="/candidate/notifications">{t.candidate.stats.view}</Link>
           </Card>
           <Card className={`${styles.statCard} ${styles.profileCard}`}>
-            <span>Profile</span>
+            <span>{t.candidate.stats.profile}</span>
             <strong>{profileCompletion}%</strong>
             <div className={styles.progressTrack} aria-hidden="true">
               <span style={{ width: `${profileCompletion}%` }} />
             </div>
-            <Link href="/candidate/profile">Edit</Link>
+            <Link href="/candidate/profile">{t.candidate.stats.edit}</Link>
           </Card>
         </div>
       )}
@@ -118,8 +128,8 @@ function DashboardContent() {
       <div className={styles.previewGrid}>
         <section className={styles.previewPanel}>
           <div className={styles.panelHeader}>
-            <h3>Recent applications</h3>
-            <Link href="/candidate/applications">View all</Link>
+            <h3>{t.candidate.dashboard.recentApps}</h3>
+            <Link href="/candidate/applications">{t.candidate.stats.viewAll}</Link>
           </div>
           {loadingApps ? <Skeleton rows={3} /> : activeApps.length > 0 ? (
             <div className={styles.recentList}>
@@ -130,21 +140,21 @@ function DashboardContent() {
                     <span>{app.vacancy.company.name}</span>
                   </div>
                   <div className={styles.recentMeta}>
-                    <span className={styles.stage}>{formatStage(app.stage)}</span>
+                    <span className={styles.stage}>{formatStage(app.stage, t)}</span>
                     <span className={styles.date}>{formatDate(app.applied_at)}</span>
                   </div>
                 </Link>
               ))}
             </div>
           ) : (
-            <p className={styles.emptyText}>No active applications yet.</p>
+            <p className={styles.emptyText}>{t.candidate.dashboard.noActiveApps}</p>
           )}
         </section>
 
         <section className={styles.previewPanel}>
           <div className={styles.panelHeader}>
-            <h3>Saved jobs</h3>
-            <Link href="/candidate/saved-jobs">View saved</Link>
+            <h3>{t.candidate.dashboard.savedJobs}</h3>
+            <Link href="/candidate/saved-jobs">{t.candidate.dashboard.viewSaved}</Link>
           </div>
           {loadingSaved ? <Skeleton rows={3} /> : savedJobs?.items.length ? (
             <div className={styles.recentList}>
@@ -159,14 +169,14 @@ function DashboardContent() {
               ))}
             </div>
           ) : (
-            <p className={styles.emptyText}>Saved roles will appear here.</p>
+            <p className={styles.emptyText}>{t.candidate.dashboard.savedRolesHere}</p>
           )}
         </section>
 
         <section className={styles.previewPanel}>
           <div className={styles.panelHeader}>
-            <h3>Notifications</h3>
-            <Link href="/candidate/notifications">Open inbox</Link>
+            <h3>{t.candidate.dashboard.notifications}</h3>
+            <Link href="/candidate/notifications">{t.candidate.dashboard.openInbox}</Link>
           </div>
           {notifications?.items.length ? (
             <div className={styles.recentList}>
@@ -176,18 +186,18 @@ function DashboardContent() {
                     <strong>{notification.title}</strong>
                     <span>{notification.body}</span>
                   </div>
-                  {!notification.is_read ? <span className={styles.stage}>Unread</span> : null}
+                  {!notification.is_read ? <span className={styles.stage}>{t.candidate.dashboard.unread}</span> : null}
                 </Link>
               ))}
             </div>
           ) : (
-            <p className={styles.emptyText}>No notifications right now.</p>
+            <p className={styles.emptyText}>{t.candidate.dashboard.noNotifications}</p>
           )}
         </section>
       </div>
 
-        <section className={styles.recommendedPanel}>
-          <h3 className={styles.sectionTitle}>Recommended jobs</h3>
+      <section className={styles.recommendedPanel}>
+        <h3 className={styles.sectionTitle}>{t.candidate.dashboard.recommendedJobs}</h3>
         {loadingVacancies ? (
           <Skeleton rows={3} />
         ) : recentVacancies && recentVacancies.items.length > 0 ? (
@@ -197,10 +207,10 @@ function DashboardContent() {
             ))}
           </div>
         ) : (
-          <EmptyState title="No jobs available" description="Check back later for new opportunities." />
+          <EmptyState title={t.candidate.dashboard.noJobsAvailable} description={t.candidate.dashboard.checkBackLater} />
         )}
         <div className={styles.browseAction}>
-          <Button href="/jobs" variant="secondary">Browse all jobs</Button>
+          <Button href="/jobs" variant="secondary">{t.candidate.dashboard.browseAllJobs}</Button>
         </div>
       </section>
     </div>
@@ -208,9 +218,10 @@ function DashboardContent() {
 }
 
 export default function CandidateDashboardPage() {
+  const t = useT();
   return (
     <>
-      <DashboardPageHeading title="Dashboard" subtitle="Your job search overview." />
+      <DashboardPageHeading title={t.candidate.dashboard.title} subtitle={t.candidate.dashboard.subtitle} />
       <DashboardContent />
     </>
   );

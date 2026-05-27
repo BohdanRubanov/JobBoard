@@ -22,7 +22,6 @@ type User struct {
 	PasswordHash    string
 	Role            string
 	Status          string
-	GoogleSubjectID *string
 	AvatarFileID    *uuid.UUID
 	AvatarURL       string
 	AvatarFile      *File
@@ -42,15 +41,6 @@ type Session struct {
 	LastUsedAt       *time.Time
 	RevokedAt        *time.Time
 	CreatedAt        time.Time
-}
-
-type PasswordResetToken struct {
-	ID        uuid.UUID
-	UserID    uuid.UUID
-	TokenHash string
-	ExpiresAt time.Time
-	UsedAt    *time.Time
-	CreatedAt time.Time
 }
 
 type EmailVerificationToken struct {
@@ -83,11 +73,9 @@ type TwoFactorLoginToken struct {
 type UserRepository interface {
 	Create(ctx context.Context, user *User) error
 	GetByEmail(ctx context.Context, email string) (*User, error)
-	GetByGoogleSubjectID(ctx context.Context, googleSubjectID string) (*User, error)
 	GetByID(ctx context.Context, userID uuid.UUID) (*User, error)
 	UpdateLastLogin(ctx context.Context, userID uuid.UUID, lastLoginAt time.Time) error
 	UpdatePassword(ctx context.Context, userID uuid.UUID, passwordHash string) error
-	UpdateGoogleSubjectID(ctx context.Context, userID uuid.UUID, googleSubjectID string) error
 	SetAvatar(ctx context.Context, userID uuid.UUID, fileID *uuid.UUID, avatarURL string) error
 	MarkEmailVerified(ctx context.Context, userID uuid.UUID, verifiedAt time.Time) error
 }
@@ -103,15 +91,10 @@ type SessionRepository interface {
 	RevokeAllExceptByUserID(ctx context.Context, userID uuid.UUID, exceptSessionID uuid.UUID, revokedAt time.Time) error
 }
 
-type PasswordResetTokenRepository interface {
-	Create(ctx context.Context, token *PasswordResetToken) error
-	GetByTokenHash(ctx context.Context, tokenHash string) (*PasswordResetToken, error)
-	MarkUsed(ctx context.Context, tokenID uuid.UUID, usedAt time.Time) error
-}
-
 type EmailVerificationTokenRepository interface {
 	Create(ctx context.Context, token *EmailVerificationToken) error
 	GetByTokenHash(ctx context.Context, tokenHash string) (*EmailVerificationToken, error)
+	GetByTokenHashForUpdate(ctx context.Context, tokenHash string) (*EmailVerificationToken, error)
 	MarkUsed(ctx context.Context, tokenID uuid.UUID, usedAt time.Time) error
 }
 

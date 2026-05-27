@@ -43,11 +43,8 @@ func RegisterRoutes(app *fiber.App, deps Dependencies) {
 	authGroup := v1.Group("/auth")
 	authGroup.Post("/register", deps.AuthRateLimit, deps.AuthHandler.Register)
 	authGroup.Post("/login", deps.AuthRateLimit, deps.AuthHandler.Login)
-	authGroup.Post("/google", deps.AuthRateLimit, deps.AuthHandler.Google)
 	authGroup.Post("/2fa/verify", deps.AuthRateLimit, deps.AuthHandler.VerifyTwoFactor)
 	authGroup.Post("/refresh", deps.AuthRateLimit, deps.AuthHandler.Refresh)
-	authGroup.Post("/forgot-password", deps.AuthRateLimit, deps.AuthHandler.ForgotPassword)
-	authGroup.Post("/reset-password", deps.AuthRateLimit, deps.AuthHandler.ResetPassword)
 	authGroup.Post("/verify-email", deps.AuthHandler.VerifyEmail)
 
 	authProtected := authGroup.Group("", middleware.RequireAuth())

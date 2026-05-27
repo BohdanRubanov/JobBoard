@@ -78,28 +78,6 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 	}, nil)
 }
 
-func (h *AuthHandler) Google(c *fiber.Ctx) error {
-	req, err := bindAndValidate[dto.GoogleAuthRequest](c, h.validator)
-	if err != nil {
-		return err
-	}
-
-	result, err := h.usecase.LoginWithGoogle(c.UserContext(), authusecase.GoogleLoginInput{
-		Credential: req.Credential,
-		Role:       req.Role,
-		UserAgent:  c.Get(fiber.HeaderUserAgent),
-		IPAddress:  c.IP(),
-	})
-	if err != nil {
-		return err
-	}
-
-	return respondSuccess(c, fiber.StatusOK, dto.AuthResponse{
-		User:   toUserResponse(result.User),
-		Tokens: toTokensResponse(result.Tokens),
-	}, nil)
-}
-
 func (h *AuthHandler) VerifyTwoFactor(c *fiber.Ctx) error {
 	req, err := bindAndValidate[dto.VerifyTwoFactorLoginRequest](c, h.validator)
 	if err != nil {
@@ -171,37 +149,6 @@ func (h *AuthHandler) LogoutAll(c *fiber.Ctx) error {
 	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "all sessions logged out"}, nil)
 }
 
-func (h *AuthHandler) ForgotPassword(c *fiber.Ctx) error {
-	req, err := bindAndValidate[dto.ForgotPasswordRequest](c, h.validator)
-	if err != nil {
-		return err
-	}
-
-	if err := h.usecase.ForgotPassword(c.UserContext(), authusecase.ForgotPasswordInput{
-		Email: req.Email,
-	}); err != nil {
-		return err
-	}
-
-	return respondSuccess(c, fiber.StatusAccepted, dto.MessageResponse{Message: "password reset request accepted"}, nil)
-}
-
-func (h *AuthHandler) ResetPassword(c *fiber.Ctx) error {
-	req, err := bindAndValidate[dto.ResetPasswordRequest](c, h.validator)
-	if err != nil {
-		return err
-	}
-
-	if err := h.usecase.ResetPassword(c.UserContext(), authusecase.ResetPasswordInput{
-		Token:       req.Token,
-		NewPassword: req.NewPassword,
-	}); err != nil {
-		return err
-	}
-
-	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "password reset"}, nil)
-}
-
 func (h *AuthHandler) VerifyEmail(c *fiber.Ctx) error {
 	req, err := bindAndValidate[dto.VerifyEmailRequest](c, h.validator)
 	if err != nil {
@@ -223,10 +170,15 @@ func (h *AuthHandler) ResendVerification(c *fiber.Ctx) error {
 		return err
 	}
 
-	if err := h.usecase.ResendVerification(c.UserContext(), authusecase.ResendVerificationInput{
+	result, err := h.usecase.ResendVerification(c.UserContext(), authusecase.ResendVerificationInput{
 		UserID: claims.UserID,
-	}); err != nil {
+	})
+	if err != nil {
 		return err
+	}
+
+	if result != nil && result.AlreadyVerified {
+		return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "email is already verified"}, nil)
 	}
 
 	return respondSuccess(c, fiber.StatusAccepted, dto.MessageResponse{Message: "verification email queued"}, nil)

@@ -20,28 +20,31 @@ func (s *Service) VerifyEmail(ctx context.Context, input VerifyEmailInput) error
 		})
 	}
 
-	verificationToken, err := s.emailVerificationTokens.GetByTokenHash(ctx, platformauth.HashToken(input.Token))
-	if err != nil {
-		if apperrors.HasCode(err, "not_found") {
-			return apperrors.BadRequest("invalid verification token")
+	now := nowUTC()
+	var verifiedUserID uuid.UUID
+	if err := s.txManager.WithinTransaction(ctx, func(txCtx context.Context) error {
+		verificationToken, err := s.emailVerificationTokens.GetByTokenHashForUpdate(txCtx, platformauth.HashToken(input.Token))
+		if err != nil {
+			if apperrors.HasCode(err, "not_found") {
+				return apperrors.BadRequest("invalid verification token")
+			}
+
+			return err
 		}
 
-		return err
-	}
-
-	if err := validateTokenState(verificationToken.ExpiresAt, verificationToken.UsedAt, "verification token is expired or already used"); err != nil {
-		return err
-	}
-
-	now := nowUTC()
-	if err := s.txManager.WithinTransaction(ctx, func(txCtx context.Context) error {
-		if err := s.users.MarkEmailVerified(txCtx, verificationToken.UserID, now); err != nil {
+		if err := validateTokenState(verificationToken.ExpiresAt, verificationToken.UsedAt, "verification token is expired or already used"); err != nil {
 			return err
 		}
 
 		if err := s.emailVerificationTokens.MarkUsed(txCtx, verificationToken.ID, now); err != nil {
 			return err
 		}
+
+		if err := s.users.MarkEmailVerified(txCtx, verificationToken.UserID, now); err != nil {
+			return err
+		}
+
+		verifiedUserID = verificationToken.UserID
 
 		return nil
 	}); err != nil {
@@ -51,29 +54,29 @@ func (s *Service) VerifyEmail(ctx context.Context, input VerifyEmailInput) error
 	s.logger.Info("audit email verified",
 		zap.String("action", "email_verified"),
 		zap.String("result", "success"),
-		zap.String("user_id", verificationToken.UserID.String()),
+		zap.String("user_id", verifiedUserID.String()),
 	)
 
 	return nil
 }
 
-func (s *Service) ResendVerification(ctx context.Context, input ResendVerificationInput) error {
+func (s *Service) ResendVerification(ctx context.Context, input ResendVerificationInput) (*ResendVerificationResult, error) {
 	if input.UserID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("authentication required")
 	}
 
 	user, err := s.users.GetByID(ctx, input.UserID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	if user.EmailVerifiedAt != nil {
-		return apperrors.Conflict("email is already verified")
+		return &ResendVerificationResult{AlreadyVerified: true}, nil
 	}
 
 	rawToken, err := s.tokenManager.GenerateOpaqueToken(32)
 	if err != nil {
-		return fmt.Errorf("generate verification token: %w", err)
+		return nil, fmt.Errorf("generate verification token: %w", err)
 	}
 
 	if err := s.txManager.WithinTransaction(ctx, func(txCtx context.Context) error {
@@ -83,7 +86,7 @@ func (s *Service) ResendVerification(ctx context.Context, input ResendVerificati
 			ExpiresAt: nowUTC().Add(s.authConfig.EmailVerificationTokenTTL),
 		})
 	}); err != nil {
-		return err
+		return nil, err
 	}
 
 	if s.emailSender != nil {
@@ -92,5 +95,5 @@ func (s *Service) ResendVerification(ctx context.Context, input ResendVerificati
 		}
 	}
 
-	return nil
+	return &ResendVerificationResult{}, nil
 }

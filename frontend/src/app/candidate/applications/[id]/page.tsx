@@ -8,6 +8,7 @@ import {
   useWithdrawApplicationMutation
 } from "@/entities/application/api/applicationsApi";
 import { getApiErrorMessage, getApiErrorStatus } from "@/shared/api/error";
+import { useT } from "@/shared/i18n";
 import { Badge, Button, EmptyState, ErrorState, Modal, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
@@ -18,18 +19,6 @@ function stageTone(stage: string): "neutral" | "success" | "warning" | "danger" 
   if (stage === "interview") return "warning";
   if (stage === "rejected") return "danger";
   return "neutral";
-}
-
-function formatStage(stage: string): string {
-  const labels: Record<string, string> = {
-    submitted: "Submitted",
-    reviewing: "In review",
-    interview: "Interview",
-    offer: "Offer",
-    hired: "Hired",
-    rejected: "Rejected"
-  };
-  return labels[stage] ?? stage;
 }
 
 function formatDate(isoDate: string): string {
@@ -55,11 +44,24 @@ function formatDateTime(isoDate: string): string {
 }
 
 function ApplicationDetailContent({ id }: { id: string }) {
+  const t = useT();
   const { data: app, isLoading, error, refetch } = useGetMyApplicationByIdQuery(id);
   const [withdraw, withdrawState] = useWithdrawApplicationMutation();
   const [showConfirm, setShowConfirm] = useState(false);
   const [actionError, setActionError] = useState("");
   const [withdrawn, setWithdrawn] = useState(false);
+
+  function formatStage(stage: string): string {
+    const labels: Record<string, string> = {
+      submitted: t.stages.submitted,
+      reviewing: t.stages.reviewing,
+      interview: t.stages.interview,
+      offer: t.stages.offer,
+      hired: t.stages.hired,
+      rejected: t.stages.rejected
+    };
+    return labels[stage] ?? stage;
+  }
 
   if (isLoading) {
     return (
@@ -73,9 +75,9 @@ function ApplicationDetailContent({ id }: { id: string }) {
   if (getApiErrorStatus(error) === 404) {
     return (
       <EmptyState
-        title="Application not found"
-        description="This application may have been removed."
-        action={<Button href="/candidate/applications" variant="secondary">Back to applications</Button>}
+        title={t.candidate.applicationDetail.notFound}
+        description={t.candidate.applicationDetail.notFoundDesc}
+        action={<Button href="/candidate/applications" variant="secondary">{t.candidate.applicationDetail.backToApps}</Button>}
       />
     );
   }
@@ -83,8 +85,8 @@ function ApplicationDetailContent({ id }: { id: string }) {
   if (error || !app) {
     return (
       <ErrorState
-        message={error ? getApiErrorMessage(error) : "Application could not be loaded."}
-        action={<Button onClick={() => refetch()}>Retry</Button>}
+        message={error ? getApiErrorMessage(error) : t.candidate.applicationDetail.couldNotLoad}
+        action={<Button onClick={() => refetch()}>{t.common.retry}</Button>}
       />
     );
   }
@@ -105,7 +107,7 @@ function ApplicationDetailContent({ id }: { id: string }) {
   return (
     <div className={styles.stack}>
       {actionError ? <div className={styles.errorNotice}>{actionError}</div> : null}
-      {withdrawn ? <div className={styles.successNotice}>Application withdrawn successfully.</div> : null}
+      {withdrawn ? <div className={styles.successNotice}>{t.candidate.applicationDetail.withdrawSuccess}</div> : null}
 
       <section className={styles.panel}>
         <div className={styles.header}>
@@ -120,20 +122,20 @@ function ApplicationDetailContent({ id }: { id: string }) {
       <section className={styles.panel}>
         <div className={styles.facts}>
           <div className={styles.fact}>
-            <span>Applied</span>
+            <span>{t.candidate.applicationDetail.appliedOn}</span>
             <strong>{formatDate(app.applied_at)}</strong>
           </div>
           <div className={styles.fact}>
-            <span>Status</span>
+            <span>{t.candidate.applicationDetail.status}</span>
             <strong>{app.status}</strong>
           </div>
           <div className={styles.fact}>
-            <span>Stage</span>
+            <span>{t.candidate.applicationDetail.stage}</span>
             <strong>{formatStage(app.stage)}</strong>
           </div>
           {app.reviewed_at ? (
             <div className={styles.fact}>
-              <span>Reviewed</span>
+              <span>{t.candidate.applicationDetail.reviewed}</span>
               <strong>{formatDate(app.reviewed_at)}</strong>
             </div>
           ) : null}
@@ -142,13 +144,13 @@ function ApplicationDetailContent({ id }: { id: string }) {
 
       {app.cover_letter ? (
         <section className={styles.panel}>
-          <h3>Cover letter</h3>
+          <h3>{t.candidate.applicationDetail.coverLetter}</h3>
           <p className={styles.coverLetter}>{app.cover_letter}</p>
         </section>
       ) : null}
 
       <section className={styles.panel}>
-        <h3>Interviews</h3>
+        <h3>{t.candidate.applicationDetail.interviews}</h3>
         {app.interviews && app.interviews.length > 0 ? (
           <div className={styles.interviewsList}>
             {[...app.interviews]
@@ -161,7 +163,7 @@ function ApplicationDetailContent({ id }: { id: string }) {
                     {interview.location ? <p>{interview.location}</p> : null}
                     {interview.meeting_url ? (
                       <a href={interview.meeting_url} target="_blank" rel="noreferrer">
-                        Open meeting link
+                        {t.candidate.applicationDetail.openMeetingLink}
                       </a>
                     ) : null}
                     {interview.notes ? <p className={styles.interviewNotes}>{interview.notes}</p> : null}
@@ -170,28 +172,28 @@ function ApplicationDetailContent({ id }: { id: string }) {
               ))}
           </div>
         ) : (
-          <p className={styles.subtle}>No interviews have been scheduled for this application yet.</p>
+          <p className={styles.subtle}>{t.candidate.applicationDetail.noInterviews}</p>
         )}
       </section>
 
       <div className={styles.actions}>
-        <Button href="/candidate/applications" variant="secondary">Back to applications</Button>
+        <Button href="/candidate/applications" variant="secondary">{t.candidate.applicationDetail.back}</Button>
         {canWithdraw ? (
           <Button type="button" variant="danger" onClick={() => setShowConfirm(true)}>
-            Withdraw application
+            {t.candidate.applicationDetail.withdrawBtn}
           </Button>
         ) : null}
       </div>
 
       <Modal
         open={showConfirm}
-        title="Withdraw application?"
+        title={t.candidate.applicationDetail.confirmWithdrawTitle}
         onClose={() => setShowConfirm(false)}
       >
-        <p>Are you sure you want to withdraw your application for {app.vacancy.title}? This cannot be undone.</p>
+        <p>{t.candidate.applicationDetail.confirmWithdrawDesc} {app.vacancy.title}{t.candidate.applicationDetail.confirmWithdrawSuffix}</p>
         <div className={styles.modalActions}>
           <Button type="button" variant="secondary" onClick={() => setShowConfirm(false)}>
-            Cancel
+            {t.candidate.applicationDetail.cancel}
           </Button>
           <Button
             type="button"
@@ -199,7 +201,7 @@ function ApplicationDetailContent({ id }: { id: string }) {
             loading={withdrawState.isLoading}
             onClick={handleWithdraw}
           >
-            Withdraw
+            {t.candidate.applicationDetail.withdrawConfirm}
           </Button>
         </div>
       </Modal>
@@ -208,12 +210,13 @@ function ApplicationDetailContent({ id }: { id: string }) {
 }
 
 export default function CandidateApplicationDetailPage() {
+  const t = useT();
   const params = useParams<{ id: string }>();
   const id = params?.id ?? "";
 
   return (
     <>
-      <DashboardPageHeading title="Application detail" subtitle="View and manage your application." />
+      <DashboardPageHeading title={t.candidate.applicationDetail.title} subtitle={t.candidate.applicationDetail.subtitle} />
       <ApplicationDetailContent id={id} />
     </>
   );

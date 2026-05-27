@@ -29,8 +29,6 @@ ALTER TABLE files
     DROP CONSTRAINT IF EXISTS files_purpose_check,
     ADD CONSTRAINT files_purpose_check CHECK (purpose IN ('resume'));
 
-DROP INDEX IF EXISTS idx_users_google_subject_id;
 ALTER TABLE users
     DROP COLUMN IF EXISTS avatar_url,
-    DROP COLUMN IF EXISTS avatar_file_id,
-    DROP COLUMN IF EXISTS google_subject_id;
+    DROP COLUMN IF EXISTS avatar_file_id;

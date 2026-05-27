@@ -5,13 +5,10 @@ import { mapAuthResult, mapLoginResult } from "../model/mappers";
 import type {
   AuthResult,
   AuthResultDto,
-  ForgotPasswordRequest,
-  GoogleAuthRequest,
   LoginResult,
   LoginResultDto,
   LoginRequest,
   RegisterRequest,
-  ResetPasswordRequest,
   VerifyTwoFactorRequest,
   VerifyEmailRequest
 } from "../model/types";
@@ -40,15 +37,6 @@ export const authApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiSuccessResponse<LoginResultDto>) => mapLoginResult(response.data),
       invalidatesTags: ["Auth", "User"]
     }),
-    googleAuth: builder.mutation<AuthResult, GoogleAuthRequest>({
-      query: (body) => ({
-        url: "/auth/google",
-        method: "POST",
-        body
-      }),
-      transformResponse: (response: ApiSuccessResponse<AuthResultDto>) => mapAuthResult(response.data),
-      invalidatesTags: ["Auth", "User", "CandidateProfile", "RecruiterProfile"]
-    }),
     verifyTwoFactorLogin: builder.mutation<AuthResult, VerifyTwoFactorRequest>({
       query: (body) => ({
         url: "/auth/2fa/verify",
@@ -58,27 +46,19 @@ export const authApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiSuccessResponse<AuthResultDto>) => mapAuthResult(response.data),
       invalidatesTags: ["Auth", "User"]
     }),
-    forgotPassword: builder.mutation<MessageResponse, ForgotPasswordRequest>({
-      query: (body) => ({
-        url: "/auth/forgot-password",
-        method: "POST",
-        body
-      }),
-      transformResponse: (response: ApiSuccessResponse<MessageResponse>) => response.data
-    }),
-    resetPassword: builder.mutation<MessageResponse, ResetPasswordRequest>({
-      query: (body) => ({
-        url: "/auth/reset-password",
-        method: "POST",
-        body
-      }),
-      transformResponse: (response: ApiSuccessResponse<MessageResponse>) => response.data
-    }),
     verifyEmail: builder.mutation<MessageResponse, VerifyEmailRequest>({
       query: (body) => ({
         url: "/auth/verify-email",
         method: "POST",
         body
+      }),
+      transformResponse: (response: ApiSuccessResponse<MessageResponse>) => response.data,
+      invalidatesTags: ["User"]
+    }),
+    resendEmailVerification: builder.mutation<MessageResponse, void>({
+      query: () => ({
+        url: "/auth/resend-verification",
+        method: "POST"
       }),
       transformResponse: (response: ApiSuccessResponse<MessageResponse>) => response.data,
       invalidatesTags: ["User"]
@@ -97,10 +77,8 @@ export const authApi = baseApi.injectEndpoints({
 export const {
   useRegisterMutation,
   useLoginMutation,
-  useGoogleAuthMutation,
   useVerifyTwoFactorLoginMutation,
-  useForgotPasswordMutation,
-  useResetPasswordMutation,
   useVerifyEmailMutation,
+  useResendEmailVerificationMutation,
   useLogoutMutation
 } = authApi;

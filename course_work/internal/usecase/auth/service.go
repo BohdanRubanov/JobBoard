@@ -16,22 +16,18 @@ import (
 type UseCase interface {
 	Register(ctx context.Context, input RegisterInput) (*AuthResult, error)
 	Login(ctx context.Context, input LoginInput) (*AuthResult, error)
-	LoginWithGoogle(ctx context.Context, input GoogleLoginInput) (*AuthResult, error)
 	VerifyTwoFactorLogin(ctx context.Context, input VerifyTwoFactorInput) (*AuthResult, error)
 	Refresh(ctx context.Context, input RefreshInput) (*TokenPair, error)
 	Logout(ctx context.Context, input LogoutInput) error
 	LogoutAll(ctx context.Context, userID uuid.UUID) error
-	ForgotPassword(ctx context.Context, input ForgotPasswordInput) error
-	ResetPassword(ctx context.Context, input ResetPasswordInput) error
 	VerifyEmail(ctx context.Context, input VerifyEmailInput) error
-	ResendVerification(ctx context.Context, input ResendVerificationInput) error
+	ResendVerification(ctx context.Context, input ResendVerificationInput) (*ResendVerificationResult, error)
 }
 
 type Dependencies struct {
 	Users                   domain.UserRepository
 	Sessions                domain.SessionRepository
 	TwoFactors              domain.TwoFactorRepository
-	PasswordResetTokens     domain.PasswordResetTokenRepository
 	EmailVerificationTokens domain.EmailVerificationTokenRepository
 	CandidateProfiles       domain.CandidateProfileRepository
 	RecruiterProfiles       domain.RecruiterProfileRepository
@@ -39,7 +35,6 @@ type Dependencies struct {
 	TxManager               tx.Manager
 	PasswordHasher          platformauth.PasswordHasher
 	TokenManager            platformauth.TokenManager
-	GoogleVerifier          *platformauth.GoogleIDTokenVerifier
 	EmailSender             EmailSender
 	AuthConfig              config.AuthConfig
 	Logger                  *zap.Logger
@@ -49,7 +44,6 @@ type Service struct {
 	users                   domain.UserRepository
 	sessions                domain.SessionRepository
 	twoFactors              domain.TwoFactorRepository
-	passwordResetTokens     domain.PasswordResetTokenRepository
 	emailVerificationTokens domain.EmailVerificationTokenRepository
 	candidateProfiles       domain.CandidateProfileRepository
 	recruiterProfiles       domain.RecruiterProfileRepository
@@ -57,7 +51,6 @@ type Service struct {
 	txManager               tx.Manager
 	passwordHasher          platformauth.PasswordHasher
 	tokenManager            platformauth.TokenManager
-	googleVerifier          *platformauth.GoogleIDTokenVerifier
 	emailSender             EmailSender
 	authConfig              config.AuthConfig
 	logger                  *zap.Logger
@@ -81,13 +74,6 @@ type LoginInput struct {
 	IPAddress string
 }
 
-type GoogleLoginInput struct {
-	Credential string
-	Role       string
-	UserAgent  string
-	IPAddress  string
-}
-
 type VerifyTwoFactorInput struct {
 	TempToken string
 	Code      string
@@ -106,21 +92,16 @@ type LogoutInput struct {
 	SessionID uuid.UUID
 }
 
-type ForgotPasswordInput struct {
-	Email string
-}
-
-type ResetPasswordInput struct {
-	Token       string
-	NewPassword string
-}
-
 type VerifyEmailInput struct {
 	Token string
 }
 
 type ResendVerificationInput struct {
 	UserID uuid.UUID
+}
+
+type ResendVerificationResult struct {
+	AlreadyVerified bool
 }
 
 type AuthResult struct {
@@ -143,7 +124,6 @@ func NewService(deps Dependencies) *Service {
 		users:                   deps.Users,
 		sessions:                deps.Sessions,
 		twoFactors:              deps.TwoFactors,
-		passwordResetTokens:     deps.PasswordResetTokens,
 		emailVerificationTokens: deps.EmailVerificationTokens,
 		candidateProfiles:       deps.CandidateProfiles,
 		recruiterProfiles:       deps.RecruiterProfiles,
@@ -151,7 +131,6 @@ func NewService(deps Dependencies) *Service {
 		txManager:               deps.TxManager,
 		passwordHasher:          deps.PasswordHasher,
 		tokenManager:            deps.TokenManager,
-		googleVerifier:          deps.GoogleVerifier,
 		emailSender:             deps.EmailSender,
 		authConfig:              deps.AuthConfig,
 		logger:                  deps.Logger,

@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useSyncExternalStore } from "react";
-
-import { useAdminMeQuery } from "@/entities/admin/api/adminApi";
 import { useAppSelector } from "@/app/store/hooks";
+import { useAdminMeQuery } from "@/entities/admin/api/adminApi";
+import { useT } from "@/shared/i18n";
 import { Skeleton } from "@/shared/ui";
 
 import styles from "./RequireAdmin.module.scss";
 
 function useIsClient(): boolean {
   return useSyncExternalStore(
-    () => () => {},
+    () => () => { },
     () => true,
-    () => false
+    () => false,
   );
 }
 
@@ -24,6 +24,7 @@ type RequireAdminProps = {
 
 export function RequireAdmin({ children }: RequireAdminProps) {
   const router = useRouter();
+  const t = useT();
   const accessToken = useAppSelector((s) => s.auth.accessToken);
   const hydrated = useAppSelector((s) => s.auth.hydrated);
   const isClient = useIsClient();
@@ -46,20 +47,19 @@ export function RequireAdmin({ children }: RequireAdminProps) {
 
   if (isError || !data?.is_admin) {
     const isForbidden =
-      isError &&
-      (error as { status?: number })?.status === 403;
+      isError && (error as { status?: number })?.status === 403;
     return (
       <div className={styles.forbidden}>
         <div className={styles.forbiddenCard}>
           <span className={styles.forbiddenIcon}>!</span>
-          <h1>Access Denied</h1>
+          <h1>{t.auth.requireAdmin.accessDenied}</h1>
           <p>
             {isForbidden
-              ? "You do not have access to the admin panel."
-              : "You must be logged in with an admin account."}
+              ? t.auth.requireAdmin.forbidden
+              : t.auth.requireAdmin.adminRequired}
           </p>
           <Link href="/" className={styles.backLink}>
-            Back to home
+            {t.auth.requireAdmin.backToHome}
           </Link>
         </div>
       </div>

@@ -44,42 +44,6 @@
   font-weight: 700;
 }
 
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  color: var(--color-muted);
-  min-width: 0;
-}
-
-.remember {
-  border-radius: var(--radius-pill);
-  background: var(--color-teal-soft);
-  border: 1px solid rgb(21 154 150 / 24%);
-  padding: var(--space-2) var(--space-4);
-  color: var(--color-teal-deep);
-  font-weight: 700;
-  min-width: 0;
-}
-
-.oauthButton {
-  min-height: 52px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: linear-gradient(180deg, #ffffff 0%, #fff7ec 100%);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 800;
-  width: 100%;
-}
-
-.googleButtonWrap {
-  min-height: 44px;
-  display: grid;
-  justify-content: center;
-}
-
 .footer {
   margin: 0;
   color: var(--color-muted);
@@ -89,10 +53,5 @@
 @include mobile {
   .grid {
     grid-template-columns: 1fr;
-  }
-
-  .row {
-    align-items: flex-start;
-    flex-direction: column;
   }
 }

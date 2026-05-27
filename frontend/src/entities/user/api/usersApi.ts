@@ -13,4 +13,4 @@ export const usersApi = baseApi.injectEndpoints({
   })
 });
 
-export const { useGetCurrentUserQuery } = usersApi;
+export const { useGetCurrentUserQuery, useLazyGetCurrentUserQuery } = usersApi;

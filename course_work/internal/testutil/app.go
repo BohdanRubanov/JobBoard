@@ -98,7 +98,6 @@ TRUNCATE TABLE
 	candidate_profiles,
 	companies,
 	email_verification_tokens,
-	password_reset_tokens,
 	sessions,
 	users
 RESTART IDENTITY CASCADE;

@@ -11,6 +11,7 @@ import {
 import { formatPublishedDate, formatVacancyEnum, formatVacancyLocation, formatVacancySalary } from "@/entities/vacancy/model/format";
 import type { Vacancy } from "@/entities/vacancy/model/types";
 import { getApiErrorMessage } from "@/shared/api/error";
+import { useT } from "@/shared/i18n";
 import { Badge, Button, EmptyState, ErrorState, Modal, Skeleton } from "@/shared/ui";
 
 import styles from "./VacancyManagement.module.scss";
@@ -24,6 +25,7 @@ function statusTone(status?: string): "neutral" | "success" | "warning" | "dange
 }
 
 export function RecruiterVacancyList() {
+  const t = useT();
   const { data, isLoading, error, refetch } = useListRecruiterVacanciesQuery({ limit: 100, sort: "updated_desc" });
   const [publishVacancy, publishState] = usePublishVacancyMutation();
   const [closeVacancy, closeState] = useCloseVacancyMutation();
@@ -72,15 +74,15 @@ export function RecruiterVacancyList() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>Retry</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
   }
 
   if (!data || data.items.length === 0) {
     return (
       <EmptyState
-        title="No vacancies yet"
-        description="Create your first draft vacancy to start recruiting."
-        action={<Button href="/recruiter/vacancies/create">Create vacancy</Button>}
+        title={t.recruiter.noVacancies.title}
+        description={t.recruiter.noVacancies.desc}
+        action={<Button href="/recruiter/vacancies/create">{t.recruiter.noVacancies.createVacancy}</Button>}
       />
     );
   }
@@ -99,28 +101,28 @@ export function RecruiterVacancyList() {
             <div className={styles.meta}>{formatVacancyEnum(vacancy.employmentType)}</div>
             <div className={styles.meta}>
               <span>{formatVacancyEnum(vacancy.workplaceType)}</span>
-              <p>{formatVacancySalary(vacancy) ?? "Salary not listed"}</p>
-              <p>Updated {formatPublishedDate(vacancy.updatedAt)}</p>
+              <p>{formatVacancySalary(vacancy) ?? t.recruiter.vacancies.salaryNotListed}</p>
+              <p>{t.recruiter.vacancies.updatedOn} {formatPublishedDate(vacancy.updatedAt)}</p>
             </div>
             <div className={styles.rowActions}>
-              <Button href={`/recruiter/vacancies/${vacancy.id}/edit`} variant="secondary" size="sm">Edit</Button>
-              <Button href={`/recruiter/vacancies/${vacancy.id}`} size="sm">View</Button>
+              <Button href={`/recruiter/vacancies/${vacancy.id}/edit`} variant="secondary" size="sm">{t.recruiter.vacancies.edit}</Button>
+              <Button href={`/recruiter/vacancies/${vacancy.id}`} size="sm">{t.recruiter.vacancies.view}</Button>
               <Button href={`/recruiter/vacancies/${vacancy.id}/applicants`} variant="secondary" size="sm">
-                Applicants{(vacancy.applicantCount ?? 0) > 0 ? ` (${vacancy.applicantCount})` : ""}
+                {t.recruiter.vacancies.applicants}{(vacancy.applicantCount ?? 0) > 0 ? ` (${vacancy.applicantCount})` : ""}
               </Button>
               {vacancy.status === "draft" ? (
                 <Button type="button" variant="secondary" size="sm" loading={isMutating} onClick={() => handlePublish(vacancy)}>
-                  Publish
+                  {t.recruiter.vacancies.publish}
                 </Button>
               ) : null}
               {vacancy.status === "published" ? (
                 <Button type="button" variant="secondary" size="sm" onClick={() => { setSelected(vacancy); setAction("close"); }}>
-                  Close
+                  {t.recruiter.vacancies.close}
                 </Button>
               ) : null}
               {vacancy.status !== "archived" ? (
                 <Button type="button" variant="danger" size="sm" onClick={() => { setSelected(vacancy); setAction("archive"); }}>
-                  Archive
+                  {t.recruiter.vacancies.archive}
                 </Button>
               ) : null}
             </div>
@@ -130,20 +132,20 @@ export function RecruiterVacancyList() {
 
       <Modal
         open={Boolean(selected && action)}
-        title={action === "close" ? "Close vacancy?" : "Archive vacancy?"}
+        title={action === "close" ? t.recruiter.vacancies.closeVacancyTitle : t.recruiter.vacancies.archiveVacancyTitle}
         onClose={() => { setSelected(null); setAction(null); }}
       >
         <p>
           {action === "close"
-            ? `Close "${selected?.title}" so candidates no longer see it publicly.`
-            : `Archive "${selected?.title}". This is the available delete-like behavior for vacancies.`}
+            ? `"${selected?.title}" ${t.recruiter.vacancies.closeVacancyDesc}`
+            : `"${selected?.title}". ${t.recruiter.vacancies.archiveVacancyDesc}`}
         </p>
         <div className={styles.modalActions}>
           <Button type="button" variant="secondary" onClick={() => { setSelected(null); setAction(null); }}>
-            Cancel
+            {t.recruiter.vacancies.cancel}
           </Button>
           <Button type="button" variant="danger" loading={isMutating} onClick={confirmAction}>
-            {action === "close" ? "Close vacancy" : "Archive vacancy"}
+            {action === "close" ? t.recruiter.vacancies.closeVacancyBtn : t.recruiter.vacancies.archiveVacancyBtn}
           </Button>
         </div>
       </Modal>

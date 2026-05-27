@@ -11,6 +11,7 @@ import {
 import { formatPublishedDate, formatVacancyEnum, formatVacancyLocation, formatVacancySalary } from "@/entities/vacancy/model/format";
 import type { Vacancy } from "@/entities/vacancy/model/types";
 import { getApiErrorMessage } from "@/shared/api/error";
+import { useT } from "@/shared/i18n";
 import { Badge, Button, ErrorState, Modal, Skeleton } from "@/shared/ui";
 
 import styles from "./VacancyManagement.module.scss";
@@ -34,6 +35,7 @@ function requirementCount(value?: string): number {
 }
 
 export function RecruiterVacancyDetail({ id }: RecruiterVacancyDetailProps) {
+  const t = useT();
   const { data: vacancy, isLoading, error, refetch } = useGetRecruiterVacancyQuery(id);
   const [publishVacancy, publishState] = usePublishVacancyMutation();
   const [closeVacancy, closeState] = useCloseVacancyMutation();
@@ -55,7 +57,7 @@ export function RecruiterVacancyDetail({ id }: RecruiterVacancyDetailProps) {
     setSuccess("");
     try {
       await publishVacancy(current.id).unwrap();
-      setSuccess("Published successfully. Your vacancy is now live to candidates.");
+      setSuccess(t.recruiter.vacancyDetail.publishedSuccess);
     } catch (requestError) {
       setActionError(getApiErrorMessage(requestError));
     }
@@ -71,10 +73,10 @@ export function RecruiterVacancyDetail({ id }: RecruiterVacancyDetailProps) {
     try {
       if (confirmAction === "close") {
         await closeVacancy(vacancy.id).unwrap();
-        setSuccess("Vacancy closed successfully.");
+        setSuccess(t.recruiter.vacancyDetail.closedSuccess);
       } else {
         await archiveVacancy(vacancy.id).unwrap();
-        setSuccess("Vacancy archived successfully.");
+        setSuccess(t.recruiter.vacancyDetail.archivedSuccess);
       }
       setConfirmAction(null);
     } catch (requestError) {
@@ -92,7 +94,7 @@ export function RecruiterVacancyDetail({ id }: RecruiterVacancyDetailProps) {
   }
 
   if (error || !vacancy) {
-    return <ErrorState message={error ? getApiErrorMessage(error) : "Vacancy not found."} action={<Button onClick={() => refetch()}>Retry</Button>} />;
+    return <ErrorState message={error ? getApiErrorMessage(error) : t.recruiter.vacancyDetail.notFound} action={<Button onClick={() => refetch()}>{t.recruiter.vacancyDetail.retry}</Button>} />;
   }
 
   return (
@@ -113,58 +115,60 @@ export function RecruiterVacancyDetail({ id }: RecruiterVacancyDetailProps) {
 
         <div className={styles.facts}>
           <div className={styles.fact}>
-            <span>Salary</span>
-            <strong>{formatVacancySalary(vacancy) ?? "Not listed"}</strong>
+            <span>{t.recruiter.vacancyDetail.salary}</span>
+            <strong>{formatVacancySalary(vacancy) ?? t.recruiter.vacancyDetail.notListed}</strong>
           </div>
           <div className={styles.fact}>
-            <span>Workplace</span>
+            <span>{t.recruiter.vacancyDetail.workplace}</span>
             <strong>{formatVacancyEnum(vacancy.workplaceType)}</strong>
           </div>
           <div className={styles.fact}>
-            <span>Published</span>
+            <span>{t.recruiter.vacancyDetail.published}</span>
             <strong>{formatPublishedDate(vacancy.publishedAt)}</strong>
           </div>
           <div className={styles.fact}>
-            <span>Updated</span>
+            <span>{t.recruiter.vacancyDetail.updated}</span>
             <strong>{formatPublishedDate(vacancy.updatedAt)}</strong>
           </div>
         </div>
       </section>
 
       <section className={styles.panel}>
-        <h2>Overview</h2>
-        <div className={styles.copyBlock}>{vacancy.description || "No description yet."}</div>
+        <h2>{t.recruiter.vacancyDetail.overview}</h2>
+        <div className={styles.copyBlock}>{vacancy.description || t.recruiter.vacancyDetail.noDesc}</div>
       </section>
 
       <section className={styles.panel}>
-        <h2>Requirements</h2>
-        <div className={styles.copyBlock}>{vacancy.requirements || "No requirements yet."}</div>
+        <h2>{t.recruiter.vacancyDetail.requirements}</h2>
+        <div className={styles.copyBlock}>{vacancy.requirements || t.recruiter.vacancyDetail.noReqs}</div>
       </section>
 
       <section className={styles.panel}>
-        <h2>Benefits</h2>
-        <div className={styles.copyBlock}>{vacancy.benefits || "No benefits yet."}</div>
+        <h2>{t.recruiter.vacancyDetail.benefits}</h2>
+        <div className={styles.copyBlock}>{vacancy.benefits || t.recruiter.vacancyDetail.noBenefits}</div>
         <div className={styles.actions}>
-          <Button href={`/recruiter/vacancies/${vacancy.id}/edit`} variant="secondary">Edit vacancy</Button>
-          <Button href={`/recruiter/vacancies/${vacancy.id}/applicants`} variant="secondary">View applicants</Button>
+          <Button href={`/recruiter/vacancies/${vacancy.id}/edit`} variant="secondary">{t.recruiter.vacancyDetail.edit}</Button>
+          <Button href={`/recruiter/vacancies/${vacancy.id}/applicants`} variant="secondary">{t.recruiter.vacancyDetail.viewApplicants}</Button>
           {vacancy.status === "draft" ? (
             <>
               {publishIssues.length > 0 ? (
-                <p className={styles.inlineWarning}>Add {publishIssues.join(" and ")} before publishing.</p>
+                <p className={styles.inlineWarning}>
+                  {t.recruiter.vacancyDetail.addBeforePublishing} {publishIssues.join(` ${t.recruiter.vacancyDetail.andBeforePublishing} `)} {t.recruiter.vacancyDetail.beforePublishing}
+                </p>
               ) : null}
               <Button type="button" loading={isMutating} disabled={publishIssues.length > 0} onClick={() => runPublish(vacancy)}>
-                Publish vacancy
+                {t.recruiter.vacancyDetail.publishVacancy}
               </Button>
             </>
           ) : null}
           {vacancy.status === "published" ? (
             <Button type="button" variant="secondary" onClick={() => setConfirmAction("close")}>
-              Close vacancy
+              {t.recruiter.vacancyDetail.closeVacancy}
             </Button>
           ) : null}
           {vacancy.status !== "archived" ? (
             <Button type="button" variant="danger" onClick={() => setConfirmAction("archive")}>
-              Archive vacancy
+              {t.recruiter.vacancyDetail.archiveVacancy}
             </Button>
           ) : null}
         </div>
@@ -172,20 +176,20 @@ export function RecruiterVacancyDetail({ id }: RecruiterVacancyDetailProps) {
 
       <Modal
         open={Boolean(confirmAction)}
-        title={confirmAction === "close" ? "Close vacancy?" : "Archive vacancy?"}
+        title={confirmAction === "close" ? t.recruiter.vacancyDetail.closeModal.title : t.recruiter.vacancyDetail.archiveModal.title}
         onClose={() => setConfirmAction(null)}
       >
         <p>
           {confirmAction === "close"
-            ? `Close "${vacancy.title}" so candidates no longer see it publicly.`
-            : `Archive "${vacancy.title}". This is the available delete-like behavior for vacancies.`}
+            ? `"${vacancy.title}" ${t.recruiter.vacancyDetail.closeModal.desc}`
+            : `"${vacancy.title}". ${t.recruiter.vacancyDetail.archiveModal.desc}`}
         </p>
         <div className={styles.modalActions}>
           <Button type="button" variant="secondary" onClick={() => setConfirmAction(null)}>
-            Cancel
+            {t.recruiter.vacancyDetail.closeModal.cancel}
           </Button>
           <Button type="button" variant="danger" loading={isMutating} onClick={runConfirmedAction}>
-            {confirmAction === "close" ? "Close vacancy" : "Archive vacancy"}
+            {confirmAction === "close" ? t.recruiter.vacancyDetail.closeModal.confirm : t.recruiter.vacancyDetail.archiveModal.confirm}
           </Button>
         </div>
       </Modal>

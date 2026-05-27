@@ -20,8 +20,8 @@ import (
 	"course_work/internal/repository/postgres"
 	httptransport "course_work/internal/transport/http"
 	"course_work/internal/transport/http/handler"
-	applicationusecase "course_work/internal/usecase/application"
 	adminusecase "course_work/internal/usecase/admin"
+	applicationusecase "course_work/internal/usecase/application"
 	authusecase "course_work/internal/usecase/auth"
 	companyusecase "course_work/internal/usecase/company"
 	fileusecase "course_work/internal/usecase/file"
@@ -72,14 +72,13 @@ func NewApplication(ctx context.Context, cfg config.Config) (*Application, error
 
 	passwordHasher := platformauth.NewArgon2Hasher()
 	tokenManager := platformauth.NewJWTManager(cfg.Auth)
-	emailSender := platformemail.NewSender(logger)
+	emailSender := platformemail.NewSender(logger, cfg.Email)
 	txManager := tx.NewManager(dbPool)
 	validator := validate.New()
 
 	userRepo := postgres.NewUserRepository(dbPool)
 	sessionRepo := postgres.NewSessionRepository(dbPool)
 	twoFactorRepo := postgres.NewTwoFactorRepository(dbPool)
-	passwordResetTokenRepo := postgres.NewPasswordResetTokenRepository(dbPool)
 	emailVerificationTokenRepo := postgres.NewEmailVerificationTokenRepository(dbPool)
 	candidateProfileRepo := postgres.NewCandidateProfileRepository(dbPool)
 	recruiterProfileRepo := postgres.NewRecruiterProfileRepository(dbPool)
@@ -95,12 +94,10 @@ func NewApplication(ctx context.Context, cfg config.Config) (*Application, error
 		Users:                   userRepo,
 		Sessions:                sessionRepo,
 		TwoFactors:              twoFactorRepo,
-		PasswordResetTokens:     passwordResetTokenRepo,
 		EmailVerificationTokens: emailVerificationTokenRepo,
 		TxManager:               txManager,
 		PasswordHasher:          passwordHasher,
 		TokenManager:            tokenManager,
-		GoogleVerifier:          platformauth.NewGoogleIDTokenVerifier(),
 		EmailSender:             emailSender,
 		CandidateProfiles:       candidateProfileRepo,
 		RecruiterProfiles:       recruiterProfileRepo,

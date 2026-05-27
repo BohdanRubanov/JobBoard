@@ -52,13 +52,9 @@
 .illustration {
   width: 100%;
   min-width: 0;
+  border-radius: 32px;
   overflow: hidden;
-  max-width: 760px;
-  max-height: 180px;
-  border: 1px solid var(--color-dark-border);
-  border-radius: var(--radius-2xl);
-  background: var(--gradient-dark);
-  box-shadow: var(--shadow-dark-panel);
+  box-shadow: 0 24px 60px rgb(15 23 42 / 12%);
 }
 
 .illustration img {
@@ -108,6 +104,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-6);
+  margin-top: var(--space-2);
 }
 
 .benefits div {
@@ -149,10 +146,6 @@
   .benefits,
   .note {
     display: none;
-  }
-
-  .illustration {
-    max-height: 130px;
   }
 
   .marketing {

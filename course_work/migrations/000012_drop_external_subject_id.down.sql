@@ -1,0 +1,1 @@
+-- Intentionally irreversible: dropped external account link data cannot be restored.

@@ -5,7 +5,3 @@ export function getApiBaseUrl(): string {
 
   return (apiUrl || DEFAULT_API_BASE_URL).replace(/\/+$/, "");
 }
-
-export function getGoogleClientId(): string {
-  return process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() ?? "";
-}

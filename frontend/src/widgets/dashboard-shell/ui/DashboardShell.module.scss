@@ -1,8 +1,12 @@
 /* Dashboard Shell — sidebar redesigned to warm/cream editorial style */
 
 .shell {
+  --dashboard-header-height: 72px;
+  --dashboard-mobile-bar-height: 52px;
+
   width: min(100%, 1920px);
   min-height: calc(100vh - 72px);
+  min-height: calc(100svh - var(--dashboard-header-height));
   margin: 0 auto;
   background:
     radial-gradient(circle at 0% 0%, rgb(255 107 87 / 12%), transparent 360px),
@@ -21,12 +25,20 @@
 .body {
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
-  min-height: calc(100vh - 72px);
+  align-items: start;
+  min-height: calc(100vh - var(--dashboard-header-height));
+  min-height: calc(100svh - var(--dashboard-header-height));
 }
 
 /* ── Sidebar ──────────────────────────────────────── */
 
 .sidebar {
+  position: fixed;
+  top: var(--dashboard-header-height);
+  left: max(0px, calc((100vw - 1920px) / 2));
+  height: calc(100vh - var(--dashboard-header-height));
+  height: calc(100svh - var(--dashboard-header-height));
+  width: 264px;
   min-width: 0;
   padding: var(--space-5) var(--space-3) var(--space-6);
   border-right: 1px solid rgba(74, 18, 63, 0.10);
@@ -35,6 +47,7 @@
     linear-gradient(180deg, #fffaf2 0%, #fff6e9 100%);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 /* ── Workspace label ──────────────────────────────── */
@@ -51,9 +64,15 @@
 /* ── Nav ──────────────────────────────────────────── */
 
 .nav {
+  flex: 0 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--space-3);
+  scrollbar-width: thin;
 }
 
 .nav a,
@@ -159,8 +178,9 @@
 /* ── Bottom promo card ────────────────────────────── */
 
 .sidebarPromo {
+  flex: 0 0 auto;
   margin-top: auto;
-  padding-top: var(--space-6);
+  padding-top: var(--space-4);
 }
 
 .promoCard {
@@ -248,15 +268,10 @@
   background: #380e2f;
 }
 
-@media (max-height: 820px) {
-  .sidebarPromo {
-    display: none;
-  }
-}
-
 /* ── Content ───────────────────────────────────────── */
 
 .content {
+  grid-column: 2;
   min-width: 0;
   width: 100%;
   padding: clamp(var(--space-5), 4vw, var(--space-10));
@@ -290,6 +305,66 @@
   flex: 0 0 auto;
 }
 
+.verifyBanner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  border: 1px solid rgb(255 107 87 / 22%);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 100% 0%, rgb(255 184 92 / 16%), transparent 220px),
+    linear-gradient(135deg, #ffffff 0%, #fff3e7 100%);
+  padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-card);
+}
+
+.verifyIcon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--gradient-primary);
+  color: white;
+  box-shadow: 0 12px 26px rgb(255 107 87 / 24%);
+}
+
+.verifyCopy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.verifyCopy strong {
+  color: var(--color-heading);
+  font-size: 1rem;
+}
+
+.verifyCopy span,
+.verifyCopy p {
+  margin: 0;
+  color: var(--color-muted-strong);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.verifySuccess {
+  color: #047857 !important;
+  font-weight: 750;
+}
+
+.verifyError {
+  color: var(--color-danger) !important;
+  font-weight: 750;
+}
+
+.verifyAction {
+  white-space: nowrap;
+}
+
 /* ── Modal ─────────────────────────────────────────── */
 
 .modalActions {
@@ -303,7 +378,8 @@
 
 @media (max-width: 960px) {
   .shell {
-    min-height: calc(100vh - 64px);
+    min-height: calc(100vh - var(--dashboard-header-height));
+    min-height: calc(100svh - var(--dashboard-header-height));
   }
 
   .mobileBar {
@@ -347,6 +423,10 @@
   }
 
   .sidebar {
+    position: static;
+    height: auto;
+    width: auto;
+    overflow: visible;
     display: none;
     padding: var(--space-4) var(--space-3);
     border-right: 0;
@@ -355,21 +435,47 @@
 
   .sidebarOpen {
     display: flex;
+    max-height: calc(100vh - var(--dashboard-header-height) - var(--dashboard-mobile-bar-height));
+    max-height: calc(100svh - var(--dashboard-header-height) - var(--dashboard-mobile-bar-height));
+    overflow-y: auto;
   }
 
   .nav {
+    flex: 0 0 auto;
+    overflow: visible;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .sidebarPromo {
+    margin-top: var(--space-3);
+    padding-top: 0;
+  }
+
   .nav a,
   .nav button {
-    min-height: 40px;
+    min-height: 36px;
     font-size: 0.85rem;
   }
 
+  .promoCard {
+    border-radius: 16px;
+    padding: var(--space-4);
+  }
+
+  .promoDesc {
+    margin-bottom: var(--space-3);
+  }
+
   .content {
+    grid-column: 1;
     padding: var(--space-5) var(--space-4) var(--space-8);
+  }
+}
+
+@media (max-width: 767px) {
+  .shell {
+    --dashboard-header-height: 64px;
   }
 }
 
@@ -387,6 +493,18 @@
   }
 
   .headingAction {
+    width: 100%;
+  }
+
+  .verifyBanner {
+    grid-template-columns: 1fr;
+  }
+
+  .verifyIcon {
+    display: none;
+  }
+
+  .verifyAction {
     width: 100%;
   }
 }

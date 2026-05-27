@@ -5,11 +5,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { useId, useMemo, useState, type ReactNode } from "react";
 
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks";
-import type { UserRole } from "@/entities/user/model/types";
+import type { User, UserRole } from "@/entities/user/model/types";
 import { useGetNotificationsQuery } from "@/entities/notification/api/notificationsApi";
-import { useLogoutMutation } from "@/features/auth/api/authApi";
+import { useLogoutMutation, useResendEmailVerificationMutation } from "@/features/auth/api/authApi";
 import { clearCredentials } from "@/features/auth/model/authSlice";
 import { baseApi } from "@/shared/api/baseApi";
+import { getApiErrorMessage } from "@/shared/api/error";
+import { useT, type Translations } from "@/shared/i18n";
 import { classNames } from "@/shared/lib/classNames";
 import { Button, Modal } from "@/shared/ui";
 
@@ -117,7 +119,7 @@ function IconBuilding() {
 
 type DashboardLink = {
   href: string;
-  label: string;
+  labelKey: keyof Translations["shell"]["links"];
   icon: ReactNode;
   isNotification?: boolean;
   match?: (pathname: string) => boolean;
@@ -133,52 +135,79 @@ type DashboardShellProps = {
 
 // ── Nav definitions ────────────────────────────────────────────────────────────
 
-const candidateLinks: DashboardLink[] = [
-  { href: "/candidate", label: "Dashboard", icon: <IconHome />, match: (pathname) => pathname === "/candidate" },
-  { href: "/candidate/profile", label: "Profile", icon: <IconUser />, match: (pathname) => pathname.startsWith("/candidate/profile") },
-  { href: "/candidate/saved-jobs", label: "Saved Jobs", icon: <IconBookmark />, match: (pathname) => pathname.startsWith("/candidate/saved-jobs") },
-  { href: "/candidate/applications", label: "Applications", icon: <IconFileText />, match: (pathname) => pathname.startsWith("/candidate/applications") },
-  {
-    href: "/candidate/notifications",
-    label: "Notifications",
-    icon: <IconBell />,
-    isNotification: true,
-    match: (pathname) => pathname === "/candidate/notifications" || pathname === "/notifications"
-  },
-  { href: "/candidate/security", label: "Security", icon: <IconShield />, match: (pathname) => pathname === "/candidate/security" || pathname === "/settings/security" }
+const candidateLinkDefs: DashboardLink[] = [
+  { href: "/candidate", labelKey: "dashboard", icon: <IconHome />, match: (p) => p === "/candidate" },
+  { href: "/candidate/profile", labelKey: "profile", icon: <IconUser />, match: (p) => p.startsWith("/candidate/profile") },
+  { href: "/candidate/saved-jobs", labelKey: "savedJobs", icon: <IconBookmark />, match: (p) => p.startsWith("/candidate/saved-jobs") },
+  { href: "/candidate/applications", labelKey: "applications", icon: <IconFileText />, match: (p) => p.startsWith("/candidate/applications") },
+  { href: "/candidate/notifications", labelKey: "notifications", icon: <IconBell />, isNotification: true, match: (p) => p === "/candidate/notifications" || p === "/notifications" },
+  { href: "/candidate/security", labelKey: "security", icon: <IconShield />, match: (p) => p === "/candidate/security" || p === "/settings/security" }
 ];
 
-const recruiterLinks: DashboardLink[] = [
-  { href: "/recruiter", label: "Overview", icon: <IconHome />, match: (pathname) => pathname === "/recruiter" },
+const recruiterLinkDefs: DashboardLink[] = [
+  { href: "/recruiter", labelKey: "overview", icon: <IconHome />, match: (p) => p === "/recruiter" },
   {
     href: "/recruiter/vacancies",
-    label: "My Vacancies",
+    labelKey: "myVacancies",
     icon: <IconBriefcase />,
-    match: (pathname) =>
-      pathname.startsWith("/recruiter/vacancies") &&
-      pathname !== "/recruiter/vacancies/new" &&
-      pathname !== "/recruiter/vacancies/create"
+    match: (p) => p.startsWith("/recruiter/vacancies") && p !== "/recruiter/vacancies/new" && p !== "/recruiter/vacancies/create"
   },
-  {
-    href: "/recruiter/vacancies/create",
-    label: "Post a Job",
-    icon: <IconPlus />,
-    match: (pathname) => pathname === "/recruiter/vacancies/create" || pathname === "/recruiter/vacancies/new"
-  },
-  { href: "/recruiter/company", label: "Company/Profile", icon: <IconBuilding />, match: (pathname) => pathname === "/recruiter/company" || pathname.startsWith("/recruiter/profile") },
-  {
-    href: "/recruiter/notifications",
-    label: "Notifications",
-    icon: <IconBell />,
-    isNotification: true,
-    match: (pathname) => pathname === "/recruiter/notifications" || pathname === "/notifications"
-  },
-  { href: "/recruiter/security", label: "Security", icon: <IconShield />, match: (pathname) => pathname === "/recruiter/security" }
+  { href: "/recruiter/vacancies/create", labelKey: "postJob", icon: <IconPlus />, match: (p) => p === "/recruiter/vacancies/create" || p === "/recruiter/vacancies/new" },
+  { href: "/recruiter/company", labelKey: "company", icon: <IconBuilding />, match: (p) => p === "/recruiter/company" || p.startsWith("/recruiter/profile") },
+  { href: "/recruiter/notifications", labelKey: "notifications", icon: <IconBell />, isNotification: true, match: (p) => p === "/recruiter/notifications" || p === "/notifications" },
+  { href: "/recruiter/security", labelKey: "security", icon: <IconShield />, match: (p) => p === "/recruiter/security" }
 ];
 
 // ── Component ──────────────────────────────────────────────────────────────────
 
+function EmailVerificationBanner({ user }: { user: User }) {
+  const t = useT();
+  const [resendVerification, resendState] = useResendEmailVerificationMutation();
+  const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
+
+  if (user.emailVerifiedAt) {
+    return null;
+  }
+
+  async function handleResend() {
+    setMessage("");
+    setFailed(false);
+
+    try {
+      const result = await resendVerification().unwrap();
+      setMessage(
+        result.message === "email is already verified"
+          ? t.auth.verifyBanner.alreadyVerified
+          : t.auth.verifyBanner.linkSent
+      );
+    } catch (error) {
+      setFailed(true);
+      setMessage(getApiErrorMessage(error));
+    }
+  }
+
+  return (
+    <section className={styles.verifyBanner} aria-live="polite">
+      <div className={styles.verifyIcon} aria-hidden="true">
+        <IconShield />
+      </div>
+      <div className={styles.verifyCopy}>
+        <strong>{t.auth.verifyBanner.confirm}</strong>
+        <span>{t.auth.verifyBanner.sendLink} {user.email}.</span>
+        {message ? (
+          <p className={failed ? styles.verifyError : styles.verifySuccess}>{message}</p>
+        ) : null}
+      </div>
+      <Button type="button" onClick={handleResend} loading={resendState.isLoading} className={styles.verifyAction}>
+        {t.auth.verifyBanner.verifyBtn}
+      </Button>
+    </section>
+  );
+}
+
 export function DashboardShell({ role, title, subtitle, action, children }: DashboardShellProps) {
+  const t = useT();
   const pathname = usePathname();
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -187,7 +216,12 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [logout, logoutState] = useLogoutMutation();
   const sidebarId = useId();
-  const links = role === "candidate" ? candidateLinks : recruiterLinks;
+
+  const linkDefs = role === "candidate" ? candidateLinkDefs : recruiterLinkDefs;
+  const links = linkDefs.map((def) => ({
+    ...def,
+    label: t.shell.links[def.labelKey]
+  }));
 
   const { data: notificationsData } = useGetNotificationsQuery({ limit: 1 }, { skip: !storedUser });
   const unreadCount = notificationsData?.unreadCount ?? 0;
@@ -197,9 +231,9 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
     return links.find((link) => link.match?.(currentPathname));
   }, [links, pathname]);
 
-  const mobileTitle = activeLink?.label ?? (role === "candidate" ? "Candidate" : "Recruiter");
+  const mobileTitle = activeLink?.label ?? (role === "candidate" ? t.shell.candidate : t.shell.recruiter);
 
-  function isActive(link: DashboardLink) {
+  function isActive(link: { href: string }) {
     return activeLink?.href === link.href;
   }
 
@@ -224,7 +258,6 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
 
   return (
     <div className={styles.shell}>
-      {/* Mobile-only bar: hamburger + page title */}
       <div className={styles.mobileBar}>
         <Button
           type="button"
@@ -235,7 +268,7 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
           aria-expanded={navOpen}
           aria-controls={sidebarId}
         >
-          Menu
+          {t.shell.menu}
         </Button>
         <span className={styles.mobileTitle}>{mobileTitle}</span>
         <span className={styles.mobileRole}>{storedUser?.email?.split("@")[0] ?? ""}</span>
@@ -244,7 +277,7 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
       <div className={styles.body}>
         <aside id={sidebarId} className={classNames(styles.sidebar, navOpen && styles.sidebarOpen)}>
           <div className={styles.workspaceLabel}>
-            {role === "candidate" ? "Candidate" : "Recruiter"}
+            {role === "candidate" ? t.shell.candidate : t.shell.recruiter}
           </div>
 
           <nav className={styles.nav} aria-label={`${role} navigation`}>
@@ -261,24 +294,24 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
                 {link.isNotification && unreadCount > 0 ? (
                   <span className={styles.notificationBadge}>
                     <span aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span>
-                    <span className={styles.srOnly}>{unreadCount} unread</span>
+                    <span className={styles.srOnly}>{unreadCount} {t.shell.unreadSr}</span>
                   </span>
                 ) : null}
               </Link>
             ))}
             <button type="button" className={styles.logoutButton} onClick={() => setLogoutModalOpen(true)}>
               <span className={styles.navIcon}><IconLogOut /></span>
-              <span className={styles.navLabel}>Logout</span>
+              <span className={styles.navLabel}>{t.shell.logout}</span>
             </button>
           </nav>
 
           <div className={styles.sidebarPromo}>
             <div className={styles.promoCard}>
-              <span className={styles.promoBadge}>New</span>
-              <p className={styles.promoTitle}>Resume Boost</p>
-              <p className={styles.promoDesc}>Get expert feedback and improve your interview calls.</p>
+              <span className={styles.promoBadge}>{t.shell.resumeBoost.badge}</span>
+              <p className={styles.promoTitle}>{t.shell.resumeBoost.title}</p>
+              <p className={styles.promoDesc}>{t.shell.resumeBoost.desc}</p>
               <Link href="/career-advice" className={styles.promoBtn} onClick={() => setNavOpen(false)}>
-                Improve Now
+                {t.shell.resumeBoost.btn}
               </Link>
               <span className={styles.promoDecor} aria-hidden="true" />
               <span className={styles.promoDecor2} aria-hidden="true" />
@@ -300,18 +333,19 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
               {action ? <div className={styles.headingAction}>{action}</div> : null}
             </div>
           ) : null}
+          {storedUser ? <EmailVerificationBanner user={storedUser} /> : null}
           {children}
         </main>
       </div>
 
-      <Modal open={logoutModalOpen} title="Log out from this device?" onClose={cancelLogout}>
-        <p>Are you sure you want to log out from this device?</p>
+      <Modal open={logoutModalOpen} title={t.shell.logoutModal.title} onClose={cancelLogout}>
+        <p>{t.shell.logoutModal.body}</p>
         <div className={styles.modalActions}>
           <Button type="button" variant="secondary" onClick={cancelLogout} disabled={logoutState.isLoading}>
-            Cancel
+            {t.shell.logoutModal.cancel}
           </Button>
           <Button type="button" variant="danger" onClick={confirmLogout} loading={logoutState.isLoading}>
-            Log out
+            {t.shell.logoutModal.confirm}
           </Button>
         </div>
       </Modal>

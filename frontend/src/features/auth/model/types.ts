@@ -55,23 +55,9 @@ export type LoginRequest = {
   password: string;
 };
 
-export type GoogleAuthRequest = {
-  credential: string;
-  role?: UserRole;
-};
-
 export type VerifyTwoFactorRequest = {
   temp_token: string;
   code: string;
-};
-
-export type ForgotPasswordRequest = {
-  email: string;
-};
-
-export type ResetPasswordRequest = {
-  token: string;
-  new_password: string;
 };
 
 export type VerifyEmailRequest = {

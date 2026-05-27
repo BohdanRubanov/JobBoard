@@ -8,6 +8,7 @@ import {
 } from "@/entities/recruiter-profile/api/recruiterProfileApi";
 import type { RecruiterProfile, UpdateRecruiterProfileRequest } from "@/entities/recruiter-profile/model/types";
 import { getApiErrorDetails, getApiErrorMessage } from "@/shared/api/error";
+import { useT } from "@/shared/i18n";
 import { Button, ErrorState, Input, Skeleton } from "@/shared/ui";
 
 import styles from "./ProfileEditor.module.scss";
@@ -26,6 +27,7 @@ type RecruiterProfileFormProps = {
 };
 
 function RecruiterProfileForm({ profile }: RecruiterProfileFormProps) {
+  const t = useT();
   const [updateProfile, { isLoading: isSaving }] = useUpdateRecruiterProfileMutation();
   const [form, setForm] = useState<UpdateRecruiterProfileRequest>(() => toRecruiterForm(profile));
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -39,8 +41,8 @@ function RecruiterProfileForm({ profile }: RecruiterProfileFormProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
-    if (!form.first_name.trim()) nextErrors.first_name = "First name is required.";
-    if (!form.last_name.trim()) nextErrors.last_name = "Last name is required.";
+    if (!form.first_name.trim()) nextErrors.first_name = t.recruiter.profile.firstNameRequired;
+    if (!form.last_name.trim()) nextErrors.last_name = t.recruiter.profile.lastNameRequired;
 
     setFieldErrors(nextErrors);
     setSubmitError("");
@@ -63,30 +65,30 @@ function RecruiterProfileForm({ profile }: RecruiterProfileFormProps) {
 
   return (
     <form className={styles.stack} onSubmit={handleSubmit}>
-      {success ? <div className={`${styles.notice} ${styles.success}`}>Profile updated successfully.</div> : null}
+      {success ? <div className={`${styles.notice} ${styles.success}`}>{t.recruiter.profile.profileSuccess}</div> : null}
       {submitError ? <div className={`${styles.notice} ${styles.error}`}>{submitError}</div> : null}
 
       <section className={`${styles.card} ${styles.profileHeader}`}>
         <div className={styles.avatar}>{`${form.first_name[0] ?? "R"}${form.last_name[0] ?? ""}`.toUpperCase()}</div>
         <div>
-          <h2>Recruiter profile</h2>
-          <p>Keep the contact information candidates and hiring teams use up to date.</p>
+          <h2>{t.recruiter.profile.profileHeader}</h2>
+          <p>{t.recruiter.profile.profileHeaderDesc}</p>
         </div>
       </section>
 
       <section className={styles.card}>
-        <h2>Personal information</h2>
+        <h2>{t.recruiter.profile.personalInfo}</h2>
         <div className={styles.grid}>
-          <Input label="First name" name="first_name" value={form.first_name} error={fieldErrors.first_name} onChange={(event) => updateField("first_name", event.target.value)} />
-          <Input label="Last name" name="last_name" value={form.last_name} error={fieldErrors.last_name} onChange={(event) => updateField("last_name", event.target.value)} />
-          <Input label="Job title" name="job_title" value={form.job_title} error={fieldErrors.job_title} onChange={(event) => updateField("job_title", event.target.value)} />
-          <Input label="Phone" name="phone" value={form.phone} error={fieldErrors.phone} onChange={(event) => updateField("phone", event.target.value)} />
+          <Input label={t.auth.fields.firstName} name="first_name" value={form.first_name} error={fieldErrors.first_name} onChange={(event) => updateField("first_name", event.target.value)} />
+          <Input label={t.auth.fields.lastName} name="last_name" value={form.last_name} error={fieldErrors.last_name} onChange={(event) => updateField("last_name", event.target.value)} />
+          <Input label={t.recruiter.profile.jobTitle} name="job_title" value={form.job_title} error={fieldErrors.job_title} onChange={(event) => updateField("job_title", event.target.value)} />
+          <Input label={t.recruiter.profile.phone} name="phone" value={form.phone} error={fieldErrors.phone} onChange={(event) => updateField("phone", event.target.value)} />
         </div>
       </section>
 
       <div className={styles.actions}>
         <Button type="submit" loading={isSaving}>
-          Save changes
+          {t.common.saveChanges}
         </Button>
       </div>
     </form>
@@ -94,6 +96,7 @@ function RecruiterProfileForm({ profile }: RecruiterProfileFormProps) {
 }
 
 export function RecruiterProfileEditor() {
+  const t = useT();
   const { data, isLoading, error, refetch } = useGetRecruiterProfileQuery();
 
   if (isLoading) {
@@ -106,11 +109,11 @@ export function RecruiterProfileEditor() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>Retry</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
   }
 
   if (!data) {
-    return <ErrorState message="Recruiter profile was not found." action={<Button onClick={() => refetch()}>Retry</Button>} />;
+    return <ErrorState message={t.recruiter.profile.notFound} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
   }
 
   return <RecruiterProfileForm key={data.userId} profile={data} />;

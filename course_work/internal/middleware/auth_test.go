@@ -41,8 +41,6 @@ func TestAuthParserSkipsPublicRoutesWithInvalidAuthorization(t *testing.T) {
 	app.Get("/api/v1/vacancies/:id", handler)
 	app.Post("/api/v1/auth/register", handler)
 	app.Post("/api/v1/auth/login", handler)
-	app.Post("/api/v1/auth/forgot-password", handler)
-	app.Post("/api/v1/auth/reset-password", handler)
 	app.Post("/api/v1/auth/verify-email", handler)
 
 	for _, tc := range []struct {
@@ -53,8 +51,6 @@ func TestAuthParserSkipsPublicRoutesWithInvalidAuthorization(t *testing.T) {
 		{method: http.MethodGet, path: "/api/v1/vacancies/11111111-1111-4111-8111-111111111111"},
 		{method: http.MethodPost, path: "/api/v1/auth/register"},
 		{method: http.MethodPost, path: "/api/v1/auth/login"},
-		{method: http.MethodPost, path: "/api/v1/auth/forgot-password"},
-		{method: http.MethodPost, path: "/api/v1/auth/reset-password"},
 		{method: http.MethodPost, path: "/api/v1/auth/verify-email"},
 	} {
 		req, err := http.NewRequest(tc.method, tc.path, nil)

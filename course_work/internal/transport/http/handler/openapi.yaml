@@ -106,7 +106,7 @@ paths:
     post:
       tags: [Auth]
       security: []
-      summary: Verify email with a verification token.
+      summary: Verify email with the token from the email verification link.
       requestBody:
         required: true
         content:
@@ -118,9 +118,10 @@ paths:
   /api/v1/auth/resend-verification:
     post:
       tags: [Auth]
-      summary: Create and send a new email verification token.
+      summary: Create and send a new email verification link for the authenticated user.
       responses:
         "200": { $ref: "#/components/responses/Message" }
+        "202": { $ref: "#/components/responses/Message" }
   /api/v1/users/me:
     get:
       tags: [Users]

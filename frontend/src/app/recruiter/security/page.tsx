@@ -20,6 +20,7 @@ import { clearCredentials } from "@/features/auth/model/authSlice";
 import { baseApi } from "@/shared/api/baseApi";
 import { getApiErrorMessage } from "@/shared/api/error";
 import { designAssets, wideIllustrationSize } from "@/shared/config/designAssets";
+import { useT } from "@/shared/i18n";
 import { Button, ErrorState, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
@@ -34,6 +35,7 @@ function formatDate(isoDate: string): string {
 }
 
 function ChangePasswordForm() {
+  const t = useT();
   const router = useRouter();
   const dispatch = useAppDispatch();
   const [changePassword, changeState] = useChangePasswordMutation();
@@ -51,18 +53,18 @@ function ChangePasswordForm() {
     setSuccess("");
 
     if (form.new_password !== form.confirm_password) {
-      setError("New passwords do not match.");
+      setError(t.candidate.security.changePassword.noMatch);
       return;
     }
 
     if (form.new_password.length < 8) {
-      setError("New password must be at least 8 characters.");
+      setError(t.candidate.security.changePassword.minLength);
       return;
     }
 
     try {
       await changePassword({ current_password: form.current_password, new_password: form.new_password }).unwrap();
-      setSuccess("Password changed successfully. Please sign in again with your new password.");
+      setSuccess(t.candidate.security.changePassword.success);
       setForm({ current_password: "", new_password: "", confirm_password: "" });
       window.setTimeout(() => {
         dispatch(clearCredentials());
@@ -76,12 +78,12 @@ function ChangePasswordForm() {
 
   return (
     <section className={styles.section}>
-      <h2>Change password</h2>
+      <h2>{t.candidate.security.changePassword.title}</h2>
       {success ? <div className={styles.successNotice}>{success}</div> : null}
       {error ? <div className={styles.errorNotice}>{error}</div> : null}
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.field}>
-          <label htmlFor="current_password">Current password</label>
+          <label htmlFor="current_password">{t.candidate.security.changePassword.currentPwd}</label>
           <input
             id="current_password"
             type="password"
@@ -92,7 +94,7 @@ function ChangePasswordForm() {
           />
         </div>
         <div className={styles.field}>
-          <label htmlFor="new_password">New password</label>
+          <label htmlFor="new_password">{t.candidate.security.changePassword.newPwd}</label>
           <input
             id="new_password"
             type="password"
@@ -104,7 +106,7 @@ function ChangePasswordForm() {
           />
         </div>
         <div className={styles.field}>
-          <label htmlFor="confirm_password">Confirm new password</label>
+          <label htmlFor="confirm_password">{t.candidate.security.changePassword.confirmPwd}</label>
           <input
             id="confirm_password"
             type="password"
@@ -115,7 +117,7 @@ function ChangePasswordForm() {
           />
         </div>
         <Button type="submit" loading={changeState.isLoading}>
-          Change password
+          {t.candidate.security.changePassword.submit}
         </Button>
       </form>
     </section>
@@ -123,20 +125,21 @@ function ChangePasswordForm() {
 }
 
 function SessionCard({ session, onRevoke, isRevoking }: { session: Session; onRevoke: (id: string) => void; isRevoking: boolean }) {
+  const t = useT();
   return (
     <div className={`${styles.sessionCard} ${session.is_current ? styles.currentSession : ""}`}>
       <div className={styles.sessionInfo}>
-        <span className={styles.sessionAgent}>{session.user_agent || "Unknown device"}</span>
-        <span className={styles.sessionMeta}>IP: {session.ip_address || "Unknown"}</span>
+        <span className={styles.sessionAgent}>{session.user_agent || t.common.unknownDevice}</span>
+        <span className={styles.sessionMeta}>{t.candidate.security.sessions.ip} {session.ip_address || t.common.unknownIp}</span>
         {session.last_used_at ? (
-          <span className={styles.sessionMeta}>Last active: {formatDate(session.last_used_at)}</span>
+          <span className={styles.sessionMeta}>{t.candidate.security.sessions.lastActive} {formatDate(session.last_used_at)}</span>
         ) : null}
-        <span className={styles.sessionMeta}>Created: {formatDate(session.created_at)}</span>
-        <span className={styles.sessionMeta}>Expires: {formatDate(session.expires_at)}</span>
+        <span className={styles.sessionMeta}>{t.candidate.security.sessions.created} {formatDate(session.created_at)}</span>
+        <span className={styles.sessionMeta}>{t.candidate.security.sessions.expires} {formatDate(session.expires_at)}</span>
       </div>
       <div className={styles.sessionActions}>
         {session.is_current ? (
-          <span className={styles.currentBadge}>Current session</span>
+          <span className={styles.currentBadge}>{t.candidate.security.sessions.currentSession}</span>
         ) : (
           <Button
             type="button"
@@ -145,7 +148,7 @@ function SessionCard({ session, onRevoke, isRevoking }: { session: Session; onRe
             loading={isRevoking}
             onClick={() => onRevoke(session.id)}
           >
-            Revoke
+            {t.candidate.security.sessions.revoke}
           </Button>
         )}
       </div>
@@ -154,6 +157,7 @@ function SessionCard({ session, onRevoke, isRevoking }: { session: Session; onRe
 }
 
 function SessionsList() {
+  const t = useT();
   const { data: sessions, isLoading, error, refetch } = useGetSessionsQuery();
   const [revokeSession, revokeState] = useRevokeSessionMutation();
   const [revokeOthers, revokeOthersState] = useRevokeOtherSessionsMutation();
@@ -165,7 +169,7 @@ function SessionsList() {
     setActionSuccess("");
     try {
       await revokeSession(id).unwrap();
-      setActionSuccess("Session revoked.");
+      setActionSuccess(t.candidate.security.sessions.sessionRevoked);
     } catch (err) {
       setActionError(getApiErrorMessage(err));
     }
@@ -176,7 +180,7 @@ function SessionsList() {
     setActionSuccess("");
     try {
       await revokeOthers().unwrap();
-      setActionSuccess("All other sessions revoked.");
+      setActionSuccess(t.candidate.security.sessions.allRevoked);
     } catch (err) {
       setActionError(getApiErrorMessage(err));
     }
@@ -187,7 +191,7 @@ function SessionsList() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>Retry</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
   }
 
   const otherSessions = sessions?.filter((s) => !s.is_current) ?? [];
@@ -195,7 +199,7 @@ function SessionsList() {
   return (
     <section className={styles.section}>
       <div className={styles.sectionHeader}>
-        <h2>Active sessions</h2>
+        <h2>{t.candidate.security.sessions.title}</h2>
         {otherSessions.length > 0 ? (
           <Button
             type="button"
@@ -204,7 +208,7 @@ function SessionsList() {
             loading={revokeOthersState.isLoading}
             onClick={handleRevokeOthers}
           >
-            Revoke all other sessions
+            {t.candidate.security.sessions.revokeAll}
           </Button>
         ) : null}
       </div>
@@ -223,7 +227,7 @@ function SessionsList() {
             />
           ))
         ) : (
-          <p className={styles.noSessions}>No sessions found.</p>
+          <p className={styles.noSessions}>{t.candidate.security.sessions.noSessions}</p>
         )}
       </div>
     </section>
@@ -231,6 +235,7 @@ function SessionsList() {
 }
 
 function TwoFactorPanel() {
+  const t = useT();
   const { data: status, isLoading, error, refetch } = useGetTwoFactorStatusQuery();
   const [setupTwoFactor, setupState] = useSetupTwoFactorMutation();
   const [enableTwoFactor, enableState] = useEnableTwoFactorMutation();
@@ -260,7 +265,7 @@ function TwoFactorPanel() {
       await enableTwoFactor({ code: code.trim() }).unwrap();
       setSetup(null);
       setCode("");
-      setNotice("Two-factor authentication enabled.");
+      setNotice(t.candidate.security.twoFactor.enabledMsg);
     } catch (err) {
       setActionError(getApiErrorMessage(err));
     }
@@ -272,7 +277,7 @@ function TwoFactorPanel() {
     try {
       await disableTwoFactor({ code: disableCode.trim() }).unwrap();
       setDisableCode("");
-      setNotice("Two-factor authentication disabled.");
+      setNotice(t.candidate.security.twoFactor.disabledMsg);
     } catch (err) {
       setActionError(getApiErrorMessage(err));
     }
@@ -283,7 +288,7 @@ function TwoFactorPanel() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>Retry</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
   }
 
   const qrSrc = setup ? `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(setup.otpauth_url)}` : "";
@@ -292,15 +297,15 @@ function TwoFactorPanel() {
     <section className={styles.section}>
       <div className={styles.sectionHeader}>
         <div>
-          <h2>Two-factor authentication</h2>
+          <h2>{t.candidate.security.twoFactor.title}</h2>
           <p className={styles.helperText}>
-            Status: <strong>{status?.enabled ? "Enabled" : "Disabled"}</strong>
-            {status?.enabled_at ? ` since ${formatDate(status.enabled_at)}` : ""}
+            {t.candidate.security.twoFactor.status} <strong>{status?.enabled ? t.candidate.security.twoFactor.enabled : t.candidate.security.twoFactor.disabled}</strong>
+            {status?.enabled_at ? ` ${t.candidate.security.twoFactor.since} ${formatDate(status.enabled_at)}` : ""}
           </p>
         </div>
         {!status?.enabled ? (
           <Button type="button" loading={setupState.isLoading} onClick={handleSetup}>
-            Set up 2FA
+            {t.candidate.security.twoFactor.setUp}
           </Button>
         ) : null}
       </div>
@@ -310,9 +315,9 @@ function TwoFactorPanel() {
 
       {setup ? (
         <div className={styles.twoFaBlock}>
-          <div className={styles.qrBox} role="img" aria-label="Two-factor setup QR code" style={{ backgroundImage: `url("${qrSrc}")` }} />
+          <div className={styles.qrBox} role="img" aria-label={t.candidate.security.twoFactor.qrAlt} style={{ backgroundImage: `url("${qrSrc}")` }} />
           <div className={styles.twoFaSetup}>
-            <p>Scan the QR code with an authenticator app, or enter this manual key:</p>
+            <p>{t.candidate.security.twoFactor.scanQr}</p>
             <code>{setup.secret}</code>
             <div className={styles.inlineCodeForm}>
               <input
@@ -323,7 +328,7 @@ function TwoFactorPanel() {
                 placeholder="123456"
               />
               <Button type="button" loading={enableState.isLoading} onClick={handleEnable}>
-                Enable 2FA
+                {t.candidate.security.twoFactor.enable}
               </Button>
             </div>
           </div>
@@ -337,10 +342,10 @@ function TwoFactorPanel() {
             onChange={(event) => setDisableCode(event.target.value)}
             inputMode="numeric"
             maxLength={6}
-            placeholder="Current 2FA code"
+            placeholder={t.candidate.security.twoFactor.current2faCode}
           />
           <Button type="button" variant="danger" loading={disableState.isLoading} onClick={handleDisable}>
-            Disable 2FA
+            {t.candidate.security.twoFactor.disable}
           </Button>
         </div>
       ) : null}
@@ -349,15 +354,16 @@ function TwoFactorPanel() {
 }
 
 export default function RecruiterSecurityPage() {
+  const t = useT();
   return (
     <>
-      <DashboardPageHeading title="Security" subtitle="Manage your password and active sessions." />
+      <DashboardPageHeading title={t.recruiter.security.title} subtitle={t.recruiter.security.subtitle} />
       <div className={styles.stack}>
         <section className={styles.securityHero}>
           <div>
-            <span>Hiring account protection</span>
-            <h2>Protect recruiter access and active sessions.</h2>
-            <p>Manage passwords, two-factor authentication, and device access for your hiring workspace.</p>
+            <span>{t.recruiter.security.heroLabel}</span>
+            <h2>{t.recruiter.security.heroTitle}</h2>
+            <p>{t.recruiter.security.heroDesc}</p>
           </div>
           <Image
             src={designAssets.securityCenter}

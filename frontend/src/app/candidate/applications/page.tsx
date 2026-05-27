@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { useGetMyApplicationsQuery } from "@/entities/application/api/applicationsApi";
 import { getApiErrorMessage } from "@/shared/api/error";
+import { useT } from "@/shared/i18n";
 import { Badge, Button, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
@@ -18,18 +19,6 @@ function stageTone(stage: string): "neutral" | "success" | "warning" | "danger" 
   return "neutral";
 }
 
-function formatStage(stage: string): string {
-  const labels: Record<string, string> = {
-    submitted: "Submitted",
-    reviewing: "In review",
-    interview: "Interview",
-    offer: "Offer",
-    hired: "Hired",
-    rejected: "Rejected"
-  };
-  return labels[stage] ?? stage;
-}
-
 function formatDate(isoDate: string): string {
   try {
     return new Date(isoDate).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
@@ -39,8 +28,21 @@ function formatDate(isoDate: string): string {
 }
 
 function ApplicationsList() {
+  const t = useT();
   const [offset, setOffset] = useState(0);
   const { data, isLoading, isFetching, error, refetch } = useGetMyApplicationsQuery({ limit: PAGE_LIMIT, offset });
+
+  function formatStage(stage: string): string {
+    const labels: Record<string, string> = {
+      submitted: t.stages.submitted,
+      reviewing: t.stages.reviewing,
+      interview: t.stages.interview,
+      offer: t.stages.offer,
+      hired: t.stages.hired,
+      rejected: t.stages.rejected
+    };
+    return labels[stage] ?? stage;
+  }
 
   if (isLoading) {
     return (
@@ -54,15 +56,15 @@ function ApplicationsList() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>Retry</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
   }
 
   if (!data || data.items.length === 0) {
     return (
       <EmptyState
-        title="No applications yet"
-        description="Applications will appear after you apply to a published vacancy."
-        action={<Button href="/jobs">Browse jobs</Button>}
+        title={t.candidate.applications.noApps}
+        description={t.candidate.applications.noAppsDesc}
+        action={<Button href="/jobs">{t.candidate.applications.browseJobs}</Button>}
       />
     );
   }
@@ -75,11 +77,11 @@ function ApplicationsList() {
             <div className={styles.main}>
               <h2 className={styles.title}>{app.vacancy.title}</h2>
               <p className={styles.company}>{app.vacancy.company.name}</p>
-              <p className={styles.date}>Applied {formatDate(app.applied_at)}</p>
+              <p className={styles.date}>{t.candidate.applications.appliedOn} {formatDate(app.applied_at)}</p>
             </div>
             <div className={styles.side}>
               <Badge tone={stageTone(app.stage)}>{formatStage(app.stage)}</Badge>
-              <Button href={`/candidate/applications/${app.id}`} variant="secondary" size="sm">View</Button>
+              <Button href={`/candidate/applications/${app.id}`} variant="secondary" size="sm">{t.candidate.applications.view}</Button>
             </div>
           </article>
         ))}
@@ -88,11 +90,11 @@ function ApplicationsList() {
       {(data.meta.nextOffset !== undefined || offset > 0) ? (
         <div className={styles.pagination}>
           <Button type="button" variant="secondary" disabled={offset <= 0} onClick={() => setOffset(Math.max(0, offset - PAGE_LIMIT))}>
-            Previous
+            {t.candidate.applications.previous}
           </Button>
-          <span>Page {Math.floor(offset / PAGE_LIMIT) + 1}</span>
+          <span>{t.candidate.applications.page} {Math.floor(offset / PAGE_LIMIT) + 1}</span>
           <Button type="button" variant="secondary" disabled={data.meta.nextOffset === undefined} onClick={() => setOffset(data.meta.nextOffset ?? offset)}>
-            Next
+            {t.candidate.applications.next}
           </Button>
         </div>
       ) : null}
@@ -101,9 +103,10 @@ function ApplicationsList() {
 }
 
 export default function CandidateApplicationsPage() {
+  const t = useT();
   return (
     <>
-      <DashboardPageHeading title="My Applications" subtitle="Track submitted job applications." />
+      <DashboardPageHeading title={t.candidate.applications.title} subtitle={t.candidate.applications.subtitle} />
       <ApplicationsList />
     </>
   );

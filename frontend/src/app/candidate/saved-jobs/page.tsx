@@ -9,6 +9,7 @@ import { useGetSavedJobsQuery, useUnsaveJobMutation } from "@/entities/saved-job
 import { formatVacancyEnum, formatVacancyLocation, formatVacancySalary } from "@/entities/vacancy/model/format";
 import { getApiErrorMessage } from "@/shared/api/error";
 import { designAssets } from "@/shared/config/designAssets";
+import { useT } from "@/shared/i18n";
 import { Badge, Button, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
@@ -17,6 +18,7 @@ import styles from "./SavedJobsPage.module.scss";
 const PAGE_LIMIT = 20;
 
 function SavedJobsList() {
+  const t = useT();
   const [offset, setOffset] = useState(0);
   const { data, isLoading, error, refetch } = useGetSavedJobsQuery({ limit: PAGE_LIMIT, offset });
   const { data: profile } = useGetCandidateProfileQuery();
@@ -36,17 +38,17 @@ function SavedJobsList() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>Retry</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
   }
 
   if (!data || data.items.length === 0) {
     return (
       <EmptyState
-        title="No saved jobs yet"
-        description="Save jobs from the jobs list to review them later."
+        title={t.candidate.savedJobs.noSavedJobs}
+        description={t.candidate.savedJobs.noSavedJobsDesc}
         imageSrc={designAssets.savedJobs}
         imageAlt="Saved jobs workspace illustration"
-        action={<Button href="/jobs">Browse jobs</Button>}
+        action={<Button href="/jobs">{t.candidate.savedJobs.browseJobs}</Button>}
       />
     );
   }
@@ -88,17 +90,17 @@ function SavedJobsList() {
                 <Badge>{formatVacancyEnum(v.workplace_type as never)}</Badge>
                 <Badge>{formatVacancyEnum(v.seniority_level as never)}</Badge>
               </div>
-              <p className={styles.salary}>{salary ?? "Salary not listed"}</p>
+              <p className={styles.salary}>{salary ?? t.common.salaryNotListed}</p>
             </div>
             <div className={styles.actions}>
               {hasApplied ? (
-                <Button href="/candidate/applications" size="sm" variant="secondary">Applied</Button>
+                <Button href="/candidate/applications" size="sm" variant="secondary">{t.candidate.savedJobs.applied}</Button>
               ) : (
                 <Button type="button" size="sm" loading={applyState.isLoading} onClick={handleApply}>
-                  Apply now
+                  {t.candidate.savedJobs.applyNow}
                 </Button>
               )}
-              <Button href={`/jobs/${v.id}`} size="sm">View job</Button>
+              <Button href={`/jobs/${v.id}`} size="sm">{t.candidate.savedJobs.viewJob}</Button>
               <Button
                 type="button"
                 variant="secondary"
@@ -106,7 +108,7 @@ function SavedJobsList() {
                 loading={unsaveState.isLoading}
                 onClick={() => unsaveJob(sj.vacancy_id)}
               >
-                Unsave
+                {t.candidate.savedJobs.unsave}
               </Button>
             </div>
           </article>
@@ -116,11 +118,11 @@ function SavedJobsList() {
       {(data.meta.nextOffset !== undefined || offset > 0) ? (
         <div className={styles.pagination}>
           <Button type="button" variant="secondary" disabled={offset <= 0} onClick={() => setOffset(Math.max(0, offset - PAGE_LIMIT))}>
-            Previous
+            {t.candidate.savedJobs.previous}
           </Button>
-          <span>Page {Math.floor(offset / PAGE_LIMIT) + 1}</span>
+          <span>{t.candidate.savedJobs.page} {Math.floor(offset / PAGE_LIMIT) + 1}</span>
           <Button type="button" variant="secondary" disabled={data.meta.nextOffset === undefined} onClick={() => setOffset(data.meta.nextOffset ?? offset)}>
-            Next
+            {t.candidate.savedJobs.next}
           </Button>
         </div>
       ) : null}
@@ -129,9 +131,10 @@ function SavedJobsList() {
 }
 
 export default function CandidateSavedJobsPage() {
+  const t = useT();
   return (
     <>
-      <DashboardPageHeading title="Saved Jobs" subtitle="Roles you saved will appear here." />
+      <DashboardPageHeading title={t.candidate.savedJobs.title} subtitle={t.candidate.savedJobs.subtitle} />
       <SavedJobsList />
     </>
   );
