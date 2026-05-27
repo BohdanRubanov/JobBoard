@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks";
 import { useLazyGetCurrentUserQuery } from "@/entities/user/api/usersApi";
 import { getPublicAuthFormErrorMessage } from "@/shared/api/error";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { Button, Card, Loader } from "@/shared/ui";
 
 import { useVerifyEmailMutation } from "../api/authApi";
@@ -15,7 +15,6 @@ import { setCurrentUser } from "../model/authSlice";
 import styles from "./VerifyEmailPanel.module.scss";
 
 export function VerifyEmailPanel() {
-  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
@@ -39,7 +38,7 @@ export function VerifyEmailPanel() {
       .unwrap()
       .then(() => {
         setFailed(false);
-        setMessage(t.auth.verifyEmail.verified);
+        setMessage(text.auth.verifyEmail.verified);
         if (accessToken) {
           refreshedUserRef.current = true;
           fetchCurrentUser()
@@ -54,10 +53,10 @@ export function VerifyEmailPanel() {
         setFailed(true);
         setMessage(getPublicAuthFormErrorMessage(error));
       });
-  }, [accessToken, dispatch, fetchCurrentUser, t.auth.verifyEmail.verified, token, verifyEmail]);
+  }, [accessToken, dispatch, fetchCurrentUser, text.auth.verifyEmail.verified, token, verifyEmail]);
 
   useEffect(() => {
-    if (!accessToken || failed || message !== t.auth.verifyEmail.verified || refreshedUserRef.current) {
+    if (!accessToken || failed || message !== text.auth.verifyEmail.verified || refreshedUserRef.current) {
       return;
     }
 
@@ -68,15 +67,15 @@ export function VerifyEmailPanel() {
       .catch(() => {
         refreshedUserRef.current = false;
       });
-  }, [accessToken, dispatch, failed, fetchCurrentUser, message, t.auth.verifyEmail.verified]);
+  }, [accessToken, dispatch, failed, fetchCurrentUser, message, text.auth.verifyEmail.verified]);
 
   if (!token) {
     return (
       <Card elevated className={styles.card}>
-        <h1>{t.auth.verifyEmail.failed}</h1>
-        <p>{t.auth.verifyEmail.tokenMissing}</p>
+        <h1>{text.auth.verifyEmail.failed}</h1>
+        <p>{text.auth.verifyEmail.tokenMissing}</p>
         <Button type="button" onClick={() => router.push("/auth/sign-in")}>
-          {t.auth.verifyEmail.goSignIn}
+          {text.auth.verifyEmail.goSignIn}
         </Button>
       </Card>
     );
@@ -84,25 +83,25 @@ export function VerifyEmailPanel() {
 
   return (
     <Card elevated className={styles.card}>
-      <h1>{t.auth.verifyEmail.title}</h1>
+      <h1>{text.auth.verifyEmail.title}</h1>
       {isLoading && !message ? (
-        <Loader label={t.auth.verifyEmail.checkingToken} />
+        <Loader label={text.auth.verifyEmail.checkingToken} />
       ) : (
         <div className={failed ? styles.errorMessage : styles.successMessage}>
-          {message || t.auth.verifyEmail.verified}
+          {message || text.auth.verifyEmail.verified}
         </div>
       )}
       <div className={styles.accountBox}>
-        <strong>{failed ? t.auth.verifyEmail.verificationIssue : t.auth.verifyEmail.accountReady}</strong>
+        <strong>{failed ? text.auth.verifyEmail.verificationIssue : text.auth.verifyEmail.accountReady}</strong>
         <span>
-          {failed ? t.auth.verifyEmail.verificationIssueDesc : t.auth.verifyEmail.accountReadyDesc}
+          {failed ? text.auth.verifyEmail.verificationIssueDesc : text.auth.verifyEmail.accountReadyDesc}
         </span>
       </div>
       <Button
         type="button"
         onClick={() => router.push(currentUser ? getDefaultAuthenticatedPath(currentUser.role) : "/auth/sign-in?notice=email-verified")}
       >
-        {currentUser ? t.auth.verifyEmail.goToDashboard : t.auth.verifyEmail.goSignInBtn}
+        {currentUser ? text.auth.verifyEmail.goToDashboard : text.auth.verifyEmail.goSignInBtn}
       </Button>
     </Card>
   );

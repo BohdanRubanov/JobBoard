@@ -5,9 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useAppSelector } from "@/app/store/hooks";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { Button } from "@/shared/ui";
-import { LanguageSelector } from "@/shared/ui/LanguageSelector";
 import { UserMenu } from "@/shared/ui/UserMenu";
 
 import styles from "./PublicHeader.module.scss";
@@ -21,7 +20,6 @@ function BookmarkIcon() {
 }
 
 export function PublicHeader() {
-  const t = useT();
   const headerRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -32,10 +30,10 @@ export function PublicHeader() {
   const savedJobsHref = currentUser?.role === "candidate" ? "/candidate/saved-jobs" : "/auth/sign-in";
 
   const publicLinks = [
-    { href: "/jobs", label: t.nav.findJobs },
-    { href: "/companies", label: t.nav.companies },
-    { href: "/salaries", label: t.nav.salaries },
-    { href: "/career-advice", label: t.nav.careerAdvice }
+    { href: "/jobs", label: text.nav.findJobs },
+    { href: "/companies", label: text.nav.companies },
+    { href: "/salaries", label: text.nav.salaries },
+    { href: "/career-advice", label: text.nav.careerAdvice }
   ] as const;
 
   useEffect(() => {
@@ -56,16 +54,16 @@ export function PublicHeader() {
   return (
     <header ref={headerRef} className={styles.header}>
       <div className={`container ${styles.inner}`}>
-        <Link href="/" className={styles.logo} aria-label={t.common.homeAriaLabel}>
+        <Link href="/" className={styles.logo} aria-label={text.common.homeAriaLabel}>
           <span className={styles.logoMark} aria-hidden="true">
             <span className={styles.logoBlock1} />
             <span className={styles.logoBlock2} />
             <span className={styles.logoBlock3} />
           </span>
-          <span className={styles.logoText}>{t.common.brand}</span>
+          <span className={styles.logoText}>{text.common.brand}</span>
         </Link>
 
-        <nav className={styles.nav} aria-label={t.common.mainNavigation}>
+        <nav className={styles.nav} aria-label={text.common.mainNavigation}>
           {publicLinks.map((link) => (
             <Link
               key={link.href}
@@ -85,27 +83,21 @@ export function PublicHeader() {
             <>
               <Link className={styles.savedLink} href={savedJobsHref}>
                 <BookmarkIcon />
-                <span className={styles.savedLabel}>{t.nav.savedJobs}</span>
+                <span className={styles.savedLabel}>{text.nav.savedJobs}</span>
               </Link>
-              <span className={styles.langWrap}>
-                <LanguageSelector />
-              </span>
               <UserMenu user={currentUser} />
             </>
           ) : (
             <>
               <Link className={styles.savedLink} href="/auth/sign-in">
                 <BookmarkIcon />
-                <span className={styles.savedLabel}>{t.nav.savedJobs}</span>
+                <span className={styles.savedLabel}>{text.nav.savedJobs}</span>
               </Link>
-              <span className={styles.langWrap}>
-                <LanguageSelector />
-              </span>
               <Link className={styles.textAction} href="/auth/sign-in">
-                {t.nav.signIn}
+                {text.nav.signIn}
               </Link>
               <Link className={styles.createAccountBtn} href="/auth/sign-up">
-                {t.nav.createAccount}
+                {text.nav.createAccount}
               </Link>
             </>
           )}
@@ -119,12 +111,12 @@ export function PublicHeader() {
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
         >
-          {t.nav.menu}
+          {text.nav.menu}
         </Button>
       </div>
 
       {open ? (
-        <nav className={styles.mobileNav} aria-label={t.common.mobileNavigation}>
+        <nav className={styles.mobileNav} aria-label={text.common.mobileNavigation}>
           {publicLinks.map((link) => (
             <Link
               key={link.href}
@@ -139,22 +131,22 @@ export function PublicHeader() {
           {isResolvingAuth ? null : currentUser ? (
             <>
               <Link href={savedJobsHref} onClick={() => setOpen(false)}>
-                {t.nav.savedJobs}
+                {text.nav.savedJobs}
               </Link>
               <Link
                 href={currentUser.role === "recruiter" ? "/recruiter" : "/candidate"}
                 onClick={() => setOpen(false)}
               >
-                {t.nav.dashboard}
+                {text.nav.dashboard}
               </Link>
             </>
           ) : (
             <>
               <Link href="/auth/sign-in" onClick={() => setOpen(false)}>
-                {t.nav.signIn}
+                {text.nav.signIn}
               </Link>
               <Link href="/auth/sign-up" onClick={() => setOpen(false)}>
-                {t.nav.createAccount}
+                {text.nav.createAccount}
               </Link>
             </>
           )}

@@ -16,6 +16,7 @@ import (
 	"course_work/internal/platform/db"
 	platformemail "course_work/internal/platform/email"
 	platformlogger "course_work/internal/platform/logger"
+	"course_work/internal/platform/ratelimit"
 	"course_work/internal/platform/tx"
 	"course_work/internal/repository/postgres"
 	httptransport "course_work/internal/transport/http"
@@ -54,15 +55,21 @@ func NewApplication(ctx context.Context, cfg config.Config) (*Application, error
 	}
 
 	var appCache cache.Cache = cache.NewNoopCache()
+	var rateLimiter ratelimit.Limiter = ratelimit.NewMemoryLimiter()
 	if cfg.Redis.Enabled {
 		rc, redisErr := cache.NewRedisCache(cfg.Redis.Addr, cfg.Redis.Password, cfg.Redis.DB)
 		if redisErr != nil {
-			logger.Warn("redis unavailable, continuing without cache", zap.Error(redisErr))
+			logger.Warn("redis unavailable, continuing without cache and with in-process rate limits", zap.Error(redisErr))
 		} else {
 			appCache = rc
-			logger.Info("redis cache initialized", zap.String("addr", cfg.Redis.Addr))
+			rateLimiter = ratelimit.NewRedisLimiter(rc.Client())
+			logger.Info("redis cache and shared rate limiter initialized", zap.String("addr", cfg.Redis.Addr))
 		}
+	} else if cfg.RateLimit.Enabled {
+		logger.Warn("redis disabled: rate limits use in-process store (not shared across instances)")
 	}
+
+	rateLimits := middleware.NewRateLimitHandlers(rateLimiter, cfg.RateLimit, logger)
 
 	logger.Info("postgres pool initialized",
 		zap.Int32("max_conns", cfg.DB.MaxConns),
@@ -166,8 +173,7 @@ func NewApplication(ctx context.Context, cfg config.Config) (*Application, error
 		FileHandler:             fileHandler,
 		AdminHandler:            adminHandler,
 		AdminMiddleware:         middleware.RequireAdmin(cfg.Admin.Emails, userRepo),
-		AuthRateLimit:           middleware.RateLimit("auth", cfg.RateLimit, cfg.RateLimit.AuthMaxRequests, logger),
-		PublicRateLimit:         middleware.RateLimit("public", cfg.RateLimit, cfg.RateLimit.PublicMaxRequests, logger),
+		RateLimits:              rateLimits,
 	})
 
 	return &Application{

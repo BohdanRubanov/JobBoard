@@ -27,43 +27,43 @@ export const defaultJobFilters: JobFiltersValue = {
 };
 
 export const employmentOptions = [
-  { value: "full_time", label: "Full-time" },
-  { value: "part_time", label: "Part-time" },
-  { value: "contract", label: "Contract" },
-  { value: "internship", label: "Internship" }
+  { value: "full_time", label: "Повна зайнятість" },
+  { value: "part_time", label: "Часткова зайнятість" },
+  { value: "contract", label: "Контракт" },
+  { value: "internship", label: "Стажування" }
 ] satisfies Array<{ value: EmploymentType; label: string }>;
 
 export const workplaceOptions = [
-  { value: "remote", label: "Remote" },
-  { value: "hybrid", label: "Hybrid" },
-  { value: "on_site", label: "On-site" }
+  { value: "remote", label: "Віддалено" },
+  { value: "hybrid", label: "Гібридно" },
+  { value: "on_site", label: "В офісі" }
 ] satisfies Array<{ value: WorkplaceType; label: string }>;
 
 export const seniorityOptions = [
   { value: "junior", label: "Junior" },
-  { value: "mid", label: "Mid" },
+  { value: "mid", label: "Middle" },
   { value: "senior", label: "Senior" },
   { value: "lead", label: "Lead" },
   { value: "staff", label: "Staff" }
 ] satisfies Array<{ value: SeniorityLevel; label: string }>;
 
 export const categoryOptions = [
-  { value: "engineering", label: "Engineering" },
-  { value: "design", label: "Design" },
-  { value: "product", label: "Product" },
-  { value: "data", label: "Data" },
-  { value: "marketing", label: "Marketing" },
-  { value: "sales", label: "Sales" },
+  { value: "engineering", label: "Розробка" },
+  { value: "design", label: "Дизайн" },
+  { value: "product", label: "Продукт" },
+  { value: "data", label: "Дані" },
+  { value: "marketing", label: "Маркетинг" },
+  { value: "sales", label: "Продажі" },
   { value: "customer_success", label: "Customer Success" },
-  { value: "operations", label: "Operations" },
-  { value: "other", label: "Other" }
+  { value: "operations", label: "Операції" },
+  { value: "other", label: "Інше" }
 ] satisfies Array<{ value: VacancyCategoryKey; label: string }>;
 
 export const sortOptions = [
-  { value: "newest", label: "Newest" },
-  { value: "salary_asc", label: "Salary ascending" },
-  { value: "salary_desc", label: "Salary descending" },
-  { value: "relevance", label: "Relevance" }
+  { value: "newest", label: "Найновіші" },
+  { value: "salary_asc", label: "Зарплата за зростанням" },
+  { value: "salary_desc", label: "Зарплата за спаданням" },
+  { value: "relevance", label: "Найбільш релевантні" }
 ] satisfies Array<{ value: VacancySort; label: string }>;
 
 export function isEmploymentType(value: string | null): value is EmploymentType {

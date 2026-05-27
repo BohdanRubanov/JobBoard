@@ -145,9 +145,9 @@ type CategoryStat struct {
 }
 
 type HomeStats struct {
-	PublishedRoles    int
-	CompaniesHiring   int
-	SalaryBenchmarks  int
+	PublishedRoles   int
+	CompaniesHiring  int
+	SalaryBenchmarks int
 }
 
 type VacancyRepository interface {
@@ -185,28 +185,28 @@ func (v Vacancy) PublishValidationErrors() map[string]string {
 	errors := make(map[string]string)
 
 	if strings.TrimSpace(v.Title) == "" {
-		errors["title"] = "title is required"
+		errors["title"] = "назва є обов'язковою"
 	}
 
 	if strings.TrimSpace(v.EmploymentType) == "" {
-		errors["employment_type"] = "employment type is required"
+		errors["employment_type"] = "тип зайнятості є обов'язковим"
 	}
 
 	if strings.TrimSpace(v.WorkplaceType) == "" {
-		errors["workplace_type"] = "workplace type is required"
+		errors["workplace_type"] = "формат роботи є обов'язковим"
 	}
 
 	if strings.TrimSpace(v.Description) == "" {
-		errors["description"] = "description is required"
+		errors["description"] = "опис є обов'язковим"
 	}
 
 	if v.WorkplaceType != VacancyWorkplaceTypeRemote {
 		if strings.TrimSpace(v.City) == "" {
-			errors["city"] = "city is required for on-site or hybrid vacancies"
+			errors["city"] = "місто є обов'язковим для офісних або гібридних вакансій"
 		}
 
 		if strings.TrimSpace(v.Country) == "" {
-			errors["country"] = "country is required for on-site or hybrid vacancies"
+			errors["country"] = "країна є обов'язковою для офісних або гібридних вакансій"
 		}
 	}
 
@@ -219,7 +219,7 @@ func (v Vacancy) PublishValidationErrors() map[string]string {
 	}
 
 	if v.SalaryMax == nil {
-		errors["salary_max"] = "salary max is required before publishing"
+		errors["salary_max"] = "максимальна зарплата є обов'язковою перед публікацією"
 	}
 
 	if v.SalaryMin != nil && v.SalaryMax != nil && *v.SalaryMin > *v.SalaryMax {
@@ -227,7 +227,7 @@ func (v Vacancy) PublishValidationErrors() map[string]string {
 	}
 
 	if requirementCount(v.Requirements) < 3 {
-		errors["requirements"] = "at least 3 requirements are required before publishing"
+		errors["requirements"] = "потрібно щонайменше 3 вимоги перед публікацією"
 	}
 
 	return errors

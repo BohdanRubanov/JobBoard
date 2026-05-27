@@ -42,7 +42,7 @@ func TestSenderLogsEmailVerificationWithoutRawTokenSubject(t *testing.T) {
 	}
 
 	entry := observed.All()[0]
-	if subject := entry.ContextMap()["subject"]; subject != "Confirm your email address" {
+	if subject := entry.ContextMap()["subject"]; subject != "Підтвердіть вашу електронну адресу" {
 		t.Fatalf("unexpected subject: %v", subject)
 	}
 	if strings.Contains(entry.Message, "verify-token") {

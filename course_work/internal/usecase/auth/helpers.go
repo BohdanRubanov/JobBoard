@@ -56,9 +56,9 @@ func validateRegisterInput(input RegisterInput) error {
 	input.Email = normalizeEmail(input.Email)
 
 	if input.Email == "" || input.Password == "" {
-		return apperrors.Validation("invalid request", map[string]string{
-			"email":    "email is required",
-			"password": "password is required",
+		return apperrors.Validation("некоректний запит", map[string]string{
+			"email":    "email є обов'язковим",
+			"password": "пароль є обов'язковим",
 		})
 	}
 
@@ -72,20 +72,20 @@ func validateRegisterInput(input RegisterInput) error {
 		}
 	}
 	if !hasLetter {
-		return apperrors.Validation("invalid request", map[string]string{
-			"password": "Password must include at least one letter.",
+		return apperrors.Validation("некоректний запит", map[string]string{
+			"password": "Пароль має містити хоча б одну літеру.",
 		})
 	}
 	if !hasDigit {
-		return apperrors.Validation("invalid request", map[string]string{
-			"password": "Password must include at least one number.",
+		return apperrors.Validation("некоректний запит", map[string]string{
+			"password": "Пароль має містити хоча б одну цифру.",
 		})
 	}
 
 	if strings.TrimSpace(input.FirstName) == "" || strings.TrimSpace(input.LastName) == "" {
-		return apperrors.Validation("invalid request", map[string]string{
-			"first_name": "first name is required",
-			"last_name":  "last name is required",
+		return apperrors.Validation("некоректний запит", map[string]string{
+			"first_name": "ім'я є обов'язковим",
+			"last_name":  "прізвище є обов'язковим",
 		})
 	}
 
@@ -93,13 +93,13 @@ func validateRegisterInput(input RegisterInput) error {
 	case domain.UserRoleCandidate:
 	case domain.UserRoleRecruiter:
 		if input.CompanyName == nil || strings.TrimSpace(*input.CompanyName) == "" {
-			return apperrors.Validation("invalid request", map[string]string{
-				"company_name": "company name is required for recruiter registration",
+			return apperrors.Validation("некоректний запит", map[string]string{
+				"company_name": "назва компанії є обов'язковою для реєстрації рекрутера",
 			})
 		}
 	default:
-		return apperrors.Validation("invalid request", map[string]string{
-			"role": "role must be candidate or recruiter",
+		return apperrors.Validation("некоректний запит", map[string]string{
+			"role": "роль має бути candidate або recruiter",
 		})
 	}
 
@@ -108,7 +108,7 @@ func validateRegisterInput(input RegisterInput) error {
 
 func ensureUserCanAuthenticate(user *domain.User) error {
 	if user.Status == domain.UserStatusSuspended {
-		return apperrors.Forbidden("user account is suspended")
+		return apperrors.Forbidden("акаунт користувача призупинено")
 	}
 
 	return nil
@@ -146,5 +146,5 @@ func (s *Service) generateUniqueCompanySlug(ctx context.Context, name string) (s
 		candidate = fmt.Sprintf("%s-%s", base, uuid.NewString()[:8])
 	}
 
-	return "", apperrors.Conflict("could not generate unique company slug")
+	return "", apperrors.Conflict("не вдалося згенерувати унікальний slug компанії")
 }

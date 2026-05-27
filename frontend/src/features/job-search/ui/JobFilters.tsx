@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
 
+import { text } from "@/shared/text";
 import { Button, Input, Select } from "@/shared/ui";
 
 import {
@@ -56,7 +57,7 @@ export function JobFilters({ value, resultSummary, activeFilterCount, onApply, o
     const max = draft.salary_max ? Number(draft.salary_max) : undefined;
 
     if (min !== undefined && max !== undefined && min > max) {
-      setSalaryError("Minimum salary must be lower than maximum salary.");
+      setSalaryError(text.jobFilters.salaryError);
       return;
     }
 
@@ -72,10 +73,10 @@ export function JobFilters({ value, resultSummary, activeFilterCount, onApply, o
   }
 
   return (
-    <aside className={styles.wrapper} aria-label="Job filters">
+    <aside className={styles.wrapper} aria-label={text.jobFilters.filters}>
       <div className={styles.summary}>
         <div>
-          <span>Results</span>
+          <span>{text.jobFilters.results}</span>
           <strong>{resultSummary}</strong>
         </div>
         <Button
@@ -87,66 +88,70 @@ export function JobFilters({ value, resultSummary, activeFilterCount, onApply, o
           aria-expanded={open}
           aria-controls="job-filter-panel"
         >
-          Filters{activeFilterCount ? ` (${activeFilterCount})` : ""}
+          {text.jobFilters.filters}{activeFilterCount ? ` (${activeFilterCount})` : ""}
         </Button>
       </div>
 
       <form id="job-filter-panel" className={`${styles.panel} ${open ? styles.panelOpen : ""}`} onSubmit={handleSubmit}>
         <div className={styles.panelHeader}>
-          <h2>Refine jobs</h2>
-          {activeFilterCount ? <span>{activeFilterCount} active</span> : <span>No active filters</span>}
+          <h2>{text.jobFilters.refineJobs}</h2>
+          {activeFilterCount ? (
+            <span>{activeFilterCount} {text.jobFilters.active}</span>
+          ) : (
+            <span>{text.jobFilters.noActiveFilters}</span>
+          )}
         </div>
 
         <Input
-          label="Keyword"
+          label={text.jobFilters.keyword}
           name="q"
-          placeholder="Title, skill, or company"
+          placeholder={text.jobFilters.keywordPlaceholder}
           value={draft.q}
           onChange={(event) => updateField("q", event.target.value)}
         />
         <Input
-          label="City"
+          label={text.jobFilters.city}
           name="city"
-          placeholder="Berlin"
+          placeholder="Київ"
           value={draft.city}
           onChange={(event) => updateField("city", event.target.value)}
         />
         <Input
-          label="Country"
+          label={text.jobFilters.country}
           name="country"
-          placeholder="Germany"
+          placeholder="Україна"
           value={draft.country}
           onChange={(event) => updateField("country", event.target.value)}
         />
 
         <Select
-          label="Employment"
+          label={text.jobFilters.employment}
           name="employment_type"
-          placeholder="Any"
+          placeholder={text.common.any}
           value={draft.employment_type}
           onChange={(event) => updateField("employment_type", event.target.value as JobFiltersValue["employment_type"])}
           options={employmentOptions}
         />
         <Select
-          label="Workplace"
+          label={text.jobFilters.workplace}
           name="workplace_type"
-          placeholder="Any"
+          placeholder={text.common.any}
           value={draft.workplace_type}
           onChange={(event) => updateField("workplace_type", event.target.value as JobFiltersValue["workplace_type"])}
           options={workplaceOptions}
         />
         <Select
-          label="Seniority"
+          label={text.jobFilters.seniority}
           name="seniority_level"
-          placeholder="Any"
+          placeholder={text.common.any}
           value={draft.seniority_level}
           onChange={(event) => updateField("seniority_level", event.target.value as JobFiltersValue["seniority_level"])}
           options={seniorityOptions}
         />
         <Select
-          label="Category"
+          label={text.jobFilters.category}
           name="category"
-          placeholder="Any"
+          placeholder={text.common.any}
           value={draft.category}
           onChange={(event) => updateField("category", event.target.value as JobFiltersValue["category"])}
           options={categoryOptions}
@@ -154,7 +159,7 @@ export function JobFilters({ value, resultSummary, activeFilterCount, onApply, o
 
         <div className={styles.salaryGrid}>
           <Input
-            label="Salary min"
+            label={text.jobFilters.salaryMin}
             name="salary_min"
             inputMode="numeric"
             placeholder="50000"
@@ -163,7 +168,7 @@ export function JobFilters({ value, resultSummary, activeFilterCount, onApply, o
             error={salaryError}
           />
           <Input
-            label="Salary max"
+            label={text.jobFilters.salaryMax}
             name="salary_max"
             inputMode="numeric"
             placeholder="120000"
@@ -173,7 +178,7 @@ export function JobFilters({ value, resultSummary, activeFilterCount, onApply, o
         </div>
 
         <Select
-          label="Sort"
+          label={text.jobFilters.sort}
           name="sort"
           value={draft.sort}
           onChange={(event) => updateField("sort", event.target.value as JobFiltersValue["sort"])}
@@ -182,10 +187,10 @@ export function JobFilters({ value, resultSummary, activeFilterCount, onApply, o
 
         <div className={styles.actions}>
           <Button type="submit" fullWidth>
-            Apply filters
+            {text.jobFilters.applyFilters}
           </Button>
           <Button type="button" variant="secondary" fullWidth onClick={handleReset}>
-            Reset
+            {text.jobFilters.reset}
           </Button>
         </div>
       </form>

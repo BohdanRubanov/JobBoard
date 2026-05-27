@@ -79,7 +79,7 @@ RETURNING id, created_at, updated_at;
 	).Scan(&vacancy.ID, &vacancy.CreatedAt, &vacancy.UpdatedAt)
 	if err != nil {
 		if isUniqueViolation(err, "vacancies_slug_key") {
-			return apperrors.Conflict("vacancy slug is already taken")
+			return apperrors.Conflict("slug вакансії вже зайнятий")
 		}
 
 		return fmt.Errorf("create vacancy: %w", err)
@@ -134,7 +134,7 @@ RETURNING updated_at;
 	).Scan(&vacancy.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return apperrors.NotFound("vacancy not found")
+			return apperrors.NotFound("вакансію не знайдено")
 		}
 
 		return fmt.Errorf("update vacancy: %w", err)
@@ -634,24 +634,24 @@ type rowScanner interface {
 
 func scanVacancyDetail(scanner rowScanner) (*domain.VacancyDetail, error) {
 	var (
-		detail          domain.VacancyDetail
-		department      string
-		employment      string
-		workplace       string
-		seniority       string
-		city            string
-		country         string
-		salaryMin       pgtype.Int4
-		salaryMax       pgtype.Int4
-		currency        string
-		description     string
-		requirements    string
-		benefits        string
-		publishedAt     pgtype.Timestamptz
-		closedAt        pgtype.Timestamptz
-		companyCity     string
-		companyCntry    string
-		companyLogoURL  string
+		detail         domain.VacancyDetail
+		department     string
+		employment     string
+		workplace      string
+		seniority      string
+		city           string
+		country        string
+		salaryMin      pgtype.Int4
+		salaryMax      pgtype.Int4
+		currency       string
+		description    string
+		requirements   string
+		benefits       string
+		publishedAt    pgtype.Timestamptz
+		closedAt       pgtype.Timestamptz
+		companyCity    string
+		companyCntry   string
+		companyLogoURL string
 	)
 
 	err := scanner.Scan(
@@ -686,7 +686,7 @@ func scanVacancyDetail(scanner rowScanner) (*domain.VacancyDetail, error) {
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, apperrors.NotFound("vacancy not found")
+			return nil, apperrors.NotFound("вакансію не знайдено")
 		}
 
 		return nil, fmt.Errorf("scan vacancy detail: %w", err)

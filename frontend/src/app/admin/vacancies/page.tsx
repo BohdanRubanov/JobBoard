@@ -70,7 +70,7 @@ export default function AdminVacanciesPage() {
   const meta = data?.meta;
   const total = meta?.total ?? 0;
   const hasPrev = offset > 0;
-  const hasNext = meta?.next_offset != null;
+  const hasНаступна = meta?.next_offset != null;
 
   return (
     <div className={styles.page}>
@@ -84,7 +84,7 @@ export default function AdminVacanciesPage() {
       <div className={styles.toolbar}>
         <input
           className={styles.searchInput}
-          placeholder="Search by title or company…"
+          placeholder="Пошук за назвою або компанією…"
           value={search}
           onChange={(e) => handleSearch(e.target.value)}
         />
@@ -105,7 +105,7 @@ export default function AdminVacanciesPage() {
         {isLoading || isFetching ? (
           <div style={{ padding: "1.5rem" }}><Skeleton rows={5} /></div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>No vacancies found.</div>
+          <div className={styles.emptyState}>Ні vacancies found.</div>
         ) : (
           <table className={styles.table}>
             <thead>
@@ -148,7 +148,7 @@ export default function AdminVacanciesPage() {
                         </button>
                       )}
                       <button type="button" className={`${styles.actionBtn} ${styles.danger}`} onClick={() => setConfirmDelete(v)}>
-                        Delete
+                        Видалити
                       </button>
                     </div>
                   </td>
@@ -159,26 +159,26 @@ export default function AdminVacanciesPage() {
         )}
         <div className={styles.pagination}>
           <span>
-            {total > 0 ? `Showing ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} of ${total}` : "No results"}
+            {total > 0 ? `Показано ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} з ${total}` : "Нічого не знайдено"}
           </span>
           <div className={styles.paginationButtons}>
             <button className={styles.paginationBtn} disabled={!hasPrev} onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}>
-              Previous
+              Попередня
             </button>
-            <button className={styles.paginationBtn} disabled={!hasNext} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
-              Next
+            <button className={styles.paginationBtn} disabled={!hasНаступна} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
+              Наступна
             </button>
           </div>
         </div>
       </div>
 
-      <Modal open={!!confirmDelete} title="Delete vacancy?" onClose={() => setConfirmDelete(null)}>
+      <Modal open={!!confirmDelete} title="Видалити вакансію?" onClose={() => setConfirmDelete(null)}>
         <p className={styles.confirmText}>
-          Permanently delete <strong>{confirmDelete?.title}</strong>? All related applications will also be deleted.
+          Назавжди видалити <strong>{confirmDelete?.title}</strong>? Усі пов’язані заявки також буде видалено.
         </p>
         <div className={styles.modalActions}>
-          <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Cancel</Button>
-          <Button variant="danger" onClick={handleDelete} loading={deleteState.isLoading}>Delete</Button>
+          <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Скасувати</Button>
+          <Button variant="danger" onClick={handleDelete} loading={deleteState.isLoading}>Видалити</Button>
         </div>
       </Modal>
     </div>

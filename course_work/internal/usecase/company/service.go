@@ -126,7 +126,7 @@ func (s *Service) fetchPublicCompanies(ctx context.Context, input ListInput) (*L
 
 func (s *Service) GetPublic(ctx context.Context, companyID uuid.UUID) (*domain.Company, error) {
 	if companyID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{"id": "company id is required"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор компанії є обов'язковим"})
 	}
 
 	return cache.GetJSON(ctx, s.cache, companyDetailKey(companyID), companyDetailTTL, func() (*domain.Company, error) {
@@ -136,7 +136,7 @@ func (s *Service) GetPublic(ctx context.Context, companyID uuid.UUID) (*domain.C
 
 func (s *Service) GetMe(ctx context.Context, userID uuid.UUID) (*domain.Company, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	return cache.GetJSON(ctx, s.cache, companyMeKey(userID), companyMeTTL, func() (*domain.Company, error) {
@@ -146,13 +146,13 @@ func (s *Service) GetMe(ctx context.Context, userID uuid.UUID) (*domain.Company,
 
 func (s *Service) UpdateMe(ctx context.Context, userID uuid.UUID, input UpdateInput) (*domain.Company, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	name := strings.TrimSpace(input.Name)
 	slug := strings.TrimSpace(input.Slug)
 	if name == "" || slug == "" {
-		return nil, apperrors.Validation("invalid request", map[string]string{
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
 			"name": "name is required",
 			"slug": "slug is required",
 		})

@@ -16,7 +16,7 @@ import (
 
 func (s *Service) GetTwoFactorStatus(ctx context.Context, userID uuid.UUID) (*TwoFactorStatus, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 	if s.twoFactors == nil {
 		return &TwoFactorStatus{Enabled: false}, nil
@@ -33,7 +33,7 @@ func (s *Service) GetTwoFactorStatus(ctx context.Context, userID uuid.UUID) (*Tw
 
 func (s *Service) SetupTwoFactor(ctx context.Context, userID uuid.UUID) (*TwoFactorSetup, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 	if s.twoFactors == nil {
 		return nil, apperrors.Internal("two-factor repository is not configured")
@@ -72,14 +72,14 @@ func (s *Service) SetupTwoFactor(ctx context.Context, userID uuid.UUID) (*TwoFac
 
 func (s *Service) EnableTwoFactor(ctx context.Context, userID uuid.UUID, code string) (*TwoFactorStatus, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 	settings, secret, err := s.twoFactorSecret(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 	if !platformauth.ValidateTOTPCode(secret, code, time.Now().UTC()) {
-		return nil, apperrors.Unauthorized("invalid authentication code")
+		return nil, apperrors.Unauthorized("некоректний код автентифікації")
 	}
 	now := time.Now().UTC()
 	if err := s.twoFactors.EnableSettings(ctx, settings.UserID, now); err != nil {
@@ -91,7 +91,7 @@ func (s *Service) EnableTwoFactor(ctx context.Context, userID uuid.UUID, code st
 
 func (s *Service) DisableTwoFactor(ctx context.Context, userID uuid.UUID, code string) error {
 	if userID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 	settings, secret, err := s.twoFactorSecret(ctx, userID)
 	if err != nil {
@@ -101,7 +101,7 @@ func (s *Service) DisableTwoFactor(ctx context.Context, userID uuid.UUID, code s
 		return nil
 	}
 	if !platformauth.ValidateTOTPCode(secret, code, time.Now().UTC()) {
-		return apperrors.Unauthorized("invalid authentication code")
+		return apperrors.Unauthorized("некоректний код автентифікації")
 	}
 	if err := s.twoFactors.DisableSettings(ctx, userID); err != nil {
 		return err

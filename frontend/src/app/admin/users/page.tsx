@@ -94,7 +94,7 @@ export default function AdminUsersPage() {
   const meta = data?.meta;
   const total = meta?.total ?? 0;
   const hasPrev = offset > 0;
-  const hasNext = meta?.next_offset != null;
+  const hasНаступна = meta?.next_offset != null;
 
   return (
     <div className={styles.page}>
@@ -108,7 +108,7 @@ export default function AdminUsersPage() {
       <div className={styles.toolbar}>
         <input
           className={styles.searchInput}
-          placeholder="Search by email…"
+          placeholder="Пошук за email…"
           value={search}
           onChange={(e) => handleSearch(e.target.value)}
         />
@@ -139,7 +139,7 @@ export default function AdminUsersPage() {
             <Skeleton rows={5} />
           </div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>No users found.</div>
+          <div className={styles.emptyState}>Ні users found.</div>
         ) : (
           <table className={styles.table}>
             <thead>
@@ -168,14 +168,14 @@ export default function AdminUsersPage() {
                         onClick={() => handleBlock(u)}
                         disabled={blockState.isLoading || unblockState.isLoading}
                       >
-                        {u.status === "suspended" ? "Unblock" : "Block"}
+                        {u.status === "suspended" ? "Розблокувати" : "Заблокувати"}
                       </button>
                       <button
                         type="button"
                         className={`${styles.actionBtn} ${styles.danger}`}
                         onClick={() => setConfirmDelete(u)}
                       >
-                        Delete
+                        Видалити
                       </button>
                     </div>
                   </td>
@@ -187,37 +187,37 @@ export default function AdminUsersPage() {
         <div className={styles.pagination}>
           <span>
             {total > 0
-              ? `Showing ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} of ${total}`
-              : "No results"}
+              ? `Показано ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} з ${total}`
+              : "Нічого не знайдено"}
           </span>
           <div className={styles.paginationButtons}>
             <button className={styles.paginationBtn} disabled={!hasPrev} onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}>
-              Previous
+              Попередня
             </button>
-            <button className={styles.paginationBtn} disabled={!hasNext} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
-              Next
+            <button className={styles.paginationBtn} disabled={!hasНаступна} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
+              Наступна
             </button>
           </div>
         </div>
       </div>
 
-      <Modal open={!!confirmBlock} title="Block user?" onClose={() => setConfirmBlock(null)}>
+      <Modal open={!!confirmBlock} title="Заблокувати користувача?" onClose={() => setConfirmBlock(null)}>
         <p className={styles.confirmText}>
-          Block <strong>{confirmBlock?.email}</strong>? They will be suspended and cannot log in.
+          Заблокувати <strong>{confirmBlock?.email}</strong>? Користувача буде призупинено, вхід буде неможливий.
         </p>
         <div className={styles.modalActions}>
-          <Button variant="secondary" onClick={() => setConfirmBlock(null)}>Cancel</Button>
-          <Button variant="danger" onClick={confirmBlockAction} loading={blockState.isLoading}>Block</Button>
+          <Button variant="secondary" onClick={() => setConfirmBlock(null)}>Скасувати</Button>
+          <Button variant="danger" onClick={confirmBlockAction} loading={blockState.isLoading}>Заблокувати</Button>
         </div>
       </Modal>
 
-      <Modal open={!!confirmDelete} title="Delete user?" onClose={() => setConfirmDelete(null)}>
+      <Modal open={!!confirmDelete} title="Видалити користувача?" onClose={() => setConfirmDelete(null)}>
         <p className={styles.confirmText}>
-          Permanently delete <strong>{confirmDelete?.email}</strong>? This cannot be undone. All their data will be removed.
+          Назавжди видалити <strong>{confirmDelete?.email}</strong>? Цю дію не можна скасувати. Усі дані користувача буде видалено.
         </p>
         <div className={styles.modalActions}>
-          <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Cancel</Button>
-          <Button variant="danger" onClick={handleDelete} loading={deleteState.isLoading}>Delete</Button>
+          <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Скасувати</Button>
+          <Button variant="danger" onClick={handleDelete} loading={deleteState.isLoading}>Видалити</Button>
         </div>
       </Modal>
     </div>

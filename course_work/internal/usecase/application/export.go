@@ -19,7 +19,7 @@ func (s *Service) ExportApplicantsCSV(ctx context.Context, actorUserID uuid.UUID
 		return nil, "", err
 	}
 	if vacancyID == uuid.Nil {
-		return nil, "", apperrors.Validation("invalid request", map[string]string{"id": "vacancy id is required"})
+		return nil, "", apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор вакансії є обов'язковим"})
 	}
 	if _, err := s.getOwnedVacancy(ctx, vacancyID, companyID); err != nil {
 		return nil, "", err

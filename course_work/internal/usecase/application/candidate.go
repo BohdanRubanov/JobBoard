@@ -18,8 +18,8 @@ func (s *Service) Apply(ctx context.Context, actorUserID uuid.UUID, actorRole st
 	}
 
 	if vacancyID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"id": "vacancy id is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"id": "ідентифікатор вакансії є обов'язковим",
 		})
 	}
 
@@ -31,7 +31,7 @@ func (s *Service) Apply(ctx context.Context, actorUserID uuid.UUID, actorRole st
 			return err
 		}
 		if input.ResumeFileID != nil && (profile.ResumeFileID == nil || *profile.ResumeFileID != *input.ResumeFileID) {
-			return apperrors.Forbidden("resume file does not belong to the candidate profile")
+			return apperrors.Forbidden("файл резюме не належить профілю кандидата")
 		}
 
 		vacancy, err := s.vacancies.GetPublishedByID(txCtx, vacancyID)
@@ -72,8 +72,8 @@ func (s *Service) Apply(ctx context.Context, actorUserID uuid.UUID, actorRole st
 			if _, err := s.notifications.Create(txCtx, notificationInput(
 				vacancy.Vacancy.CreatedByUserID,
 				domain.NotificationTypeApplicationSubmitted,
-				"New application received",
-				fmt.Sprintf("A candidate applied to %s.", detail.Vacancy.Title),
+				"Новий відгук",
+				fmt.Sprintf("Кандидат відгукнувся на вакансію «%s».", detail.Vacancy.Title),
 				detail,
 				map[string]any{},
 			)); err != nil {
@@ -143,8 +143,8 @@ func (s *Service) GetMyApplication(ctx context.Context, actorUserID uuid.UUID, a
 	}
 
 	if applicationID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"id": "application id is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"id": "ідентифікатор заявки є обов'язковим",
 		})
 	}
 
@@ -161,8 +161,8 @@ func (s *Service) Withdraw(ctx context.Context, actorUserID uuid.UUID, actorRole
 	}
 
 	if applicationID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"id": "application id is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"id": "ідентифікатор заявки є обов'язковим",
 		})
 	}
 
@@ -174,7 +174,7 @@ func (s *Service) Withdraw(ctx context.Context, actorUserID uuid.UUID, actorRole
 		}
 
 		if !current.Application.CanWithdraw() {
-			return apperrors.Conflict("application cannot be withdrawn in its current state")
+			return apperrors.Conflict("заявку не можна відкликати в поточному стані")
 		}
 
 		current.Application.Status = domain.ApplicationStatusWithdrawn

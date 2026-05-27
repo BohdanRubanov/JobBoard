@@ -16,7 +16,7 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   title: "JobBoard",
-  description: "Job platform for candidates and recruiters"
+  description: "Платформа для пошуку роботи кандидатами та рекрутерами"
 };
 
 type RootLayoutProps = {
@@ -25,7 +25,7 @@ type RootLayoutProps = {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={playfair.variable}>
+    <html lang="uk" className={playfair.variable}>
       <body>
         <AppProviders>
           <AppShell>{children}</AppShell>

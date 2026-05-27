@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { useAppSelector } from "@/app/store/hooks";
 import { useAdminMeQuery } from "@/entities/admin/api/adminApi";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { Skeleton } from "@/shared/ui";
 
 import styles from "./RequireAdmin.module.scss";
@@ -24,7 +24,6 @@ type RequireAdminProps = {
 
 export function RequireAdmin({ children }: RequireAdminProps) {
   const router = useRouter();
-  const t = useT();
   const accessToken = useAppSelector((s) => s.auth.accessToken);
   const hydrated = useAppSelector((s) => s.auth.hydrated);
   const isClient = useIsClient();
@@ -52,14 +51,14 @@ export function RequireAdmin({ children }: RequireAdminProps) {
       <div className={styles.forbidden}>
         <div className={styles.forbiddenCard}>
           <span className={styles.forbiddenIcon}>!</span>
-          <h1>{t.auth.requireAdmin.accessDenied}</h1>
+          <h1>{text.auth.requireAdmin.accessDenied}</h1>
           <p>
             {isForbidden
-              ? t.auth.requireAdmin.forbidden
-              : t.auth.requireAdmin.adminRequired}
+              ? text.auth.requireAdmin.forbidden
+              : text.auth.requireAdmin.adminRequired}
           </p>
           <Link href="/" className={styles.backLink}>
-            {t.auth.requireAdmin.backToHome}
+            {text.auth.requireAdmin.backToHome}
           </Link>
         </div>
       </div>

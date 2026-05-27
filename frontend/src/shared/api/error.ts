@@ -30,14 +30,14 @@ export function getApiErrorMessage(error: unknown): string {
       return error.data;
     }
 
-    return "Request failed. Please try again.";
+    return "Запит не вдався. Спробуйте ще раз.";
   }
 
   if (isSerializedError(error) && error.message) {
     return error.message;
   }
 
-  return "Something went wrong. Please try again.";
+  return "Щось пішло не так. Спробуйте ще раз.";
 }
 
 export function getApiErrorCode(error: unknown): string | null {
@@ -56,7 +56,7 @@ export function getPublicAuthFormErrorMessage(error: unknown): string {
     getApiErrorCode(error) === "unauthorized" &&
     (normalized.includes("access token") || normalized.includes("session") || normalized.includes("authentication required"))
   ) {
-    return "Request failed. Please try again.";
+    return "Запит не вдався. Спробуйте ще раз.";
   }
 
   return message;

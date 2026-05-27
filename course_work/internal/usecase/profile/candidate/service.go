@@ -75,7 +75,7 @@ func NewService(repo domain.CandidateProfileRepository, logger *zap.Logger) *Ser
 
 func (s *Service) GetMe(ctx context.Context, userID uuid.UUID) (*domain.CandidateProfile, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	return s.repo.GetByUserID(ctx, userID)
@@ -83,26 +83,26 @@ func (s *Service) GetMe(ctx context.Context, userID uuid.UUID) (*domain.Candidat
 
 func (s *Service) UpdateMe(ctx context.Context, userID uuid.UUID, input UpdateInput) (*domain.CandidateProfile, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	firstName := strings.TrimSpace(input.FirstName)
 	lastName := strings.TrimSpace(input.LastName)
 	if firstName == "" || lastName == "" {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"first_name": "first name is required",
-			"last_name":  "last name is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"first_name": "ім'я є обов'язковим",
+			"last_name":  "прізвище є обов'язковим",
 		})
 	}
 
 	if input.YearsExperience != nil && *input.YearsExperience < 0 {
-		return nil, apperrors.Validation("invalid request", map[string]string{
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
 			"years_experience": "years experience must be non-negative",
 		})
 	}
 
 	if input.ExpectedSalaryMin != nil && input.ExpectedSalaryMax != nil && *input.ExpectedSalaryMin > *input.ExpectedSalaryMax {
-		return nil, apperrors.Validation("invalid request", map[string]string{
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
 			"expected_salary_max": "expected salary max must be greater than or equal to min",
 		})
 	}
@@ -152,7 +152,7 @@ func (s *Service) CreateSkill(ctx context.Context, userID uuid.UUID, input Skill
 
 	name := strings.TrimSpace(input.Name)
 	if name == "" {
-		return nil, apperrors.Validation("invalid request", map[string]string{"name": "skill name is required"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"name": "назва навички є обов'язковою"})
 	}
 
 	skill := &domain.CandidateSkill{CandidateUserID: userID, Name: name}
@@ -167,7 +167,7 @@ func (s *Service) DeleteSkill(ctx context.Context, userID uuid.UUID, skillID uui
 		return err
 	}
 	if skillID == uuid.Nil {
-		return apperrors.Validation("invalid request", map[string]string{"id": "skill id is required"})
+		return apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор навички є обов'язковим"})
 	}
 	return s.repo.DeleteSkill(ctx, userID, skillID)
 }
@@ -198,7 +198,7 @@ func (s *Service) UpdateExperience(ctx context.Context, userID uuid.UUID, experi
 		return nil, err
 	}
 	if experienceID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{"id": "experience id is required"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор досвіду є обов'язковим"})
 	}
 	experience, err := buildExperience(userID, experienceID, input)
 	if err != nil {
@@ -215,7 +215,7 @@ func (s *Service) DeleteExperience(ctx context.Context, userID uuid.UUID, experi
 		return err
 	}
 	if experienceID == uuid.Nil {
-		return apperrors.Validation("invalid request", map[string]string{"id": "experience id is required"})
+		return apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор досвіду є обов'язковим"})
 	}
 	return s.repo.DeleteExperience(ctx, userID, experienceID)
 }
@@ -246,7 +246,7 @@ func (s *Service) UpdateEducation(ctx context.Context, userID uuid.UUID, educati
 		return nil, err
 	}
 	if educationID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{"id": "education id is required"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор освіти є обов'язковим"})
 	}
 	education, err := buildEducation(userID, educationID, input)
 	if err != nil {
@@ -263,14 +263,14 @@ func (s *Service) DeleteEducation(ctx context.Context, userID uuid.UUID, educati
 		return err
 	}
 	if educationID == uuid.Nil {
-		return apperrors.Validation("invalid request", map[string]string{"id": "education id is required"})
+		return apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор освіти є обов'язковим"})
 	}
 	return s.repo.DeleteEducation(ctx, userID, educationID)
 }
 
 func ensureUserID(userID uuid.UUID) error {
 	if userID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 	return nil
 }
@@ -279,9 +279,9 @@ func buildExperience(userID uuid.UUID, id uuid.UUID, input ExperienceInput) (*do
 	title := strings.TrimSpace(input.Title)
 	company := strings.TrimSpace(input.Company)
 	if title == "" || company == "" {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"title":   "title is required",
-			"company": "company is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"title":   "назва є обов'язковою",
+			"company": "компанія є обов'язковою",
 		})
 	}
 	return &domain.CandidateExperience{
@@ -299,13 +299,13 @@ func buildEducation(userID uuid.UUID, id uuid.UUID, input EducationInput) (*doma
 	institution := strings.TrimSpace(input.Institution)
 	degree := strings.TrimSpace(input.Degree)
 	if institution == "" || degree == "" {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"institution": "institution is required",
-			"degree":      "degree is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"institution": "навчальний заклад є обов'язковим",
+			"degree":      "ступінь є обов'язковою",
 		})
 	}
 	if input.StartYear != nil && input.EndYear != nil && *input.StartYear > *input.EndYear {
-		return nil, apperrors.Validation("invalid request", map[string]string{"end_year": "end year must be greater than or equal to start year"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"end_year": "рік закінчення має бути не меншим за рік початку"})
 	}
 	return &domain.CandidateEducation{
 		ID:              id,

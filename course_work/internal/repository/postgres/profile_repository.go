@@ -193,7 +193,7 @@ WHERE cp.user_id = $1;
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, apperrors.NotFound("candidate profile not found")
+			return nil, apperrors.NotFound("профіль кандидата не знайдено")
 		}
 
 		return nil, fmt.Errorf("get candidate profile by user id: %w", err)
@@ -277,7 +277,7 @@ RETURNING updated_at;
 	).Scan(&profile.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return apperrors.NotFound("candidate profile not found")
+			return apperrors.NotFound("профіль кандидата не знайдено")
 		}
 
 		return fmt.Errorf("update candidate profile: %w", err)
@@ -298,7 +298,7 @@ WHERE user_id = $1;
 		return fmt.Errorf("set candidate resume file: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("candidate profile not found")
+		return apperrors.NotFound("профіль кандидата не знайдено")
 	}
 
 	return nil
@@ -343,7 +343,7 @@ RETURNING id, created_at;
 	err := db.QuerierFromContext(ctx, r.pool).QueryRow(ctx, query, skill.CandidateUserID, skill.Name).Scan(&skill.ID, &skill.CreatedAt)
 	if err != nil {
 		if isUniqueViolation(err, "idx_candidate_skills_user_name_unique") {
-			return apperrors.Conflict("skill already exists")
+			return apperrors.Conflict("навичка вже існує")
 		}
 		return fmt.Errorf("create candidate skill: %w", err)
 	}
@@ -359,7 +359,7 @@ func (r *CandidateProfileRepository) DeleteSkill(ctx context.Context, userID uui
 		return fmt.Errorf("delete candidate skill: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("skill not found")
+		return apperrors.NotFound("навичку не знайдено")
 	}
 
 	return nil
@@ -443,7 +443,7 @@ RETURNING updated_at;
 	).Scan(&experience.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return apperrors.NotFound("experience not found")
+			return apperrors.NotFound("досвід не знайдено")
 		}
 		return fmt.Errorf("update candidate experience: %w", err)
 	}
@@ -459,7 +459,7 @@ func (r *CandidateProfileRepository) DeleteExperience(ctx context.Context, userI
 		return fmt.Errorf("delete candidate experience: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("experience not found")
+		return apperrors.NotFound("досвід не знайдено")
 	}
 
 	return nil
@@ -549,7 +549,7 @@ RETURNING updated_at;
 	).Scan(&education.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return apperrors.NotFound("education not found")
+			return apperrors.NotFound("освіту не знайдено")
 		}
 		return fmt.Errorf("update candidate education: %w", err)
 	}
@@ -565,7 +565,7 @@ func (r *CandidateProfileRepository) DeleteEducation(ctx context.Context, userID
 		return fmt.Errorf("delete candidate education: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("education not found")
+		return apperrors.NotFound("освіту не знайдено")
 	}
 
 	return nil
@@ -661,7 +661,7 @@ WHERE rp.user_id = $1;
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, apperrors.NotFound("recruiter profile not found")
+			return nil, apperrors.NotFound("профіль рекрутера не знайдено")
 		}
 
 		return nil, fmt.Errorf("get recruiter profile by user id: %w", err)
@@ -708,7 +708,7 @@ RETURNING updated_at;
 	).Scan(&profile.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return apperrors.NotFound("recruiter profile not found")
+			return apperrors.NotFound("профіль рекрутера не знайдено")
 		}
 
 		return fmt.Errorf("update recruiter profile: %w", err)
@@ -750,7 +750,7 @@ RETURNING id, created_at, updated_at;
 	).Scan(&company.ID, &company.CreatedAt, &company.UpdatedAt)
 	if err != nil {
 		if isUniqueViolation(err, "companies_slug_key") {
-			return apperrors.Conflict("company slug already exists")
+			return apperrors.Conflict("slug компанії вже існує")
 		}
 
 		return fmt.Errorf("create company: %w", err)
@@ -913,11 +913,11 @@ RETURNING updated_at;
 	).Scan(&company.UpdatedAt)
 	if err != nil {
 		if isUniqueViolation(err, "companies_slug_key") {
-			return apperrors.Conflict("company slug already exists")
+			return apperrors.Conflict("slug компанії вже існує")
 		}
 
 		if errors.Is(err, pgx.ErrNoRows) {
-			return apperrors.NotFound("company not found")
+			return apperrors.NotFound("компанію не знайдено")
 		}
 
 		return fmt.Errorf("update company: %w", err)
@@ -963,7 +963,7 @@ func scanCompany(scanner rowScanner, contextMessage string) (*domain.Company, er
 		&company.UpdatedAt,
 	); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, apperrors.NotFound("company not found")
+			return nil, apperrors.NotFound("компанію не знайдено")
 		}
 		return nil, fmt.Errorf("%s: %w", contextMessage, err)
 	}

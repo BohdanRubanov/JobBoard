@@ -15,65 +15,65 @@ export default function AdminDashboardPage() {
   return (
     <div className={styles.stack}>
       <div className={styles.pageHeader}>
-        <h1>Admin Overview</h1>
-        <p>Platform summary and quick navigation.</p>
+        <h1>Огляд адмін-панелі</h1>
+        <p>Зведення по платформі та швидка навігація.</p>
       </div>
 
       <div className={styles.statsGrid}>
         <div className={styles.statCard}>
-          <span>Total users</span>
+          <span>Усього користувачів</span>
           <strong>{data?.total_users ?? 0}</strong>
         </div>
         <div className={styles.statCard}>
-          <span>Candidates</span>
+          <span>Кандидати</span>
           <strong>{data?.total_candidates ?? 0}</strong>
         </div>
         <div className={styles.statCard}>
-          <span>Recruiters</span>
+          <span>Рекрутери</span>
           <strong>{data?.total_recruiters ?? 0}</strong>
         </div>
         <div className={styles.statCard}>
-          <span>Companies</span>
+          <span>Компанії</span>
           <strong>{data?.total_companies ?? 0}</strong>
         </div>
         <div className={`${styles.statCard} ${styles.highlight}`}>
-          <span>Published vacancies</span>
+          <span>Опубліковані вакансії</span>
           <strong>{data?.published_vacancies ?? 0}</strong>
         </div>
         <div className={styles.statCard}>
-          <span>Draft vacancies</span>
+          <span>Чернетки вакансій</span>
           <strong>{data?.draft_vacancies ?? 0}</strong>
         </div>
         <div className={styles.statCard}>
-          <span>Archived vacancies</span>
+          <span>Архівні вакансії</span>
           <strong>{data?.archived_vacancies ?? 0}</strong>
         </div>
         <div className={`${styles.statCard} ${styles.success}`}>
-          <span>Total applications</span>
+          <span>Усього заявок</span>
           <strong>{data?.total_applications ?? 0}</strong>
         </div>
         <div className={`${styles.statCard} ${styles.warning}`}>
-          <span>New users this week</span>
+          <span>Нові користувачі за тиждень</span>
           <strong>{data?.new_users_this_week ?? 0}</strong>
         </div>
         <div className={`${styles.statCard} ${styles.warning}`}>
-          <span>New apps this week</span>
+          <span>Нові заявки за тиждень</span>
           <strong>{data?.new_apps_this_week ?? 0}</strong>
         </div>
       </div>
 
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h3>Quick navigation</h3>
+          <h3>Швидка навігація</h3>
         </div>
         <div className={styles.quickNav}>
-          <Link href="/admin/users" className={styles.quickNavItem}>Users</Link>
-          <Link href="/admin/candidates" className={styles.quickNavItem}>Candidates</Link>
-          <Link href="/admin/recruiters" className={styles.quickNavItem}>Recruiters</Link>
-          <Link href="/admin/companies" className={styles.quickNavItem}>Companies</Link>
-          <Link href="/admin/vacancies" className={styles.quickNavItem}>Vacancies</Link>
-          <Link href="/admin/applications" className={styles.quickNavItem}>Applications</Link>
-          <Link href="/admin/analytics" className={styles.quickNavItem}>Analytics</Link>
+          <Link href="/admin/users" className={styles.quickNavItem}>Користувачі</Link>
+          <Link href="/admin/candidates" className={styles.quickNavItem}>Кандидати</Link>
+          <Link href="/admin/recruiters" className={styles.quickNavItem}>Рекрутери</Link>
+          <Link href="/admin/companies" className={styles.quickNavItem}>Компанії</Link>
+          <Link href="/admin/vacancies" className={styles.quickNavItem}>Вакансії</Link>
+          <Link href="/admin/applications" className={styles.quickNavItem}>Заявки</Link>
+          <Link href="/admin/analytics" className={styles.quickNavItem}>Аналітика</Link>
         </div>
       </div>
     </div>

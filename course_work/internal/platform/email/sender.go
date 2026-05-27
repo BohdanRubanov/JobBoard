@@ -216,18 +216,18 @@ func sanitizeHeader(value string) string {
 }
 
 func (s *Sender) SendEmailVerification(ctx context.Context, user domain.User, rawToken string) error {
-	subject := "Confirm your email address"
+	subject := "Підтвердіть вашу електронну адресу"
 	verificationLink := buildFrontendLink(s.frontendURL, "/auth/verify-email", rawToken)
 	safeVerificationLink := html.EscapeString(verificationLink)
 
-	textBody := fmt.Sprintf(`Confirm your email address by opening this link:
+	textBody := fmt.Sprintf(`Підтвердіть вашу електронну адресу, перейшовши за посиланням:
 
 %s
 
-This link expires in 24 hours. If you did not request email verification, you can ignore this email.`, verificationLink)
+Посилання дійсне 24 години. Якщо ви не запитували підтвердження email, проігноруйте цей лист.`, verificationLink)
 
 	htmlBody := fmt.Sprintf(`<!doctype html>
-		<html lang="en">
+		<html lang="uk">
 			<body style="margin:0;background:#fff7ec;color:#251826;font-family:Arial,sans-serif;">
 				<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="background:#fff7ec;padding:32px 16px;">
 					<tr>
@@ -236,13 +236,13 @@ This link expires in 24 hours. If you did not request email verification, you ca
 								<tr>
 									<td>
 										<p style="margin:0 0 10px;color:#d94d36;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">JobBoard</p>
-										<h1 style="margin:0 0 12px;color:#251826;font-size:28px;line-height:1.2;">Confirm your email address</h1>
-										<p style="margin:0 0 24px;color:#59495b;font-size:16px;line-height:1.6;">You requested email verification for your account. Use the secure link below to confirm this email address.</p>
+										<h1 style="margin:0 0 12px;color:#251826;font-size:28px;line-height:1.2;">Підтвердіть вашу електронну адресу</h1>
+										<p style="margin:0 0 24px;color:#59495b;font-size:16px;line-height:1.6;">Ви запросили підтвердження email для свого акаунту. Використайте безпечне посилання нижче.</p>
 										<p style="margin:0 0 24px;">
-											<a href="%s" style="display:inline-block;border-radius:12px;background:linear-gradient(135deg,#ff6b57,#f6a524);color:#ffffff;font-weight:700;text-decoration:none;padding:14px 22px;">Confirm email address</a>
+											<a href="%s" style="display:inline-block;border-radius:12px;background:linear-gradient(135deg,#ff6b57,#f6a524);color:#ffffff;font-weight:700;text-decoration:none;padding:14px 22px;">Підтвердити email</a>
 										</p>
-										<p style="margin:0 0 8px;color:#59495b;font-size:14px;line-height:1.6;">This link expires in 24 hours.</p>
-										<p style="margin:0;color:#7a6b7d;font-size:13px;line-height:1.6;">If the button does not work, copy and paste this link into your browser:<br><a href="%s" style="color:#d94d36;word-break:break-all;">%s</a></p>
+										<p style="margin:0 0 8px;color:#59495b;font-size:14px;line-height:1.6;">Посилання дійсне 24 години.</p>
+										<p style="margin:0;color:#7a6b7d;font-size:13px;line-height:1.6;">Якщо кнопка не працює, скопіюйте це посилання в браузер:<br><a href="%s" style="color:#d94d36;word-break:break-all;">%s</a></p>
 									</td>
 								</tr>
 							</table>
@@ -261,20 +261,20 @@ func buildFrontendLink(frontendURL, path, rawToken string) string {
 }
 
 func (s *Sender) SendApplicationSubmitted(ctx context.Context, user domain.User, application domain.ApplicationDetail) error {
-	subject := "Application Submitted"
+	subject := "Заявку надіслано"
 
 	textBody := fmt.Sprintf(
-		"Your application to %s has been submitted successfully.",
+		"Вашу заявку на вакансію «%s» успішно надіслано.",
 		application.Vacancy.Title,
 	)
 
 	htmlBody := fmt.Sprintf(`
-		<html>
+		<html lang="uk">
 			<body>
-				<h2>Application Submitted</h2>
-				<p>Your application to <strong>%s</strong> has been submitted successfully.</p>
-				<p><strong>Application ID:</strong> %s</p>
-				<p>We'll review your application and get back to you soon.</p>
+				<h2>Заявку надіслано</h2>
+				<p>Вашу заявку на вакансію <strong>%s</strong> успішно надіслано.</p>
+				<p><strong>ID заявки:</strong> %s</p>
+				<p>Ми розглянемо вашу заявку та повернемося з відповіддю.</p>
 			</body>
 		</html>
 	`, application.Vacancy.Title, application.Application.ID.String())
@@ -283,20 +283,20 @@ func (s *Sender) SendApplicationSubmitted(ctx context.Context, user domain.User,
 }
 
 func (s *Sender) SendApplicationStageChanged(ctx context.Context, user domain.User, application domain.ApplicationDetail) error {
-	subject := fmt.Sprintf("Application Status Updated: %s", application.Application.Stage)
+	subject := fmt.Sprintf("Оновлення статусу заявки: %s", application.Application.Stage)
 
 	textBody := fmt.Sprintf(
-		"Your application status has changed to: %s",
+		"Статус вашої заявки змінено на: %s",
 		application.Application.Stage,
 	)
 
 	htmlBody := fmt.Sprintf(`
-		<html>
+		<html lang="uk">
 			<body>
-				<h2>Application Status Updated</h2>
-				<p>Your application for <strong>%s</strong> has been updated.</p>
-				<p><strong>New Status:</strong> %s</p>
-				<p><strong>Application ID:</strong> %s</p>
+				<h2>Оновлення статусу заявки</h2>
+				<p>Вашу заявку на вакансію <strong>%s</strong> оновлено.</p>
+				<p><strong>Новий статус:</strong> %s</p>
+				<p><strong>ID заявки:</strong> %s</p>
 			</body>
 		</html>
 	`, application.Vacancy.Title, application.Application.Stage, application.Application.ID.String())
@@ -305,21 +305,21 @@ func (s *Sender) SendApplicationStageChanged(ctx context.Context, user domain.Us
 }
 
 func (s *Sender) SendApplicationRejected(ctx context.Context, user domain.User, application domain.ApplicationDetail) error {
-	subject := fmt.Sprintf("Application Status: %s", application.Application.Stage)
+	subject := fmt.Sprintf("Статус заявки: %s", application.Application.Stage)
 
 	textBody := fmt.Sprintf(
-		"Your application has been %s",
+		"Статус вашої заявки: %s",
 		application.Application.Stage,
 	)
 
 	htmlBody := fmt.Sprintf(`
-		<html>
+		<html lang="uk">
 			<body>
-				<h2>Application Update</h2>
-				<p>Thank you for applying to <strong>%s</strong>.</p>
-				<p>Unfortunately, your application has been <strong>%s</strong>.</p>
-				<p><strong>Application ID:</strong> %s</p>
-				<p>We encourage you to apply for other positions in the future.</p>
+				<h2>Оновлення заявки</h2>
+				<p>Дякуємо за відгук на вакансію <strong>%s</strong>.</p>
+				<p>На жаль, статус вашої заявки: <strong>%s</strong>.</p>
+				<p><strong>ID заявки:</strong> %s</p>
+				<p>Радимо розглянути інші вакансії на платформі.</p>
 			</body>
 		</html>
 	`, application.Vacancy.Title, application.Application.Stage, application.Application.ID.String())
@@ -328,17 +328,17 @@ func (s *Sender) SendApplicationRejected(ctx context.Context, user domain.User, 
 }
 
 func (s *Sender) SendApplicationHired(ctx context.Context, user domain.User, application domain.ApplicationDetail) error {
-	subject := "Congratulations! You've Been Hired"
+	subject := "Вітаємо! Вас прийнято на посаду"
 
-	textBody := "Congratulations! You've been selected for the position."
+	textBody := "Вітаємо! Вас обрано на цю посаду."
 
 	htmlBody := fmt.Sprintf(`
-		<html>
+		<html lang="uk">
 			<body>
-				<h2>Congratulations!</h2>
-				<p>We're excited to offer you the position of <strong>%s</strong>.</p>
-				<p>Please contact us to discuss the details and next steps.</p>
-				<p><strong>Application ID:</strong> %s</p>
+				<h2>Вітаємо!</h2>
+				<p>Ми раді запропонувати вам посаду <strong>%s</strong>.</p>
+				<p>Зв'яжіться з нами, щоб обговорити деталі та наступні кроки.</p>
+				<p><strong>ID заявки:</strong> %s</p>
 			</body>
 		</html>
 	`, application.Vacancy.Title, application.Application.ID.String())

@@ -82,8 +82,8 @@ func (s *Service) Update(ctx context.Context, actorUserID uuid.UUID, actorRole s
 	}
 
 	if vacancyID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"id": "vacancy id is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"id": "ідентифікатор вакансії є обов'язковим",
 		})
 	}
 
@@ -100,7 +100,7 @@ func (s *Service) Update(ctx context.Context, actorUserID uuid.UUID, actorRole s
 		}
 
 		if !current.Vacancy.CanBeEdited() {
-			return apperrors.Conflict("vacancy cannot be edited in its current status")
+			return apperrors.Conflict("вакансію не можна редагувати в поточному статусі")
 		}
 
 		applyUpdate(&current.Vacancy, input)
@@ -211,8 +211,8 @@ func (s *Service) transitionVacancy(ctx context.Context, actorUserID uuid.UUID, 
 	}
 
 	if vacancyID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"id": "vacancy id is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"id": "ідентифікатор вакансії є обов'язковим",
 		})
 	}
 
@@ -232,7 +232,7 @@ func (s *Service) transitionVacancy(ctx context.Context, actorUserID uuid.UUID, 
 		switch action {
 		case "publish":
 			if !current.Vacancy.CanBePublished() {
-				return apperrors.Conflict("vacancy cannot be published in its current status")
+				return apperrors.Conflict("вакансію не можна опублікувати в поточному статусі")
 			}
 			if err := validatePublishable(current.Vacancy); err != nil {
 				return err
@@ -242,13 +242,13 @@ func (s *Service) transitionVacancy(ctx context.Context, actorUserID uuid.UUID, 
 			current.Vacancy.ClosedAt = nil
 		case "close":
 			if !current.Vacancy.CanBeClosed() {
-				return apperrors.Conflict("vacancy cannot be closed in its current status")
+				return apperrors.Conflict("вакансію не можна закрити в поточному статусі")
 			}
 			current.Vacancy.Status = domain.VacancyStatusClosed
 			current.Vacancy.ClosedAt = &now
 		case "archive":
 			if !current.Vacancy.CanBeArchived() {
-				return apperrors.Conflict("vacancy cannot be archived in its current status")
+				return apperrors.Conflict("вакансію не можна архівувати в поточному статусі")
 			}
 			current.Vacancy.Status = domain.VacancyStatusArchived
 		default:

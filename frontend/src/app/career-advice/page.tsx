@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { designAssets, wideIllustrationSize } from "@/shared/config/designAssets";
+import { text } from "@/shared/text";
 import { Button } from "@/shared/ui";
 
 import { careerArticles, careerCategories } from "./articles";
@@ -34,37 +35,49 @@ export default function CareerAdvicePage() {
     <main className={styles.page}>
       <section className={`container ${styles.hero}`}>
         <div>
-          <p className={styles.eyebrow}>Career advice</p>
-          <h1>Sharper guidance for each stage of the job search.</h1>
-          <p>Practical guides for resumes, interviews, salary negotiation, remote search, portfolios, and recruiter communication.</p>
+          <p className={styles.eyebrow}>{text.careerAdvice.eyebrow}</p>
+          <h1>{text.careerAdvice.title}</h1>
+          <p>{text.careerAdvice.desc}</p>
         </div>
         <div className={styles.heroArtwork}>
           <Image
             src={designAssets.profileOnboarding}
-            alt="Profile setup and career guidance illustration"
+            alt="Ілюстрація кар'єрних порад"
             width={wideIllustrationSize.width}
             height={wideIllustrationSize.height}
             className={styles.heroImage}
           />
           <div className={styles.heroPanel}>
-            <span>Editorial library</span>
+            <span>{text.careerAdvice.editorialLabel}</span>
             <strong>{careerArticles.length}</strong>
-            <p>Focused guides written around real candidate decisions.</p>
+            <p>{text.careerAdvice.editorialDesc}</p>
           </div>
         </div>
       </section>
 
-      <section className={`container ${styles.filters}`} aria-label="Career advice filters">
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search articles" />
-        <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Article category">
-          <option value="">All categories</option>
+      <section className={`container ${styles.filters}`} aria-label={text.careerAdvice.eyebrow}>
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={text.careerAdvice.searchPlaceholder}
+        />
+        <select
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+          aria-label={text.careerAdvice.allCategories}
+        >
+          <option value="">{text.careerAdvice.allCategories}</option>
           {careerCategories.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
-        <Button type="button" variant="secondary" onClick={() => {
-          setQuery("");
-          setCategory("");
-        }}>
-          Clear filters
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            setQuery("");
+            setCategory("");
+          }}
+        >
+          {text.common.clearFilters}
         </Button>
       </section>
 
@@ -76,14 +89,14 @@ export default function CareerAdvicePage() {
               <h2>{featured.title}</h2>
               <p>{featured.summary}</p>
             </div>
-            <Button href={`/career-advice/${featured.slug}`}>Read guide</Button>
+            <Button href={`/career-advice/${featured.slug}`}>{text.careerAdvice.readGuide}</Button>
           </article>
         ) : null}
 
         {filteredArticles.length === 0 ? (
           <div className={styles.empty}>
-            <h2>No articles found</h2>
-            <p>Try another keyword or category.</p>
+            <h2>{text.careerAdvice.noArticles}</h2>
+            <p>{text.careerAdvice.noArticlesDesc}</p>
           </div>
         ) : null}
 
@@ -94,7 +107,7 @@ export default function CareerAdvicePage() {
                 <span>{article.category} · {article.readTime}</span>
                 <h2>{article.title}</h2>
                 <p>{article.summary}</p>
-                <Link href={`/career-advice/${article.slug}`}>Read article</Link>
+                <Link href={`/career-advice/${article.slug}`}>{text.careerAdvice.readArticle}</Link>
               </article>
             ))}
           </div>

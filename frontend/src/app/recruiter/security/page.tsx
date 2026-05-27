@@ -20,7 +20,7 @@ import { clearCredentials } from "@/features/auth/model/authSlice";
 import { baseApi } from "@/shared/api/baseApi";
 import { getApiErrorMessage } from "@/shared/api/error";
 import { designAssets, wideIllustrationSize } from "@/shared/config/designAssets";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { Button, ErrorState, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
@@ -35,7 +35,6 @@ function formatDate(isoDate: string): string {
 }
 
 function ChangePasswordForm() {
-  const t = useT();
   const router = useRouter();
   const dispatch = useAppDispatch();
   const [changePassword, changeState] = useChangePasswordMutation();
@@ -53,18 +52,18 @@ function ChangePasswordForm() {
     setSuccess("");
 
     if (form.new_password !== form.confirm_password) {
-      setError(t.candidate.security.changePassword.noMatch);
+      setError(text.candidate.security.changePassword.noMatch);
       return;
     }
 
     if (form.new_password.length < 8) {
-      setError(t.candidate.security.changePassword.minLength);
+      setError(text.candidate.security.changePassword.minLength);
       return;
     }
 
     try {
       await changePassword({ current_password: form.current_password, new_password: form.new_password }).unwrap();
-      setSuccess(t.candidate.security.changePassword.success);
+      setSuccess(text.candidate.security.changePassword.success);
       setForm({ current_password: "", new_password: "", confirm_password: "" });
       window.setTimeout(() => {
         dispatch(clearCredentials());
@@ -78,12 +77,12 @@ function ChangePasswordForm() {
 
   return (
     <section className={styles.section}>
-      <h2>{t.candidate.security.changePassword.title}</h2>
+      <h2>{text.candidate.security.changePassword.title}</h2>
       {success ? <div className={styles.successNotice}>{success}</div> : null}
       {error ? <div className={styles.errorNotice}>{error}</div> : null}
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.field}>
-          <label htmlFor="current_password">{t.candidate.security.changePassword.currentPwd}</label>
+          <label htmlFor="current_password">{text.candidate.security.changePassword.currentPwd}</label>
           <input
             id="current_password"
             type="password"
@@ -94,7 +93,7 @@ function ChangePasswordForm() {
           />
         </div>
         <div className={styles.field}>
-          <label htmlFor="new_password">{t.candidate.security.changePassword.newPwd}</label>
+          <label htmlFor="new_password">{text.candidate.security.changePassword.newPwd}</label>
           <input
             id="new_password"
             type="password"
@@ -106,7 +105,7 @@ function ChangePasswordForm() {
           />
         </div>
         <div className={styles.field}>
-          <label htmlFor="confirm_password">{t.candidate.security.changePassword.confirmPwd}</label>
+          <label htmlFor="confirm_password">{text.candidate.security.changePassword.confirmPwd}</label>
           <input
             id="confirm_password"
             type="password"
@@ -117,7 +116,7 @@ function ChangePasswordForm() {
           />
         </div>
         <Button type="submit" loading={changeState.isLoading}>
-          {t.candidate.security.changePassword.submit}
+          {text.candidate.security.changePassword.submit}
         </Button>
       </form>
     </section>
@@ -125,21 +124,20 @@ function ChangePasswordForm() {
 }
 
 function SessionCard({ session, onRevoke, isRevoking }: { session: Session; onRevoke: (id: string) => void; isRevoking: boolean }) {
-  const t = useT();
   return (
     <div className={`${styles.sessionCard} ${session.is_current ? styles.currentSession : ""}`}>
       <div className={styles.sessionInfo}>
-        <span className={styles.sessionAgent}>{session.user_agent || t.common.unknownDevice}</span>
-        <span className={styles.sessionMeta}>{t.candidate.security.sessions.ip} {session.ip_address || t.common.unknownIp}</span>
+        <span className={styles.sessionAgent}>{session.user_agent || text.common.unknownDevice}</span>
+        <span className={styles.sessionMeta}>{text.candidate.security.sessions.ip} {session.ip_address || text.common.unknownIp}</span>
         {session.last_used_at ? (
-          <span className={styles.sessionMeta}>{t.candidate.security.sessions.lastActive} {formatDate(session.last_used_at)}</span>
+          <span className={styles.sessionMeta}>{text.candidate.security.sessions.lastActive} {formatDate(session.last_used_at)}</span>
         ) : null}
-        <span className={styles.sessionMeta}>{t.candidate.security.sessions.created} {formatDate(session.created_at)}</span>
-        <span className={styles.sessionMeta}>{t.candidate.security.sessions.expires} {formatDate(session.expires_at)}</span>
+        <span className={styles.sessionMeta}>{text.candidate.security.sessions.created} {formatDate(session.created_at)}</span>
+        <span className={styles.sessionMeta}>{text.candidate.security.sessions.expires} {formatDate(session.expires_at)}</span>
       </div>
       <div className={styles.sessionActions}>
         {session.is_current ? (
-          <span className={styles.currentBadge}>{t.candidate.security.sessions.currentSession}</span>
+          <span className={styles.currentBadge}>{text.candidate.security.sessions.currentSession}</span>
         ) : (
           <Button
             type="button"
@@ -148,7 +146,7 @@ function SessionCard({ session, onRevoke, isRevoking }: { session: Session; onRe
             loading={isRevoking}
             onClick={() => onRevoke(session.id)}
           >
-            {t.candidate.security.sessions.revoke}
+            {text.candidate.security.sessions.revoke}
           </Button>
         )}
       </div>
@@ -157,7 +155,6 @@ function SessionCard({ session, onRevoke, isRevoking }: { session: Session; onRe
 }
 
 function SessionsList() {
-  const t = useT();
   const { data: sessions, isLoading, error, refetch } = useGetSessionsQuery();
   const [revokeSession, revokeState] = useRevokeSessionMutation();
   const [revokeOthers, revokeOthersState] = useRevokeOtherSessionsMutation();
@@ -169,7 +166,7 @@ function SessionsList() {
     setActionSuccess("");
     try {
       await revokeSession(id).unwrap();
-      setActionSuccess(t.candidate.security.sessions.sessionRevoked);
+      setActionSuccess(text.candidate.security.sessions.sessionRevoked);
     } catch (err) {
       setActionError(getApiErrorMessage(err));
     }
@@ -180,7 +177,7 @@ function SessionsList() {
     setActionSuccess("");
     try {
       await revokeOthers().unwrap();
-      setActionSuccess(t.candidate.security.sessions.allRevoked);
+      setActionSuccess(text.candidate.security.sessions.allRevoked);
     } catch (err) {
       setActionError(getApiErrorMessage(err));
     }
@@ -191,7 +188,7 @@ function SessionsList() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{text.common.retry}</Button>} />;
   }
 
   const otherSessions = sessions?.filter((s) => !s.is_current) ?? [];
@@ -199,7 +196,7 @@ function SessionsList() {
   return (
     <section className={styles.section}>
       <div className={styles.sectionHeader}>
-        <h2>{t.candidate.security.sessions.title}</h2>
+        <h2>{text.candidate.security.sessions.title}</h2>
         {otherSessions.length > 0 ? (
           <Button
             type="button"
@@ -208,7 +205,7 @@ function SessionsList() {
             loading={revokeOthersState.isLoading}
             onClick={handleRevokeOthers}
           >
-            {t.candidate.security.sessions.revokeAll}
+            {text.candidate.security.sessions.revokeAll}
           </Button>
         ) : null}
       </div>
@@ -227,7 +224,7 @@ function SessionsList() {
             />
           ))
         ) : (
-          <p className={styles.noSessions}>{t.candidate.security.sessions.noSessions}</p>
+          <p className={styles.noSessions}>{text.candidate.security.sessions.noSessions}</p>
         )}
       </div>
     </section>
@@ -235,7 +232,6 @@ function SessionsList() {
 }
 
 function TwoFactorPanel() {
-  const t = useT();
   const { data: status, isLoading, error, refetch } = useGetTwoFactorStatusQuery();
   const [setupTwoFactor, setupState] = useSetupTwoFactorMutation();
   const [enableTwoFactor, enableState] = useEnableTwoFactorMutation();
@@ -265,7 +261,7 @@ function TwoFactorPanel() {
       await enableTwoFactor({ code: code.trim() }).unwrap();
       setSetup(null);
       setCode("");
-      setNotice(t.candidate.security.twoFactor.enabledMsg);
+      setNotice(text.candidate.security.twoFactor.enabledMsg);
     } catch (err) {
       setActionError(getApiErrorMessage(err));
     }
@@ -277,7 +273,7 @@ function TwoFactorPanel() {
     try {
       await disableTwoFactor({ code: disableCode.trim() }).unwrap();
       setDisableCode("");
-      setNotice(t.candidate.security.twoFactor.disabledMsg);
+      setNotice(text.candidate.security.twoFactor.disabledMsg);
     } catch (err) {
       setActionError(getApiErrorMessage(err));
     }
@@ -288,7 +284,7 @@ function TwoFactorPanel() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{text.common.retry}</Button>} />;
   }
 
   const qrSrc = setup ? `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(setup.otpauth_url)}` : "";
@@ -297,15 +293,15 @@ function TwoFactorPanel() {
     <section className={styles.section}>
       <div className={styles.sectionHeader}>
         <div>
-          <h2>{t.candidate.security.twoFactor.title}</h2>
+          <h2>{text.candidate.security.twoFactor.title}</h2>
           <p className={styles.helperText}>
-            {t.candidate.security.twoFactor.status} <strong>{status?.enabled ? t.candidate.security.twoFactor.enabled : t.candidate.security.twoFactor.disabled}</strong>
-            {status?.enabled_at ? ` ${t.candidate.security.twoFactor.since} ${formatDate(status.enabled_at)}` : ""}
+            {text.candidate.security.twoFactor.status} <strong>{status?.enabled ? text.candidate.security.twoFactor.enabled : text.candidate.security.twoFactor.disabled}</strong>
+            {status?.enabled_at ? ` ${text.candidate.security.twoFactor.since} ${formatDate(status.enabled_at)}` : ""}
           </p>
         </div>
         {!status?.enabled ? (
           <Button type="button" loading={setupState.isLoading} onClick={handleSetup}>
-            {t.candidate.security.twoFactor.setUp}
+            {text.candidate.security.twoFactor.setUp}
           </Button>
         ) : null}
       </div>
@@ -315,9 +311,9 @@ function TwoFactorPanel() {
 
       {setup ? (
         <div className={styles.twoFaBlock}>
-          <div className={styles.qrBox} role="img" aria-label={t.candidate.security.twoFactor.qrAlt} style={{ backgroundImage: `url("${qrSrc}")` }} />
+          <div className={styles.qrBox} role="img" aria-label={text.candidate.security.twoFactor.qrAlt} style={{ backgroundImage: `url("${qrSrc}")` }} />
           <div className={styles.twoFaSetup}>
-            <p>{t.candidate.security.twoFactor.scanQr}</p>
+            <p>{text.candidate.security.twoFactor.scanQr}</p>
             <code>{setup.secret}</code>
             <div className={styles.inlineCodeForm}>
               <input
@@ -328,7 +324,7 @@ function TwoFactorPanel() {
                 placeholder="123456"
               />
               <Button type="button" loading={enableState.isLoading} onClick={handleEnable}>
-                {t.candidate.security.twoFactor.enable}
+                {text.candidate.security.twoFactor.enable}
               </Button>
             </div>
           </div>
@@ -342,10 +338,10 @@ function TwoFactorPanel() {
             onChange={(event) => setDisableCode(event.target.value)}
             inputMode="numeric"
             maxLength={6}
-            placeholder={t.candidate.security.twoFactor.current2faCode}
+            placeholder={text.candidate.security.twoFactor.current2faCode}
           />
           <Button type="button" variant="danger" loading={disableState.isLoading} onClick={handleDisable}>
-            {t.candidate.security.twoFactor.disable}
+            {text.candidate.security.twoFactor.disable}
           </Button>
         </div>
       ) : null}
@@ -354,16 +350,15 @@ function TwoFactorPanel() {
 }
 
 export default function RecruiterSecurityPage() {
-  const t = useT();
   return (
     <>
-      <DashboardPageHeading title={t.recruiter.security.title} subtitle={t.recruiter.security.subtitle} />
+      <DashboardPageHeading title={text.recruiter.security.title} subtitle={text.recruiter.security.subtitle} />
       <div className={styles.stack}>
         <section className={styles.securityHero}>
           <div>
-            <span>{t.recruiter.security.heroLabel}</span>
-            <h2>{t.recruiter.security.heroTitle}</h2>
-            <p>{t.recruiter.security.heroDesc}</p>
+            <span>{text.recruiter.security.heroLabel}</span>
+            <h2>{text.recruiter.security.heroTitle}</h2>
+            <p>{text.recruiter.security.heroDesc}</p>
           </div>
           <Image
             src={designAssets.securityCenter}

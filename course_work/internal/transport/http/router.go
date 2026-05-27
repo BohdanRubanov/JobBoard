@@ -23,8 +23,7 @@ type Dependencies struct {
 	FileHandler             *handler.FileHandler
 	AdminHandler            *handler.AdminHandler
 	AdminMiddleware         fiber.Handler
-	AuthRateLimit           fiber.Handler
-	PublicRateLimit         fiber.Handler
+	RateLimits              middleware.RateLimitHandlers
 }
 
 func RegisterRoutes(app *fiber.App, deps Dependencies) {
@@ -41,16 +40,16 @@ func RegisterRoutes(app *fiber.App, deps Dependencies) {
 	v1.Get("/ready", deps.HealthHandler.Ready)
 
 	authGroup := v1.Group("/auth")
-	authGroup.Post("/register", deps.AuthRateLimit, deps.AuthHandler.Register)
-	authGroup.Post("/login", deps.AuthRateLimit, deps.AuthHandler.Login)
-	authGroup.Post("/2fa/verify", deps.AuthRateLimit, deps.AuthHandler.VerifyTwoFactor)
-	authGroup.Post("/refresh", deps.AuthRateLimit, deps.AuthHandler.Refresh)
+	authGroup.Post("/register", deps.RateLimits.Register, deps.AuthHandler.Register)
+	authGroup.Post("/login", deps.RateLimits.Login, deps.AuthHandler.Login)
+	authGroup.Post("/2fa/verify", deps.RateLimits.TwoFactorVerify, deps.AuthHandler.VerifyTwoFactor)
+	authGroup.Post("/refresh", deps.RateLimits.AuthGeneral, deps.AuthHandler.Refresh)
 	authGroup.Post("/verify-email", deps.AuthHandler.VerifyEmail)
 
 	authProtected := authGroup.Group("", middleware.RequireAuth())
 	authProtected.Post("/logout", deps.AuthHandler.Logout)
 	authProtected.Post("/logout-all", deps.AuthHandler.LogoutAll)
-	authProtected.Post("/resend-verification", deps.AuthRateLimit, deps.AuthHandler.ResendVerification)
+	authProtected.Post("/resend-verification", deps.RateLimits.ResendVerification, deps.AuthHandler.ResendVerification)
 
 	usersGroup := v1.Group("/users", middleware.RequireAuth())
 	usersGroup.Get("/me", deps.UserHandler.Me)
@@ -74,13 +73,13 @@ func RegisterRoutes(app *fiber.App, deps Dependencies) {
 	recruiterProfileGroup.Get("/me", deps.RecruiterProfileHandler.GetMe)
 	recruiterProfileGroup.Put("/me", deps.RecruiterProfileHandler.UpdateMe)
 
-	v1.Get("/companies", deps.PublicRateLimit, deps.CompanyHandler.ListPublic)
+	v1.Get("/companies", deps.RateLimits.Public, deps.CompanyHandler.ListPublic)
 	// Use route-specific middleware for /companies. A broad protected group with
 	// this prefix intercepts public browsing routes before Fiber reaches the
 	// intended handler — same issue as /vacancies, fixed the same way.
 	v1.Get("/companies/me", middleware.RequireAuth(), middleware.RequireRoles("recruiter"), deps.CompanyHandler.GetMe)
 	v1.Put("/companies/me", middleware.RequireAuth(), middleware.RequireRoles("recruiter"), deps.CompanyHandler.UpdateMe)
-	v1.Get("/companies/:id", deps.PublicRateLimit, deps.CompanyHandler.GetPublic)
+	v1.Get("/companies/:id", deps.RateLimits.Public, deps.CompanyHandler.GetPublic)
 
 	securityGroup := v1.Group("/security", middleware.RequireAuth())
 	securityGroup.Get("/sessions", deps.SecurityHandler.ListSessions)
@@ -88,9 +87,9 @@ func RegisterRoutes(app *fiber.App, deps Dependencies) {
 	securityGroup.Post("/sessions/revoke-others", deps.SecurityHandler.RevokeOtherSessions)
 	securityGroup.Post("/change-password", deps.SecurityHandler.ChangePassword)
 	securityGroup.Get("/2fa/status", deps.SecurityHandler.GetTwoFactorStatus)
-	securityGroup.Post("/2fa/setup", deps.AuthRateLimit, deps.SecurityHandler.SetupTwoFactor)
-	securityGroup.Post("/2fa/enable", deps.AuthRateLimit, deps.SecurityHandler.EnableTwoFactor)
-	securityGroup.Post("/2fa/disable", deps.AuthRateLimit, deps.SecurityHandler.DisableTwoFactor)
+	securityGroup.Post("/2fa/setup", deps.RateLimits.AuthGeneral, deps.SecurityHandler.SetupTwoFactor)
+	securityGroup.Post("/2fa/enable", deps.RateLimits.AuthGeneral, deps.SecurityHandler.EnableTwoFactor)
+	securityGroup.Post("/2fa/disable", deps.RateLimits.AuthGeneral, deps.SecurityHandler.DisableTwoFactor)
 
 	savedJobsGroup := v1.Group("/saved-jobs", middleware.RequireAuth(), middleware.RequireRoles("candidate"))
 	savedJobsGroup.Get("/", deps.SavedJobHandler.List)
@@ -105,7 +104,7 @@ func RegisterRoutes(app *fiber.App, deps Dependencies) {
 
 	if deps.FileHandler != nil {
 		filesGroup := v1.Group("/files", middleware.RequireAuth())
-		filesGroup.Post("/upload", middleware.RequireRoles("candidate"), deps.FileHandler.Upload)
+		filesGroup.Post("/upload", deps.RateLimits.FileUpload, middleware.RequireRoles("candidate"), deps.FileHandler.Upload)
 		filesGroup.Get("/:id/download", deps.FileHandler.Download)
 		v1.Post("/profile/avatar", middleware.RequireAuth(), deps.FileHandler.UploadAvatar)
 		v1.Delete("/profile/avatar", middleware.RequireAuth(), deps.FileHandler.DeleteAvatar)
@@ -118,10 +117,10 @@ func RegisterRoutes(app *fiber.App, deps Dependencies) {
 	// Use route-specific middleware for /vacancies. Broad protected groups with
 	// this prefix intercept public browsing and cross-role vacancy routes before
 	// Fiber reaches the intended handler.
-	v1.Get("/home/stats", deps.PublicRateLimit, deps.VacancyHandler.GetHomeStats)
-	v1.Get("/vacancies", deps.PublicRateLimit, deps.VacancyHandler.ListPublicVacancies)
-	v1.Get("/vacancies/categories", deps.PublicRateLimit, deps.VacancyHandler.GetCategoryStats)
-	v1.Get("/vacancy-categories", deps.PublicRateLimit, deps.VacancyHandler.GetCategoryStats)
+	v1.Get("/home/stats", deps.RateLimits.Public, deps.VacancyHandler.GetHomeStats)
+	v1.Get("/vacancies", deps.RateLimits.Public, deps.VacancyHandler.ListPublicVacancies)
+	v1.Get("/vacancies/categories", deps.RateLimits.Public, deps.VacancyHandler.GetCategoryStats)
+	v1.Get("/vacancy-categories", deps.RateLimits.Public, deps.VacancyHandler.GetCategoryStats)
 	v1.Get("/vacancies/:id", deps.VacancyHandler.GetPublicVacancy)
 	v1.Post("/vacancies/:id/applications", middleware.RequireAuth(), middleware.RequireRoles("candidate"), deps.ApplicationHandler.Apply)
 	v1.Get("/vacancies/:id/applicants", middleware.RequireAuth(), middleware.RequireRoles("recruiter"), deps.ApplicationHandler.ListApplicants)
@@ -148,7 +147,7 @@ func RegisterRoutes(app *fiber.App, deps Dependencies) {
 	v1.Patch("/interviews/:id", middleware.RequireAuth(), middleware.RequireRoles("recruiter"), deps.ApplicationHandler.UpdateInterview)
 	v1.Post("/interviews/:id/cancel", middleware.RequireAuth(), middleware.RequireRoles("recruiter"), deps.ApplicationHandler.CancelInterview)
 
-	v1.Get("/salaries", deps.PublicRateLimit, deps.VacancyHandler.ListSalaryInsights)
+	v1.Get("/salaries", deps.RateLimits.Public, deps.VacancyHandler.ListSalaryInsights)
 
 	if deps.AdminHandler != nil && deps.AdminMiddleware != nil {
 		adminGroup := v1.Group("/admin", middleware.RequireAuth(), deps.AdminMiddleware)

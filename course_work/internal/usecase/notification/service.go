@@ -65,8 +65,8 @@ func NewService(notifications domain.NotificationRepository, logger *zap.Logger)
 
 func (s *Service) Create(ctx context.Context, input CreateInput) (*domain.Notification, error) {
 	if input.UserID == uuid.Nil {
-		return nil, apperrors.Validation("invalid notification", map[string]string{
-			"user_id": "user id is required",
+		return nil, apperrors.Validation("некоректне сповіщення", map[string]string{
+			"user_id": "ідентифікатор користувача є обов'язковим",
 		})
 	}
 
@@ -74,10 +74,10 @@ func (s *Service) Create(ctx context.Context, input CreateInput) (*domain.Notifi
 	title := strings.TrimSpace(input.Title)
 	body := strings.TrimSpace(input.Body)
 	if notificationType == "" || title == "" || body == "" {
-		return nil, apperrors.Validation("invalid notification", map[string]string{
-			"type":  "notification type is required",
-			"title": "title is required",
-			"body":  "body is required",
+		return nil, apperrors.Validation("некоректне сповіщення", map[string]string{
+			"type":  "тип сповіщення є обов'язковим",
+			"title": "назва є обов'язковою",
+			"body":  "текст є обов'язковим",
 		})
 	}
 
@@ -108,7 +108,7 @@ func (s *Service) Create(ctx context.Context, input CreateInput) (*domain.Notifi
 
 func (s *Service) List(ctx context.Context, userID uuid.UUID, input ListInput) (*ListResult, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	limit := normalizeListLimit(input.Limit)
@@ -146,11 +146,11 @@ func (s *Service) List(ctx context.Context, userID uuid.UUID, input ListInput) (
 
 func (s *Service) MarkRead(ctx context.Context, userID uuid.UUID, notificationID uuid.UUID) (*domain.Notification, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	if notificationID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
 			"id": "notification id is required",
 		})
 	}
@@ -170,7 +170,7 @@ func (s *Service) MarkRead(ctx context.Context, userID uuid.UUID, notificationID
 
 func (s *Service) MarkAllRead(ctx context.Context, userID uuid.UUID) error {
 	if userID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	if err := s.notifications.MarkAllRead(ctx, userID, time.Now().UTC()); err != nil {
@@ -183,11 +183,11 @@ func (s *Service) MarkAllRead(ctx context.Context, userID uuid.UUID) error {
 
 func (s *Service) Delete(ctx context.Context, userID uuid.UUID, notificationID uuid.UUID) error {
 	if userID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	if notificationID == uuid.Nil {
-		return apperrors.Validation("invalid request", map[string]string{
+		return apperrors.Validation("некоректний запит", map[string]string{
 			"id": "notification id is required",
 		})
 	}

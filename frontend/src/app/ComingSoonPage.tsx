@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import styles from "./ComingSoonPage.module.scss";
 
 type ComingSoonPageProps = {
@@ -9,20 +9,19 @@ type ComingSoonPageProps = {
 };
 
 export function ComingSoonPage({ title, description }: ComingSoonPageProps) {
-  const t = useT();
 
   return (
     <div className={`container ${styles.page}`}>
       <section className={styles.panel}>
-        <span className={styles.eyebrow}>{t.comingSoon.eyebrow}</span>
+        <span className={styles.eyebrow}>{text.comingSoon.eyebrow}</span>
         <h1>{title}</h1>
         <p>{description}</p>
         <div className={styles.actions}>
           <Link className={styles.primary} href="/jobs">
-            {t.comingSoon.browseJobs}
+            {text.comingSoon.browseJobs}
           </Link>
           <Link className={styles.secondary} href="/">
-            {t.comingSoon.backHome}
+            {text.comingSoon.backHome}
           </Link>
         </div>
       </section>

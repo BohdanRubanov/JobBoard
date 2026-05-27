@@ -3,25 +3,24 @@
 import { Suspense } from "react";
 
 import { AuthCard, AuthPageGate, AuthSplitScreen, SignInForm } from "@/features/auth/ui";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { Loader } from "@/shared/ui";
 
 export default function SignInPage() {
-  const t = useT();
 
   return (
     <AuthPageGate>
       <AuthSplitScreen
-        title={t.auth.signIn.heroTitle}
-        description={t.auth.signIn.heroDesc}
+        title={text.auth.signIn.heroTitle}
+        description={text.auth.signIn.heroDesc}
         benefits={[
-          { title: t.auth.signIn.benefit1Title, description: t.auth.signIn.benefit1Desc },
-          { title: t.auth.signIn.benefit2Title, description: t.auth.signIn.benefit2Desc },
-          { title: t.auth.signIn.benefit3Title, description: t.auth.signIn.benefit3Desc }
+          { title: text.auth.signIn.benefit1Title, description: text.auth.signIn.benefit1Desc },
+          { title: text.auth.signIn.benefit2Title, description: text.auth.signIn.benefit2Desc },
+          { title: text.auth.signIn.benefit3Title, description: text.auth.signIn.benefit3Desc }
         ]}
       >
-        <AuthCard title={t.auth.signIn.cardTitle} description={t.auth.signIn.cardDesc}>
-          <Suspense fallback={<Loader label={t.auth.loadingSignIn} />}>
+        <AuthCard title={text.auth.signIn.cardTitle} description={text.auth.signIn.cardDesc}>
+          <Suspense fallback={<Loader label={text.auth.loadingSignIn} />}>
             <SignInForm />
           </Suspense>
         </AuthCard>

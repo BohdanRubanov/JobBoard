@@ -20,7 +20,7 @@ func RequireAdmin(adminEmails []string, userRepo domain.UserRepository) fiber.Ha
 
 	return func(c *fiber.Ctx) error {
 		if len(lowerEmails) == 0 {
-			return apperrors.Forbidden("admin access required")
+			return apperrors.Forbidden("потрібен доступ адміністратора")
 		}
 
 		claims, err := CurrentClaims(c)
@@ -30,11 +30,11 @@ func RequireAdmin(adminEmails []string, userRepo domain.UserRepository) fiber.Ha
 
 		user, err := userRepo.GetByID(c.UserContext(), claims.UserID)
 		if err != nil {
-			return apperrors.Forbidden("admin access required")
+			return apperrors.Forbidden("потрібен доступ адміністратора")
 		}
 
 		if _, ok := lowerEmails[strings.ToLower(user.Email)]; !ok {
-			return apperrors.Forbidden("admin access required")
+			return apperrors.Forbidden("потрібен доступ адміністратора")
 		}
 
 		c.Locals("admin_user", user)

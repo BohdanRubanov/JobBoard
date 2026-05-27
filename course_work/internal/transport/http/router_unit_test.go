@@ -94,11 +94,14 @@ func newVacancyRouterTestApp(withClaims bool) *fiber.App {
 	pass := func(c *fiber.Ctx) error {
 		return c.Next()
 	}
+	rateLimits := middleware.RateLimitHandlers{
+		Login: pass, Register: pass, ResendVerification: pass, TwoFactorVerify: pass,
+		AuthGeneral: pass, Public: pass, FileUpload: pass,
+	}
 
 	RegisterRoutes(app, Dependencies{
-		VacancyHandler:  handler.NewVacancyHandler(routerTestVacancyUseCase{}, validate.New()),
-		AuthRateLimit:   pass,
-		PublicRateLimit: pass,
+		VacancyHandler: handler.NewVacancyHandler(routerTestVacancyUseCase{}, validate.New()),
+		RateLimits:     rateLimits,
 	})
 
 	return app
@@ -251,11 +254,14 @@ func newCompanyRouterTestApp(withClaims bool) *fiber.App {
 	}
 
 	pass := func(c *fiber.Ctx) error { return c.Next() }
+	rateLimits := middleware.RateLimitHandlers{
+		Login: pass, Register: pass, ResendVerification: pass, TwoFactorVerify: pass,
+		AuthGeneral: pass, Public: pass, FileUpload: pass,
+	}
 
 	RegisterRoutes(app, Dependencies{
-		CompanyHandler:  handler.NewCompanyHandler(routerTestCompanyUseCase{}, validate.New()),
-		AuthRateLimit:   pass,
-		PublicRateLimit: pass,
+		CompanyHandler: handler.NewCompanyHandler(routerTestCompanyUseCase{}, validate.New()),
+		RateLimits:     rateLimits,
 	})
 
 	return app

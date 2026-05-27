@@ -24,7 +24,7 @@ func (s *Service) Login(ctx context.Context, input LoginInput) (*AuthResult, err
 				zap.String("ip", input.IPAddress),
 				zap.String("user_agent", input.UserAgent),
 			)
-			return nil, apperrors.Unauthorized("invalid credentials")
+			return nil, apperrors.Unauthorized("невірні облікові дані")
 		}
 
 		return nil, err
@@ -43,7 +43,7 @@ func (s *Service) Login(ctx context.Context, input LoginInput) (*AuthResult, err
 			zap.String("ip", input.IPAddress),
 			zap.String("user_agent", input.UserAgent),
 		)
-		return nil, apperrors.Unauthorized("invalid credentials")
+		return nil, apperrors.Unauthorized("невірні облікові дані")
 	}
 
 	if enabled, err := s.isTwoFactorEnabled(ctx, user.ID); err != nil {
@@ -104,9 +104,9 @@ func (s *Service) VerifyTwoFactorLogin(ctx context.Context, input VerifyTwoFacto
 		return nil, apperrors.Unauthorized("two-factor authentication is not available")
 	}
 	if input.TempToken == "" || input.Code == "" {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"temp_token": "temporary token is required",
-			"code":       "authentication code is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"temp_token": "тимчасовий токен є обов'язковим",
+			"code":       "код автентифікації є обов'язковим",
 		})
 	}
 
@@ -115,10 +115,10 @@ func (s *Service) VerifyTwoFactorLogin(ctx context.Context, input VerifyTwoFacto
 	if err := s.txManager.WithinTransaction(ctx, func(txCtx context.Context) error {
 		token, err := s.twoFactors.GetLoginTokenByHashForUpdate(txCtx, platformauth.HashToken(input.TempToken))
 		if err != nil {
-			return apperrors.Unauthorized("invalid or expired two-factor token")
+			return apperrors.Unauthorized("некоректний або прострочений токен 2FA")
 		}
 		if token.UsedAt != nil || now.After(token.ExpiresAt) {
-			return apperrors.Unauthorized("invalid or expired two-factor token")
+			return apperrors.Unauthorized("некоректний або прострочений токен 2FA")
 		}
 
 		user, err := s.users.GetByID(txCtx, token.UserID)
@@ -138,7 +138,7 @@ func (s *Service) VerifyTwoFactorLogin(ctx context.Context, input VerifyTwoFacto
 			return fmt.Errorf("decrypt two-factor secret: %w", err)
 		}
 		if !platformauth.ValidateTOTPCode(secret, input.Code, now) {
-			return apperrors.Unauthorized("invalid authentication code")
+			return apperrors.Unauthorized("некоректний код автентифікації")
 		}
 
 		if err := s.twoFactors.MarkLoginTokenUsed(txCtx, token.ID, now); err != nil {
@@ -197,7 +197,7 @@ func (s *Service) createTwoFactorLoginToken(ctx context.Context, userID uuid.UUI
 
 func (s *Service) Logout(ctx context.Context, input LogoutInput) error {
 	if input.UserID == uuid.Nil || input.SessionID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	if err := s.sessions.RevokeByID(ctx, input.SessionID, nowUTC()); err != nil {
@@ -220,7 +220,7 @@ func (s *Service) Logout(ctx context.Context, input LogoutInput) error {
 
 func (s *Service) LogoutAll(ctx context.Context, userID uuid.UUID) error {
 	if userID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	if err := s.txManager.WithinTransaction(ctx, func(txCtx context.Context) error {

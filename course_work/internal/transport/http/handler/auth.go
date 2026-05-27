@@ -178,7 +178,7 @@ func (h *AuthHandler) ResendVerification(c *fiber.Ctx) error {
 	}
 
 	if result != nil && result.AlreadyVerified {
-		return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "email is already verified"}, nil)
+		return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "email вже підтверджено"}, nil)
 	}
 
 	return respondSuccess(c, fiber.StatusAccepted, dto.MessageResponse{Message: "verification email queued"}, nil)

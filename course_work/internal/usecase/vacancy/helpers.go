@@ -19,11 +19,11 @@ const (
 
 func ensureRecruiterActor(actorUserID uuid.UUID, actorRole string) error {
 	if actorUserID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	if actorRole != domain.UserRoleRecruiter {
-		return apperrors.Forbidden("recruiter access required")
+		return apperrors.Forbidden("потрібен доступ рекрутера")
 	}
 
 	return nil
@@ -113,7 +113,7 @@ func validateSalaryRange(min *int, max *int) error {
 	}
 
 	if len(details) > 0 {
-		return apperrors.Validation("invalid request", details)
+		return apperrors.Validation("некоректний запит", details)
 	}
 
 	return nil
@@ -123,7 +123,7 @@ func validateCreateInput(input CreateInput) error {
 	details := make(map[string]string)
 
 	if strings.TrimSpace(input.Title) == "" {
-		details["title"] = "title is required"
+		details["title"] = "назва є обов'язковою"
 	}
 
 	if err := validateSalaryRange(input.SalaryMin, input.SalaryMax); err != nil {
@@ -131,7 +131,7 @@ func validateCreateInput(input CreateInput) error {
 	}
 
 	if len(details) > 0 {
-		return apperrors.Validation("invalid request", details)
+		return apperrors.Validation("некоректний запит", details)
 	}
 
 	return nil

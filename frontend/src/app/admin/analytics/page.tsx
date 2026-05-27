@@ -39,7 +39,7 @@ export default function AdminAnalyticsPage() {
           <div className={styles.sectionHeader}><h3>Applications by stage</h3></div>
           <div className={styles.barChart}>
             {stages.length === 0 ? (
-              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>No data</p>
+              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Ні data</p>
             ) : stages.map(([stage, count]) => (
               <div key={stage} className={styles.barItem}>
                 <span className={styles.barLabel}>{stage}</span>
@@ -59,7 +59,7 @@ export default function AdminAnalyticsPage() {
           <div className={styles.sectionHeader}><h3>Top companies by open vacancies</h3></div>
           <div className={styles.barChart}>
             {(data?.top_companies_by_vacancies.length ?? 0) === 0 ? (
-              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>No data</p>
+              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Ні data</p>
             ) : data?.top_companies_by_vacancies.map((co) => (
               <div key={co.id} className={styles.barItem}>
                 <span className={styles.barLabel} title={co.name}>{co.name.slice(0, 12)}{co.name.length > 12 ? "…" : ""}</span>
@@ -81,7 +81,7 @@ export default function AdminAnalyticsPage() {
           <div className={styles.sectionHeader}><h3>New users (last 7 days)</h3></div>
           <div className={styles.barChart}>
             {(data?.new_users_last_7_days.length ?? 0) === 0 ? (
-              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>No data</p>
+              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Ні data</p>
             ) : data?.new_users_last_7_days.map((d) => (
               <div key={d.date} className={styles.barItem}>
                 <span className={styles.barLabel}>{d.date.slice(5)}</span>
@@ -104,7 +104,7 @@ export default function AdminAnalyticsPage() {
           <div className={styles.sectionHeader}><h3>New vacancies (last 7 days)</h3></div>
           <div className={styles.barChart}>
             {(data?.new_vacancies_last_7_days.length ?? 0) === 0 ? (
-              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>No data</p>
+              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Ні data</p>
             ) : data?.new_vacancies_last_7_days.map((d) => (
               <div key={d.date} className={styles.barItem}>
                 <span className={styles.barLabel}>{d.date.slice(5)}</span>

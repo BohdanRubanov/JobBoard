@@ -38,6 +38,10 @@ func (r *RedisCache) Close() error {
 	return r.client.Close()
 }
 
+func (r *RedisCache) Client() *redis.Client {
+	return r.client
+}
+
 func (r *RedisCache) Get(ctx context.Context, key string) ([]byte, bool, error) {
 	val, err := r.client.Get(ctx, key).Bytes()
 	if errors.Is(err, redis.Nil) {

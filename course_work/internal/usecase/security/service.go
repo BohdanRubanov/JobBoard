@@ -89,7 +89,7 @@ func NewService(
 
 func (s *Service) ListSessions(ctx context.Context, userID uuid.UUID, currentSessionID uuid.UUID) ([]SessionInfo, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	sessions, err := s.sessions.ListActiveByUserID(ctx, userID)
@@ -115,7 +115,7 @@ func (s *Service) ListSessions(ctx context.Context, userID uuid.UUID, currentSes
 
 func (s *Service) RevokeSession(ctx context.Context, userID uuid.UUID, targetSessionID uuid.UUID) error {
 	if userID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	session, err := s.sessions.GetByID(ctx, targetSessionID)
@@ -124,7 +124,7 @@ func (s *Service) RevokeSession(ctx context.Context, userID uuid.UUID, targetSes
 	}
 
 	if session.UserID != userID {
-		return apperrors.Forbidden("cannot revoke session you do not own")
+		return apperrors.Forbidden("не можна завершити чужу сесію")
 	}
 
 	if err := s.sessions.RevokeByID(ctx, targetSessionID, time.Now().UTC()); err != nil {
@@ -147,7 +147,7 @@ func (s *Service) RevokeSession(ctx context.Context, userID uuid.UUID, targetSes
 
 func (s *Service) RevokeOtherSessions(ctx context.Context, userID uuid.UUID, currentSessionID uuid.UUID) error {
 	if userID == uuid.Nil || currentSessionID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	if err := s.txManager.WithinTransaction(ctx, func(txCtx context.Context) error {
@@ -171,11 +171,11 @@ func (s *Service) RevokeOtherSessions(ctx context.Context, userID uuid.UUID, cur
 
 func (s *Service) ChangePassword(ctx context.Context, userID uuid.UUID, currentPassword string, newPassword string) error {
 	if userID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	if strings.TrimSpace(currentPassword) == "" || strings.TrimSpace(newPassword) == "" {
-		return apperrors.Validation("invalid request", map[string]string{
+		return apperrors.Validation("некоректний запит", map[string]string{
 			"current_password": "current password is required",
 			"new_password":     "new password is required",
 		})
@@ -187,11 +187,11 @@ func (s *Service) ChangePassword(ctx context.Context, userID uuid.UUID, currentP
 	}
 
 	if err := s.passwordHasher.Compare(user.PasswordHash, currentPassword); err != nil {
-		return apperrors.Unauthorized("current password is invalid")
+		return apperrors.Unauthorized("поточний пароль невірний")
 	}
 
 	if err := s.passwordHasher.Compare(user.PasswordHash, newPassword); err == nil {
-		return apperrors.Validation("invalid request", map[string]string{
+		return apperrors.Validation("некоректний запит", map[string]string{
 			"new_password": "new password must differ from current password",
 		})
 	}
@@ -215,8 +215,8 @@ func (s *Service) ChangePassword(ctx context.Context, userID uuid.UUID, currentP
 			if _, err := s.notifications.Create(txCtx, notificationusecase.CreateInput{
 				UserID: userID,
 				Type:   domain.NotificationTypeSecurityAlert,
-				Title:  "Password changed",
-				Body:   "Your account password was changed and active sessions were revoked.",
+				Title:  "Пароль змінено",
+				Body:   "Пароль вашого акаунту змінено, усі активні сесії завершено.",
 				Payload: map[string]any{
 					"event": "password_changed",
 				},

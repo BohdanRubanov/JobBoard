@@ -41,21 +41,21 @@ export default function AdminCandidatesPage() {
   const meta = data?.meta;
   const total = meta?.total ?? 0;
   const hasPrev = offset > 0;
-  const hasNext = meta?.next_offset != null;
+  const hasНаступна = meta?.next_offset != null;
 
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <div>
           <h1>Candidates</h1>
-          <p>View all candidate accounts and profiles.</p>
+          <p>Перегляд усіх акаунтів кандидатів та їхніх профілів.</p>
         </div>
       </div>
 
       <div className={styles.toolbar}>
         <input
           className={styles.searchInput}
-          placeholder="Search by name or email…"
+          placeholder="Пошук за ім’ям або email…"
           value={search}
           onChange={(e) => handleSearch(e.target.value)}
         />
@@ -75,7 +75,7 @@ export default function AdminCandidatesPage() {
         {isLoading || isFetching ? (
           <div style={{ padding: "1.5rem" }}><Skeleton rows={5} /></div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>No candidates found.</div>
+          <div className={styles.emptyState}>Ні candidates found.</div>
         ) : (
           <table className={styles.table}>
             <thead>
@@ -107,7 +107,7 @@ export default function AdminCandidatesPage() {
                   <td>{c.applications_count}</td>
                   <td>
                     <span className={`${styles.badge} ${c.has_resume ? styles.active : styles.draft}`}>
-                      {c.has_resume ? "Yes" : "No"}
+                      {c.has_resume ? "Так" : "Ні"}
                     </span>
                   </td>
                   <td>{formatDate(c.created_at)}</td>
@@ -118,14 +118,14 @@ export default function AdminCandidatesPage() {
         )}
         <div className={styles.pagination}>
           <span>
-            {total > 0 ? `Showing ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} of ${total}` : "No results"}
+            {total > 0 ? `Показано ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} з ${total}` : "Нічого не знайдено"}
           </span>
           <div className={styles.paginationButtons}>
             <button className={styles.paginationBtn} disabled={!hasPrev} onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}>
-              Previous
+              Попередня
             </button>
-            <button className={styles.paginationBtn} disabled={!hasNext} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
-              Next
+            <button className={styles.paginationBtn} disabled={!hasНаступна} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
+              Наступна
             </button>
           </div>
         </div>

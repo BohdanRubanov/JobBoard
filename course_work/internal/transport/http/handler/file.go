@@ -24,7 +24,7 @@ func (h *FileHandler) Upload(c *fiber.Ctx) error {
 
 	header, err := c.FormFile("file")
 	if err != nil {
-		return apperrors.Validation("invalid request", map[string]string{"file": "resume file is required"})
+		return apperrors.Validation("некоректний запит", map[string]string{"file": "файл резюме є обов'язковим"})
 	}
 
 	file, err := h.usecase.UploadResume(c.UserContext(), claims.UserID, claims.Role, header)
@@ -43,7 +43,7 @@ func (h *FileHandler) UploadAvatar(c *fiber.Ctx) error {
 
 	header, err := c.FormFile("file")
 	if err != nil {
-		return apperrors.Validation("invalid request", map[string]string{"file": "avatar image is required"})
+		return apperrors.Validation("некоректний запит", map[string]string{"file": "зображення аватара є обов'язковим"})
 	}
 
 	file, err := h.usecase.UploadAvatar(c.UserContext(), claims.UserID, header)

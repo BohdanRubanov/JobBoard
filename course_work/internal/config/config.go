@@ -69,10 +69,22 @@ type CORSConfig struct {
 }
 
 type RateLimitConfig struct {
-	Enabled           bool
-	Window            time.Duration
-	AuthMaxRequests   int
-	PublicMaxRequests int
+	Enabled bool
+
+	AuthWindow                    time.Duration
+	AuthMaxRequests               int
+	LoginWindow                   time.Duration
+	LoginMaxRequests              int
+	RegisterWindow                time.Duration
+	RegisterMaxRequests           int
+	ResendVerificationWindow      time.Duration
+	ResendVerificationMaxRequests int
+	TwoFactorWindow               time.Duration
+	TwoFactorMaxRequests          int
+	PublicWindow                  time.Duration
+	PublicMaxRequests             int
+	FileUploadWindow              time.Duration
+	FileUploadMaxRequests         int
 }
 
 type EmailConfig struct {
@@ -138,10 +150,28 @@ func Load() (Config, error) {
 			AllowOrigins: envCSV("CORS_ALLOW_ORIGINS", []string{"http://localhost:3000"}),
 		},
 		RateLimit: RateLimitConfig{
-			Enabled:           envBool("RATE_LIMIT_ENABLED", true),
-			Window:            envDuration("RATE_LIMIT_WINDOW", time.Minute),
-			AuthMaxRequests:   envInt("RATE_LIMIT_AUTH_MAX_REQUESTS", 20),
-			PublicMaxRequests: envInt("RATE_LIMIT_PUBLIC_MAX_REQUESTS", 120),
+			Enabled: envBool("RATE_LIMIT_ENABLED", true),
+
+			AuthWindow:      envDuration("RATE_LIMIT_AUTH_WINDOW", time.Minute),
+			AuthMaxRequests: envInt("RATE_LIMIT_AUTH_MAX_REQUESTS", 20),
+
+			LoginWindow:      envDuration("RATE_LIMIT_LOGIN_WINDOW", time.Minute),
+			LoginMaxRequests: envInt("RATE_LIMIT_LOGIN_MAX_REQUESTS", 5),
+
+			RegisterWindow:      envDuration("RATE_LIMIT_REGISTER_WINDOW", time.Minute),
+			RegisterMaxRequests: envInt("RATE_LIMIT_REGISTER_MAX_REQUESTS", 3),
+
+			ResendVerificationWindow:      envDuration("RATE_LIMIT_RESEND_VERIFICATION_WINDOW", 10*time.Minute),
+			ResendVerificationMaxRequests: envInt("RATE_LIMIT_RESEND_VERIFICATION_MAX_REQUESTS", 3),
+
+			TwoFactorWindow:      envDuration("RATE_LIMIT_2FA_WINDOW", 5*time.Minute),
+			TwoFactorMaxRequests: envInt("RATE_LIMIT_2FA_MAX_REQUESTS", 5),
+
+			PublicWindow:      envDuration("RATE_LIMIT_PUBLIC_WINDOW", time.Minute),
+			PublicMaxRequests: envInt("RATE_LIMIT_PUBLIC_MAX_REQUESTS", 60),
+
+			FileUploadWindow:      envDuration("RATE_LIMIT_FILE_UPLOAD_WINDOW", 10*time.Minute),
+			FileUploadMaxRequests: envInt("RATE_LIMIT_FILE_UPLOAD_MAX_REQUESTS", 10),
 		},
 		Email: EmailConfig{
 			Adapter:      envString("EMAIL_ADAPTER", "log"),
@@ -211,10 +241,34 @@ func (c Config) Validate() error {
 		return fmt.Errorf("FRONTEND_URL is required")
 	}
 	if c.RateLimit.Enabled {
-		if c.RateLimit.Window <= 0 {
-			return fmt.Errorf("RATE_LIMIT_WINDOW must be greater than zero")
+		if err := validatePositiveDuration("RATE_LIMIT_AUTH_WINDOW", c.RateLimit.AuthWindow); err != nil {
+			return err
 		}
-		if c.RateLimit.AuthMaxRequests <= 0 || c.RateLimit.PublicMaxRequests <= 0 {
+		if err := validatePositiveDuration("RATE_LIMIT_LOGIN_WINDOW", c.RateLimit.LoginWindow); err != nil {
+			return err
+		}
+		if err := validatePositiveDuration("RATE_LIMIT_REGISTER_WINDOW", c.RateLimit.RegisterWindow); err != nil {
+			return err
+		}
+		if err := validatePositiveDuration("RATE_LIMIT_RESEND_VERIFICATION_WINDOW", c.RateLimit.ResendVerificationWindow); err != nil {
+			return err
+		}
+		if err := validatePositiveDuration("RATE_LIMIT_2FA_WINDOW", c.RateLimit.TwoFactorWindow); err != nil {
+			return err
+		}
+		if err := validatePositiveDuration("RATE_LIMIT_PUBLIC_WINDOW", c.RateLimit.PublicWindow); err != nil {
+			return err
+		}
+		if err := validatePositiveDuration("RATE_LIMIT_FILE_UPLOAD_WINDOW", c.RateLimit.FileUploadWindow); err != nil {
+			return err
+		}
+		if c.RateLimit.AuthMaxRequests <= 0 ||
+			c.RateLimit.LoginMaxRequests <= 0 ||
+			c.RateLimit.RegisterMaxRequests <= 0 ||
+			c.RateLimit.ResendVerificationMaxRequests <= 0 ||
+			c.RateLimit.TwoFactorMaxRequests <= 0 ||
+			c.RateLimit.PublicMaxRequests <= 0 ||
+			c.RateLimit.FileUploadMaxRequests <= 0 {
 			return fmt.Errorf("rate limit request counts must be greater than zero")
 		}
 	}
@@ -271,6 +325,13 @@ func envDuration(key string, fallback time.Duration) time.Duration {
 	}
 
 	return parsed
+}
+
+func validatePositiveDuration(name string, value time.Duration) error {
+	if value <= 0 {
+		return fmt.Errorf("%s must be greater than zero", name)
+	}
+	return nil
 }
 
 func envCSV(key string, fallback []string) []string {

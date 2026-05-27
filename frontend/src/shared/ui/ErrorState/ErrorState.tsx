@@ -10,7 +10,7 @@ export type ErrorStateProps = {
   action?: ReactNode;
 };
 
-export function ErrorState({ title = "Something went wrong", message, action }: ErrorStateProps) {
+export function ErrorState({ title = "Щось пішло не так", message, action }: ErrorStateProps) {
   return (
     <Card className={styles.state}>
       <div className={styles.icon} aria-hidden="true">

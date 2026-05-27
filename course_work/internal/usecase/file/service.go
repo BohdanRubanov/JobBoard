@@ -51,22 +51,22 @@ func NewService(files domain.FileRepository, users domain.UserRepository, candid
 
 func (s *Service) UploadResume(ctx context.Context, actorUserID uuid.UUID, actorRole string, header *multipart.FileHeader) (*domain.File, error) {
 	if actorUserID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 	if actorRole != domain.UserRoleCandidate {
-		return nil, apperrors.Forbidden("candidate access required")
+		return nil, apperrors.Forbidden("потрібен доступ кандидата")
 	}
 	if header == nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{"file": "resume file is required"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "файл резюме є обов'язковим"})
 	}
 	if header.Size <= 0 || header.Size > maxResumeSizeBytes {
-		return nil, apperrors.Validation("invalid request", map[string]string{"file": "resume must be 5MB or smaller"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "резюме має бути не більше 5МБ"})
 	}
 
 	originalName := strings.TrimSpace(header.Filename)
 	ext := strings.ToLower(filepath.Ext(originalName))
 	if !isAllowedResumeExtension(ext) {
-		return nil, apperrors.Validation("invalid request", map[string]string{"file": "resume must be a PDF, DOCX, or TXT file"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "резюме має бути у форматі PDF, DOCX або TXT"})
 	}
 
 	src, err := header.Open()
@@ -80,13 +80,13 @@ func (s *Service) UploadResume(ctx context.Context, actorUserID uuid.UUID, actor
 		return nil, fmt.Errorf("read uploaded resume: %w", err)
 	}
 	if int64(len(data)) > maxResumeSizeBytes {
-		return nil, apperrors.Validation("invalid request", map[string]string{"file": "resume must be 5MB or smaller"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "резюме має бути не більше 5МБ"})
 	}
 
 	mimeType := normalizeMimeType(header.Header.Get("Content-Type"))
 	detectedType := normalizeMimeType(http.DetectContentType(data))
 	if !isAllowedResumeMime(ext, mimeType) && !isAllowedResumeMime(ext, detectedType) {
-		return nil, apperrors.Validation("invalid request", map[string]string{"file": "resume MIME type is not allowed"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "тип MIME резюме не дозволений"})
 	}
 	if !isAllowedResumeMime(ext, mimeType) {
 		mimeType = detectedType
@@ -126,19 +126,19 @@ func (s *Service) UploadResume(ctx context.Context, actorUserID uuid.UUID, actor
 
 func (s *Service) UploadAvatar(ctx context.Context, actorUserID uuid.UUID, header *multipart.FileHeader) (*domain.File, error) {
 	if actorUserID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 	if header == nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{"file": "avatar image is required"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "зображення аватара є обов'язковим"})
 	}
 	if header.Size <= 0 || header.Size > maxAvatarSizeBytes {
-		return nil, apperrors.Validation("invalid request", map[string]string{"file": "avatar image must be 2MB or smaller"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "зображення аватара має бути не більше 2МБ"})
 	}
 
 	originalName := strings.TrimSpace(header.Filename)
 	ext := strings.ToLower(filepath.Ext(originalName))
 	if !isAllowedAvatarExtension(ext) {
-		return nil, apperrors.Validation("invalid request", map[string]string{"file": "avatar must be a JPG, PNG, or WebP image"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "аватар має бути JPG, PNG або WebP"})
 	}
 
 	src, err := header.Open()
@@ -152,13 +152,13 @@ func (s *Service) UploadAvatar(ctx context.Context, actorUserID uuid.UUID, heade
 		return nil, fmt.Errorf("read uploaded avatar: %w", err)
 	}
 	if int64(len(data)) > maxAvatarSizeBytes {
-		return nil, apperrors.Validation("invalid request", map[string]string{"file": "avatar image must be 2MB or smaller"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "зображення аватара має бути не більше 2МБ"})
 	}
 
 	mimeType := normalizeMimeType(header.Header.Get("Content-Type"))
 	detectedType := normalizeMimeType(http.DetectContentType(data))
 	if !isAllowedAvatarMime(ext, mimeType) && !isAllowedAvatarMime(ext, detectedType) {
-		return nil, apperrors.Validation("invalid request", map[string]string{"file": "avatar MIME type is not allowed"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "тип MIME аватара не дозволений"})
 	}
 	if !isAllowedAvatarMime(ext, mimeType) {
 		mimeType = detectedType
@@ -198,7 +198,7 @@ func (s *Service) UploadAvatar(ctx context.Context, actorUserID uuid.UUID, heade
 
 func (s *Service) DeleteAvatar(ctx context.Context, actorUserID uuid.UUID) error {
 	if actorUserID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 	if err := s.users.SetAvatar(ctx, actorUserID, nil, ""); err != nil {
 		return err
@@ -209,10 +209,10 @@ func (s *Service) DeleteAvatar(ctx context.Context, actorUserID uuid.UUID) error
 
 func (s *Service) GetDownload(ctx context.Context, actorUserID uuid.UUID, actorRole string, fileID uuid.UUID) (*domain.File, error) {
 	if actorUserID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 	if fileID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{"id": "file id is required"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор файлу є обов'язковим"})
 	}
 
 	file, err := s.files.GetByID(ctx, fileID)
@@ -223,7 +223,7 @@ func (s *Service) GetDownload(ctx context.Context, actorUserID uuid.UUID, actorR
 		return file, nil
 	}
 	if actorRole != domain.UserRoleRecruiter {
-		return nil, apperrors.Forbidden("cannot download this file")
+		return nil, apperrors.Forbidden("не можна завантажити цей файл")
 	}
 
 	profile, err := s.recruiterProfiles.GetByUserID(ctx, actorUserID)
@@ -235,7 +235,7 @@ func (s *Service) GetDownload(ctx context.Context, actorUserID uuid.UUID, actorR
 		return nil, err
 	}
 	if !allowed {
-		return nil, apperrors.Forbidden("cannot download this file")
+		return nil, apperrors.Forbidden("не можна завантажити цей файл")
 	}
 
 	return file, nil

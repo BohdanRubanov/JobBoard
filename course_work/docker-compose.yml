@@ -50,6 +50,9 @@ services:
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-http://localhost:3000}
       REDIS_ENABLED: "true"
       REDIS_ADDR: redis:6379
+      RATE_LIMIT_ENABLED: "true"
+      RATE_LIMIT_LOGIN_MAX_REQUESTS: "5"
+      RATE_LIMIT_PUBLIC_MAX_REQUESTS: "60"
       EMAIL_ADAPTER: ${EMAIL_ADAPTER:-log}
       EMAIL_FROM: ${EMAIL_FROM:-noreply@example.local}
       EMAIL_SMTP_HOST: ${EMAIL_SMTP_HOST:-}

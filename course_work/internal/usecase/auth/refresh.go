@@ -10,8 +10,8 @@ import (
 
 func (s *Service) Refresh(ctx context.Context, input RefreshInput) (*TokenPair, error) {
 	if strings.TrimSpace(input.RefreshToken) == "" {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"refresh_token": "refresh token is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"refresh_token": "токен оновлення є обов'язковим",
 		})
 	}
 
@@ -22,19 +22,19 @@ func (s *Service) Refresh(ctx context.Context, input RefreshInput) (*TokenPair, 
 		session, err := s.sessions.GetByRefreshTokenHashForUpdate(txCtx, platformauth.HashToken(input.RefreshToken))
 		if err != nil {
 			if apperrors.HasCode(err, "not_found") {
-				return apperrors.Unauthorized("invalid refresh token")
+				return apperrors.Unauthorized("некоректний токен оновлення")
 			}
 
 			return err
 		}
 
 		if session.RevokedAt != nil || nowUTC().After(session.ExpiresAt) {
-			return apperrors.Unauthorized("invalid refresh token")
+			return apperrors.Unauthorized("некоректний токен оновлення")
 		}
 
 		user, err := s.users.GetByID(txCtx, session.UserID)
 		if err != nil {
-			return apperrors.Unauthorized("invalid refresh token")
+			return apperrors.Unauthorized("некоректний токен оновлення")
 		}
 
 		if err := ensureUserCanAuthenticate(user); err != nil {

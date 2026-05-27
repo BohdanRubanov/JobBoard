@@ -16,18 +16,18 @@ func bindAndValidate[T any](c *fiber.Ctx, validator *validate.Validator) (*T, er
 
 	if len(c.Body()) > 0 {
 		if err := c.BodyParser(&req); err != nil {
-			return nil, apperrors.Validation("invalid request body", map[string]any{
+			return nil, apperrors.Validation("некоректне тіло запиту", map[string]any{
 				"body": "failed to parse JSON body",
 			})
 		}
 	} else if c.Method() != fiber.MethodGet && c.Method() != fiber.MethodDelete {
-		return nil, apperrors.Validation("invalid request body", map[string]any{
+		return nil, apperrors.Validation("некоректне тіло запиту", map[string]any{
 			"body": "request body is required",
 		})
 	}
 
 	if err := validator.Struct(req); err != nil {
-		return nil, apperrors.Validation("invalid request", validate.Errors(err))
+		return nil, apperrors.Validation("некоректний запит", validate.Errors(err))
 	}
 
 	return &req, nil
@@ -38,14 +38,14 @@ func bindOptionalAndValidate[T any](c *fiber.Ctx, validator *validate.Validator)
 
 	if len(c.Body()) > 0 {
 		if err := c.BodyParser(&req); err != nil {
-			return nil, apperrors.Validation("invalid request body", map[string]any{
+			return nil, apperrors.Validation("некоректне тіло запиту", map[string]any{
 				"body": "failed to parse JSON body",
 			})
 		}
 	}
 
 	if err := validator.Struct(req); err != nil {
-		return nil, apperrors.Validation("invalid request", validate.Errors(err))
+		return nil, apperrors.Validation("некоректний запит", validate.Errors(err))
 	}
 
 	return &req, nil
@@ -55,13 +55,13 @@ func bindAndValidateQuery[T any](c *fiber.Ctx, validator *validate.Validator) (*
 	var req T
 
 	if err := c.QueryParser(&req); err != nil {
-		return nil, apperrors.Validation("invalid query parameters", map[string]any{
+		return nil, apperrors.Validation("некоректні параметри запиту", map[string]any{
 			"query": "failed to parse query parameters",
 		})
 	}
 
 	if err := validator.Struct(req); err != nil {
-		return nil, apperrors.Validation("invalid request", validate.Errors(err))
+		return nil, apperrors.Validation("некоректний запит", validate.Errors(err))
 	}
 
 	return &req, nil
@@ -71,7 +71,7 @@ func parseUUIDParam(c *fiber.Ctx, name string) (uuid.UUID, error) {
 	value := c.Params(name)
 	id, err := uuid.Parse(value)
 	if err != nil {
-		return uuid.Nil, apperrors.Validation("invalid request", map[string]string{
+		return uuid.Nil, apperrors.Validation("некоректний запит", map[string]string{
 			name: name + " must be a valid UUID",
 		})
 	}

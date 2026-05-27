@@ -18,11 +18,11 @@ const (
 
 func ensureCandidateActor(actorUserID uuid.UUID, actorRole string) error {
 	if actorUserID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	if actorRole != domain.UserRoleCandidate {
-		return apperrors.Forbidden("candidate access required")
+		return apperrors.Forbidden("потрібен доступ кандидата")
 	}
 
 	return nil
@@ -30,11 +30,11 @@ func ensureCandidateActor(actorUserID uuid.UUID, actorRole string) error {
 
 func ensureRecruiterActor(actorUserID uuid.UUID, actorRole string) error {
 	if actorUserID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	if actorRole != domain.UserRoleRecruiter {
-		return apperrors.Forbidden("recruiter access required")
+		return apperrors.Forbidden("потрібен доступ рекрутера")
 	}
 
 	return nil
@@ -101,7 +101,7 @@ func (s *Service) getOwnedVacancy(ctx context.Context, vacancyID uuid.UUID, comp
 	}
 
 	if _, ownershipErr := s.vacancies.GetByID(ctx, vacancyID); ownershipErr == nil {
-		return nil, apperrors.Forbidden("cannot access vacancy from another company")
+		return nil, apperrors.Forbidden("немає доступу до вакансії іншої компанії")
 	} else if apperrors.HasCode(ownershipErr, "not_found") {
 		return nil, err
 	} else {
@@ -133,7 +133,7 @@ func (s *Service) getRecruiterApplication(ctx context.Context, applicationID uui
 	}
 
 	if _, ownershipErr := s.applications.GetByID(ctx, applicationID); ownershipErr == nil {
-		return nil, apperrors.Forbidden("cannot access application from another company")
+		return nil, apperrors.Forbidden("немає доступу до заявки іншої компанії")
 	} else if apperrors.HasCode(ownershipErr, "not_found") {
 		return nil, err
 	} else {

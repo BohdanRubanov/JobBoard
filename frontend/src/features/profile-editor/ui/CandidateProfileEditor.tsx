@@ -29,7 +29,7 @@ import type {
 import { getApiErrorDetails, getApiErrorMessage } from "@/shared/api/error";
 import { getApiBaseUrl } from "@/shared/config/env";
 import { useProtectedFileUrl } from "@/shared/lib/useProtectedFileUrl";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { Button, ErrorState, Input, Modal, Skeleton, Textarea } from "@/shared/ui";
 
 import styles from "./ProfileEditor.module.scss";
@@ -96,7 +96,7 @@ async function downloadResume(fileId: string, filename: string) {
     headers: token ? { Authorization: `Bearer ${token}` } : undefined
   });
   if (!response.ok) {
-    throw new Error("Resume download failed.");
+    throw new Error(text.candidate.profile.resumeDownloadFailed);
   }
   const blob = await response.blob();
   const url = window.URL.createObjectURL(blob);
@@ -116,7 +116,6 @@ function UploadResumeModal({
   open: boolean;
   onClose: () => void;
 }) {
-  const t = useT();
   const [uploadResume, uploadState] = useUploadResumeMutation();
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
@@ -138,12 +137,12 @@ function UploadResumeModal({
     const lowerName = nextFile.name.toLowerCase();
     const hasAllowedExtension = allowedExtensions.some((extension) => lowerName.endsWith(extension));
     if (!hasAllowedExtension || (nextFile.type && !allowedTypes.includes(nextFile.type))) {
-      setError(t.candidate.profile.resumeModal.invalidType);
+      setError(text.candidate.profile.resumeModal.invalidType);
       setFile(null);
       return;
     }
     if (nextFile.size > 5 * 1024 * 1024) {
-      setError(t.candidate.profile.resumeModal.tooLarge);
+      setError(text.candidate.profile.resumeModal.tooLarge);
       setFile(null);
       return;
     }
@@ -152,14 +151,14 @@ function UploadResumeModal({
 
   async function handleUpload() {
     if (!file) {
-      setError(t.candidate.profile.resumeModal.chooseFirst);
+      setError(text.candidate.profile.resumeModal.chooseFirst);
       return;
     }
     setError("");
     setSuccess("");
     try {
       await uploadResume(file).unwrap();
-      setSuccess(t.candidate.profile.resumeModal.success);
+      setSuccess(text.candidate.profile.resumeModal.success);
       setFile(null);
       window.setTimeout(onClose, 700);
     } catch (requestError) {
@@ -168,10 +167,10 @@ function UploadResumeModal({
   }
 
   return (
-    <Modal open={open} title={t.candidate.profile.resumeModal.title} onClose={uploadState.isLoading ? () => undefined : onClose}>
+    <Modal open={open} title={text.candidate.profile.resumeModal.title} onClose={uploadState.isLoading ? () => undefined : onClose}>
       <div className={styles.uploadDrop}>
-        <strong>{t.candidate.profile.resumeModal.formats}</strong>
-        <span>{t.candidate.profile.resumeModal.maxSize}</span>
+        <strong>{text.candidate.profile.resumeModal.formats}</strong>
+        <span>{text.candidate.profile.resumeModal.maxSize}</span>
         <input
           type="file"
           accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
@@ -180,17 +179,17 @@ function UploadResumeModal({
       </div>
       {file ? (
         <p className={styles.fileMeta}>
-          {t.candidate.profile.resumeModal.selected} {file.name} ({formatFileSize(file.size)})
+          {text.candidate.profile.resumeModal.selected} {file.name} ({formatFileSize(file.size)})
         </p>
       ) : null}
       {success ? <div className={`${styles.notice} ${styles.success}`}>{success}</div> : null}
       {error ? <div className={`${styles.notice} ${styles.error}`}>{error}</div> : null}
       <div className={styles.actions}>
         <Button type="button" variant="secondary" disabled={uploadState.isLoading} onClick={onClose}>
-          {t.common.cancel}
+          {text.common.cancel}
         </Button>
         <Button type="button" loading={uploadState.isLoading} onClick={handleUpload}>
-          {t.candidate.profile.resumeModal.upload}
+          {text.candidate.profile.resumeModal.upload}
         </Button>
       </div>
     </Modal>
@@ -208,7 +207,6 @@ function UploadAvatarModal({
   canRemove: boolean;
   onClose: () => void;
 }) {
-  const t = useT();
   const [uploadAvatar, uploadState] = useUploadAvatarMutation();
   const [deleteAvatar, deleteState] = useDeleteAvatarMutation();
   const [file, setFile] = useState<File | null>(null);
@@ -235,12 +233,12 @@ function UploadAvatarModal({
     const lowerName = nextFile.name.toLowerCase();
     const hasAllowedExtension = [".jpg", ".jpeg", ".png", ".webp"].some((extension) => lowerName.endsWith(extension));
     if (!hasAllowedExtension || (nextFile.type && !allowedTypes.includes(nextFile.type))) {
-      setError(t.candidate.profile.avatarModal.invalidType);
+      setError(text.candidate.profile.avatarModal.invalidType);
       setFile(null);
       return;
     }
     if (nextFile.size > 2 * 1024 * 1024) {
-      setError(t.candidate.profile.avatarModal.tooLarge);
+      setError(text.candidate.profile.avatarModal.tooLarge);
       setFile(null);
       return;
     }
@@ -249,14 +247,14 @@ function UploadAvatarModal({
 
   async function handleUpload() {
     if (!file) {
-      setError(t.candidate.profile.avatarModal.chooseFirst);
+      setError(text.candidate.profile.avatarModal.chooseFirst);
       return;
     }
     setError("");
     setSuccess("");
     try {
       await uploadAvatar(file).unwrap();
-      setSuccess(t.candidate.profile.avatarModal.success);
+      setSuccess(text.candidate.profile.avatarModal.success);
       setFile(null);
       window.setTimeout(onClose, 700);
     } catch (requestError) {
@@ -269,7 +267,7 @@ function UploadAvatarModal({
     setSuccess("");
     try {
       await deleteAvatar().unwrap();
-      setSuccess(t.candidate.profile.avatarModal.removeSuccess);
+      setSuccess(text.candidate.profile.avatarModal.removeSuccess);
       setFile(null);
       window.setTimeout(onClose, 700);
     } catch (requestError) {
@@ -281,18 +279,18 @@ function UploadAvatarModal({
   const visibleAvatar = previewUrl ?? currentAvatarUrl;
 
   return (
-    <Modal open={open} title={t.candidate.profile.avatarModal.title} onClose={busy ? () => undefined : onClose}>
+    <Modal open={open} title={text.candidate.profile.avatarModal.title} onClose={busy ? () => undefined : onClose}>
       <div className={styles.avatarUploader}>
         <div
           className={styles.avatarPreview}
           aria-hidden="true"
           style={visibleAvatar ? { backgroundImage: `url(${visibleAvatar})` } : undefined}
         >
-          {visibleAvatar ? null : t.candidate.profile.avatarModal.photo}
+          {visibleAvatar ? null : text.candidate.profile.avatarModal.photo}
         </div>
         <div className={styles.uploadDrop}>
-          <strong>{t.candidate.profile.avatarModal.formats}</strong>
-          <span>{t.candidate.profile.avatarModal.maxSize}</span>
+          <strong>{text.candidate.profile.avatarModal.formats}</strong>
+          <span>{text.candidate.profile.avatarModal.maxSize}</span>
           <input
             type="file"
             accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
@@ -302,7 +300,7 @@ function UploadAvatarModal({
       </div>
       {file ? (
         <p className={styles.fileMeta}>
-          {t.candidate.profile.resumeModal.selected} {file.name} ({formatFileSize(file.size)})
+          {text.candidate.profile.resumeModal.selected} {file.name} ({formatFileSize(file.size)})
         </p>
       ) : null}
       {success ? <div className={`${styles.notice} ${styles.success}`}>{success}</div> : null}
@@ -310,14 +308,14 @@ function UploadAvatarModal({
       <div className={styles.actions}>
         {canRemove ? (
           <Button type="button" variant="danger" disabled={busy} onClick={handleRemove}>
-            {t.candidate.profile.avatarModal.removeBtn}
+            {text.candidate.profile.avatarModal.removeBtn}
           </Button>
         ) : null}
         <Button type="button" variant="secondary" disabled={busy} onClick={onClose}>
-          {t.common.cancel}
+          {text.common.cancel}
         </Button>
         <Button type="button" loading={uploadState.isLoading} disabled={!file || deleteState.isLoading} onClick={handleUpload}>
-          {t.candidate.profile.avatarModal.upload}
+          {text.candidate.profile.avatarModal.upload}
         </Button>
       </div>
     </Modal>
@@ -325,7 +323,6 @@ function UploadAvatarModal({
 }
 
 function SkillsEditor() {
-  const t = useT();
   const { data: skills = [], isLoading } = useGetCandidateSkillsQuery();
   const [createSkill, createState] = useCreateCandidateSkillMutation();
   const [deleteSkill, deleteState] = useDeleteCandidateSkillMutation();
@@ -335,7 +332,7 @@ function SkillsEditor() {
   async function handleAdd() {
     const trimmed = name.trim();
     if (!trimmed) {
-      setError(t.candidate.profile.skillRequired);
+      setError(text.candidate.profile.skillRequired);
       return;
     }
     setError("");
@@ -349,22 +346,22 @@ function SkillsEditor() {
 
   return (
     <section className={styles.card}>
-      <h2>{t.candidate.profile.skills}</h2>
+      <h2>{text.candidate.profile.skills}</h2>
       <div className={styles.inlineForm}>
-        <Input label={t.candidate.profile.addSkill} name="skill" value={name} onChange={(event) => setName(event.target.value)} />
+        <Input label={text.candidate.profile.addSkill} name="skill" value={name} onChange={(event) => setName(event.target.value)} />
         <Button type="button" loading={createState.isLoading} onClick={handleAdd}>
-          {t.common.add}
+          {text.common.add}
         </Button>
       </div>
       {error ? <div className={`${styles.notice} ${styles.error}`}>{error}</div> : null}
       {isLoading ? <Skeleton rows={2} /> : null}
-      {!isLoading && skills.length === 0 ? <p className={styles.emptyText}>{t.candidate.profile.noSkills}</p> : null}
+      {!isLoading && skills.length === 0 ? <p className={styles.emptyText}>{text.candidate.profile.noSkills}</p> : null}
       <div className={styles.pillList}>
         {skills.map((skill) => (
           <span key={skill.id} className={styles.pill}>
             {skill.name}
             <button type="button" disabled={deleteState.isLoading} onClick={() => deleteSkill(skill.id)}>
-              {t.common.remove}
+              {text.common.remove}
             </button>
           </span>
         ))}
@@ -374,7 +371,6 @@ function SkillsEditor() {
 }
 
 function ExperienceEditor() {
-  const t = useT();
   const { data: items = [], isLoading } = useGetCandidateExperienceQuery();
   const [createExperience, createState] = useCreateCandidateExperienceMutation();
   const [updateExperience, updateState] = useUpdateCandidateExperienceMutation();
@@ -401,7 +397,7 @@ function ExperienceEditor() {
 
   async function handleSave() {
     if (!form.title.trim() || !form.company.trim()) {
-      setError(t.candidate.profile.titleCompanyRequired);
+      setError(text.candidate.profile.titleCompanyRequired);
       return;
     }
     setError("");
@@ -426,42 +422,42 @@ function ExperienceEditor() {
 
   return (
     <section className={styles.card}>
-      <h2>{t.candidate.profile.experience}</h2>
+      <h2>{text.candidate.profile.experience}</h2>
       <div className={styles.grid}>
-        <Input label={t.candidate.profile.roleTitle} name="experience_title" value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} />
-        <Input label={t.candidate.profile.experienceCompany} name="experience_company" value={form.company} onChange={(event) => setForm((current) => ({ ...current, company: event.target.value }))} />
-        <Input label={t.candidate.profile.startDate} name="experience_start" value={form.start_date} onChange={(event) => setForm((current) => ({ ...current, start_date: event.target.value }))} />
-        <Input label={t.candidate.profile.endDate} name="experience_end" value={form.end_date} onChange={(event) => setForm((current) => ({ ...current, end_date: event.target.value }))} />
-        <Textarea className={styles.full} label={t.candidate.profile.descriptionLabel} name="experience_description" rows={3} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />
+        <Input label={text.candidate.profile.roleTitle} name="experience_title" value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} />
+        <Input label={text.candidate.profile.experienceCompany} name="experience_company" value={form.company} onChange={(event) => setForm((current) => ({ ...current, company: event.target.value }))} />
+        <Input label={text.candidate.profile.startDate} name="experience_start" value={form.start_date} onChange={(event) => setForm((current) => ({ ...current, start_date: event.target.value }))} />
+        <Input label={text.candidate.profile.endDate} name="experience_end" value={form.end_date} onChange={(event) => setForm((current) => ({ ...current, end_date: event.target.value }))} />
+        <Textarea className={styles.full} label={text.candidate.profile.descriptionLabel} name="experience_description" rows={3} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />
       </div>
       {error ? <div className={`${styles.notice} ${styles.error}`}>{error}</div> : null}
       <div className={styles.actions}>
         {editing ? (
           <Button type="button" variant="secondary" onClick={clearForm}>
-            {t.common.cancelEdit}
+            {text.common.cancelEdit}
           </Button>
         ) : null}
         <Button type="button" loading={createState.isLoading || updateState.isLoading} onClick={handleSave}>
-          {editing ? t.candidate.profile.saveExperience : t.candidate.profile.addExperience}
+          {editing ? text.candidate.profile.saveExperience : text.candidate.profile.addExperience}
         </Button>
       </div>
       {isLoading ? <Skeleton rows={2} /> : null}
-      {!isLoading && items.length === 0 ? <p className={styles.emptyText}>{t.candidate.profile.noExperience}</p> : null}
+      {!isLoading && items.length === 0 ? <p className={styles.emptyText}>{text.candidate.profile.noExperience}</p> : null}
       <div className={styles.itemList}>
         {items.map((item) => (
           <article key={item.id} className={styles.listItem}>
             <div>
               <h3>{item.title}</h3>
               <p>{item.company}</p>
-              <span>{[item.startDate, item.endDate].filter(Boolean).join(" - ") || t.candidate.profile.datesNotSpecified}</span>
+              <span>{[item.startDate, item.endDate].filter(Boolean).join(" - ") || text.candidate.profile.datesNotSpecified}</span>
               {item.description ? <p>{item.description}</p> : null}
             </div>
             <div className={styles.itemActions}>
               <Button type="button" size="sm" variant="secondary" onClick={() => editItem(item)}>
-                {t.common.edit}
+                {text.common.edit}
               </Button>
               <Button type="button" size="sm" variant="danger" loading={deleteState.isLoading} onClick={() => deleteExperience(item.id)}>
-                {t.common.delete}
+                {text.common.delete}
               </Button>
             </div>
           </article>
@@ -472,7 +468,6 @@ function ExperienceEditor() {
 }
 
 function EducationEditor() {
-  const t = useT();
   const { data: items = [], isLoading } = useGetCandidateEducationQuery();
   const [createEducation, createState] = useCreateCandidateEducationMutation();
   const [updateEducation, updateState] = useUpdateCandidateEducationMutation();
@@ -499,7 +494,7 @@ function EducationEditor() {
 
   async function handleSave() {
     if (!form.institution.trim() || !form.degree.trim()) {
-      setError(t.candidate.profile.institutionDegreeRequired);
+      setError(text.candidate.profile.institutionDegreeRequired);
       return;
     }
     setError("");
@@ -524,42 +519,42 @@ function EducationEditor() {
 
   return (
     <section className={styles.card}>
-      <h2>{t.candidate.profile.education}</h2>
+      <h2>{text.candidate.profile.education}</h2>
       <div className={styles.grid}>
-        <Input label={t.candidate.profile.institution} name="education_institution" value={form.institution} onChange={(event) => setForm((current) => ({ ...current, institution: event.target.value }))} />
-        <Input label={t.candidate.profile.degree} name="education_degree" value={form.degree} onChange={(event) => setForm((current) => ({ ...current, degree: event.target.value }))} />
-        <Input label={t.candidate.profile.fieldOfStudy} name="education_field" value={form.field_of_study} onChange={(event) => setForm((current) => ({ ...current, field_of_study: event.target.value }))} />
-        <Input label={t.candidate.profile.startYear} name="education_start" inputMode="numeric" value={form.start_year} onChange={(event) => setForm((current) => ({ ...current, start_year: event.target.value }))} />
-        <Input label={t.candidate.profile.endYear} name="education_end" inputMode="numeric" value={form.end_year} onChange={(event) => setForm((current) => ({ ...current, end_year: event.target.value }))} />
+        <Input label={text.candidate.profile.institution} name="education_institution" value={form.institution} onChange={(event) => setForm((current) => ({ ...current, institution: event.target.value }))} />
+        <Input label={text.candidate.profile.degree} name="education_degree" value={form.degree} onChange={(event) => setForm((current) => ({ ...current, degree: event.target.value }))} />
+        <Input label={text.candidate.profile.fieldOfStudy} name="education_field" value={form.field_of_study} onChange={(event) => setForm((current) => ({ ...current, field_of_study: event.target.value }))} />
+        <Input label={text.candidate.profile.startYear} name="education_start" inputMode="numeric" value={form.start_year} onChange={(event) => setForm((current) => ({ ...current, start_year: event.target.value }))} />
+        <Input label={text.candidate.profile.endYear} name="education_end" inputMode="numeric" value={form.end_year} onChange={(event) => setForm((current) => ({ ...current, end_year: event.target.value }))} />
       </div>
       {error ? <div className={`${styles.notice} ${styles.error}`}>{error}</div> : null}
       <div className={styles.actions}>
         {editing ? (
           <Button type="button" variant="secondary" onClick={clearForm}>
-            {t.common.cancelEdit}
+            {text.common.cancelEdit}
           </Button>
         ) : null}
         <Button type="button" loading={createState.isLoading || updateState.isLoading} onClick={handleSave}>
-          {editing ? t.candidate.profile.saveEducation : t.candidate.profile.addEducation}
+          {editing ? text.candidate.profile.saveEducation : text.candidate.profile.addEducation}
         </Button>
       </div>
       {isLoading ? <Skeleton rows={2} /> : null}
-      {!isLoading && items.length === 0 ? <p className={styles.emptyText}>{t.candidate.profile.noEducation}</p> : null}
+      {!isLoading && items.length === 0 ? <p className={styles.emptyText}>{text.candidate.profile.noEducation}</p> : null}
       <div className={styles.itemList}>
         {items.map((item) => (
           <article key={item.id} className={styles.listItem}>
             <div>
               <h3>{item.degree}</h3>
               <p>{item.institution}</p>
-              <span>{[item.startYear, item.endYear].filter(Boolean).join(" - ") || t.candidate.profile.yearsNotSpecified}</span>
+              <span>{[item.startYear, item.endYear].filter(Boolean).join(" - ") || text.candidate.profile.yearsNotSpecified}</span>
               {item.fieldOfStudy ? <p>{item.fieldOfStudy}</p> : null}
             </div>
             <div className={styles.itemActions}>
               <Button type="button" size="sm" variant="secondary" onClick={() => editItem(item)}>
-                {t.common.edit}
+                {text.common.edit}
               </Button>
               <Button type="button" size="sm" variant="danger" loading={deleteState.isLoading} onClick={() => deleteEducation(item.id)}>
-                {t.common.delete}
+                {text.common.delete}
               </Button>
             </div>
           </article>
@@ -574,7 +569,6 @@ type CandidateProfileFormProps = {
 };
 
 function CandidateProfileForm({ profile }: CandidateProfileFormProps) {
-  const t = useT();
   const [updateProfile, { isLoading: isSaving }] = useUpdateCandidateProfileMutation();
   const protectedAvatarUrl = useProtectedFileUrl(profile.avatarFileId);
   const [form, setForm] = useState<CandidateFormState>(() => toCandidateForm(profile));
@@ -595,10 +589,10 @@ function CandidateProfileForm({ profile }: CandidateProfileFormProps) {
     const nextErrors: Record<string, string> = {};
 
     if (!form.first_name.trim()) {
-      nextErrors.first_name = t.candidate.profile.firstNameRequired;
+      nextErrors.first_name = text.candidate.profile.firstNameRequired;
     }
     if (!form.last_name.trim()) {
-      nextErrors.last_name = t.candidate.profile.lastNameRequired;
+      nextErrors.last_name = text.candidate.profile.lastNameRequired;
     }
 
     setFieldErrors(nextErrors);
@@ -636,7 +630,7 @@ function CandidateProfileForm({ profile }: CandidateProfileFormProps) {
 
   return (
     <form className={styles.stack} onSubmit={handleSubmit}>
-      {success ? <div className={`${styles.notice} ${styles.success}`}>{t.candidate.profile.profileSuccess}</div> : null}
+      {success ? <div className={`${styles.notice} ${styles.success}`}>{text.candidate.profile.profileSuccess}</div> : null}
       {submitError ? <div className={`${styles.notice} ${styles.error}`}>{submitError}</div> : null}
 
       <section className={`${styles.card} ${styles.profileHeader}`}>
@@ -647,12 +641,12 @@ function CandidateProfileForm({ profile }: CandidateProfileFormProps) {
           {avatarUrl ? null : initials(form.first_name, form.last_name)}
         </div>
         <div>
-          <h2>{t.candidate.profile.profilePhoto}</h2>
-          <p>{t.candidate.profile.profilePhotoDesc}</p>
+          <h2>{text.candidate.profile.profilePhoto}</h2>
+          <p>{text.candidate.profile.profilePhotoDesc}</p>
         </div>
         <div className={styles.profileHeaderActions}>
           <Button type="button" variant="secondary" onClick={() => setAvatarModalOpen(true)}>
-            {t.candidate.profile.changeAvatar}
+            {text.candidate.profile.changeAvatar}
           </Button>
         </div>
       </section>
@@ -660,11 +654,11 @@ function CandidateProfileForm({ profile }: CandidateProfileFormProps) {
       <section className={styles.card}>
         <div className={styles.sectionHeader}>
           <div>
-            <h2>{t.candidate.profile.resume}</h2>
-            <p>{t.candidate.profile.uploadResumeDesc}</p>
+            <h2>{text.candidate.profile.resume}</h2>
+            <p>{text.candidate.profile.uploadResumeDesc}</p>
           </div>
           <Button type="button" onClick={() => setUploadModalOpen(true)}>
-            {t.candidate.profile.uploadResumeBtn}
+            {text.candidate.profile.uploadResumeBtn}
           </Button>
         </div>
         {profile.resumeFile ? (
@@ -676,42 +670,42 @@ function CandidateProfileForm({ profile }: CandidateProfileFormProps) {
               onClick={() => {
                 setDownloadError("");
                 downloadResume(profile.resumeFile!.id, profile.resumeFile!.originalName).catch((error: unknown) => {
-                  setDownloadError(error instanceof Error ? error.message : t.candidate.profile.resumeDownloadFailed);
+                  setDownloadError(error instanceof Error ? error.message : text.candidate.profile.resumeDownloadFailed);
                 });
               }}
             >
-              {t.candidate.profile.download}
+              {text.candidate.profile.download}
             </button>
           </div>
         ) : (
-          <p className={styles.emptyText}>{t.candidate.profile.noResume}</p>
+          <p className={styles.emptyText}>{text.candidate.profile.noResume}</p>
         )}
         {downloadError ? <div className={`${styles.notice} ${styles.error}`}>{downloadError}</div> : null}
       </section>
 
       <section className={styles.card}>
-        <h2>{t.candidate.profile.personalInfo}</h2>
+        <h2>{text.candidate.profile.personalInfo}</h2>
         <div className={styles.grid}>
-          <Input label={t.auth.fields.firstName} name="first_name" value={form.first_name} error={fieldErrors.first_name} onChange={(event) => updateField("first_name", event.target.value)} />
-          <Input label={t.auth.fields.lastName} name="last_name" value={form.last_name} error={fieldErrors.last_name} onChange={(event) => updateField("last_name", event.target.value)} />
-          <Input label={t.candidate.profile.professionalTitle} name="current_title" value={form.current_title} error={fieldErrors.current_title} onChange={(event) => updateField("current_title", event.target.value)} />
-          <Input label={t.candidate.profile.headline} name="headline" value={form.headline} error={fieldErrors.headline} onChange={(event) => updateField("headline", event.target.value)} />
-          <Input label={t.candidate.profile.phone} name="phone" value={form.phone} error={fieldErrors.phone} onChange={(event) => updateField("phone", event.target.value)} />
-          <Input label={t.candidate.profile.city} name="city" value={form.city} error={fieldErrors.city} onChange={(event) => updateField("city", event.target.value)} />
-          <Input label={t.candidate.profile.country} name="country" value={form.country} error={fieldErrors.country} onChange={(event) => updateField("country", event.target.value)} />
-          <Input label={t.candidate.profile.yearsExperience} name="years_experience" inputMode="numeric" value={form.years_experience} error={fieldErrors.years_experience} onChange={(event) => updateField("years_experience", event.target.value)} />
-          <Textarea className={styles.full} label={t.candidate.profile.bio} name="bio" rows={5} value={form.bio} error={fieldErrors.bio} onChange={(event) => updateField("bio", event.target.value)} />
+          <Input label={text.auth.fields.firstName} name="first_name" value={form.first_name} error={fieldErrors.first_name} onChange={(event) => updateField("first_name", event.target.value)} />
+          <Input label={text.auth.fields.lastName} name="last_name" value={form.last_name} error={fieldErrors.last_name} onChange={(event) => updateField("last_name", event.target.value)} />
+          <Input label={text.candidate.profile.professionalTitle} name="current_title" value={form.current_title} error={fieldErrors.current_title} onChange={(event) => updateField("current_title", event.target.value)} />
+          <Input label={text.candidate.profile.headline} name="headline" value={form.headline} error={fieldErrors.headline} onChange={(event) => updateField("headline", event.target.value)} />
+          <Input label={text.candidate.profile.phone} name="phone" value={form.phone} error={fieldErrors.phone} onChange={(event) => updateField("phone", event.target.value)} />
+          <Input label={text.candidate.profile.city} name="city" value={form.city} error={fieldErrors.city} onChange={(event) => updateField("city", event.target.value)} />
+          <Input label={text.candidate.profile.country} name="country" value={form.country} error={fieldErrors.country} onChange={(event) => updateField("country", event.target.value)} />
+          <Input label={text.candidate.profile.yearsExperience} name="years_experience" inputMode="numeric" value={form.years_experience} error={fieldErrors.years_experience} onChange={(event) => updateField("years_experience", event.target.value)} />
+          <Textarea className={styles.full} label={text.candidate.profile.bio} name="bio" rows={5} value={form.bio} error={fieldErrors.bio} onChange={(event) => updateField("bio", event.target.value)} />
         </div>
       </section>
 
       <section className={styles.card}>
-        <h2>{t.candidate.profile.contactAndSalary}</h2>
+        <h2>{text.candidate.profile.contactAndSalary}</h2>
         <div className={styles.grid}>
-          <Input label={t.candidate.profile.expectedSalaryMin} name="expected_salary_min" inputMode="numeric" value={form.expected_salary_min} error={fieldErrors.expected_salary_min} onChange={(event) => updateField("expected_salary_min", event.target.value)} />
-          <Input label={t.candidate.profile.expectedSalaryMax} name="expected_salary_max" inputMode="numeric" value={form.expected_salary_max} error={fieldErrors.expected_salary_max} onChange={(event) => updateField("expected_salary_max", event.target.value)} />
-          <Input label={t.candidate.profile.salaryCurrency} name="salary_currency" value={form.salary_currency} error={fieldErrors.salary_currency} onChange={(event) => updateField("salary_currency", event.target.value)} />
-          <Input label={t.candidate.profile.linkedInUrl} name="linkedin_url" value={form.linkedin_url} error={fieldErrors.linkedin_url} onChange={(event) => updateField("linkedin_url", event.target.value)} />
-          <Input className={styles.full} label={t.candidate.profile.portfolioUrl} name="portfolio_url" value={form.portfolio_url} error={fieldErrors.portfolio_url} onChange={(event) => updateField("portfolio_url", event.target.value)} />
+          <Input label={text.candidate.profile.expectedSalaryMin} name="expected_salary_min" inputMode="numeric" value={form.expected_salary_min} error={fieldErrors.expected_salary_min} onChange={(event) => updateField("expected_salary_min", event.target.value)} />
+          <Input label={text.candidate.profile.expectedSalaryMax} name="expected_salary_max" inputMode="numeric" value={form.expected_salary_max} error={fieldErrors.expected_salary_max} onChange={(event) => updateField("expected_salary_max", event.target.value)} />
+          <Input label={text.candidate.profile.salaryCurrency} name="salary_currency" value={form.salary_currency} error={fieldErrors.salary_currency} onChange={(event) => updateField("salary_currency", event.target.value)} />
+          <Input label={text.candidate.profile.linkedInUrl} name="linkedin_url" value={form.linkedin_url} error={fieldErrors.linkedin_url} onChange={(event) => updateField("linkedin_url", event.target.value)} />
+          <Input className={styles.full} label={text.candidate.profile.portfolioUrl} name="portfolio_url" value={form.portfolio_url} error={fieldErrors.portfolio_url} onChange={(event) => updateField("portfolio_url", event.target.value)} />
         </div>
       </section>
 
@@ -721,7 +715,7 @@ function CandidateProfileForm({ profile }: CandidateProfileFormProps) {
 
       <div className={styles.actions}>
         <Button type="submit" loading={isSaving}>
-          {t.common.saveChanges}
+          {text.common.saveChanges}
         </Button>
       </div>
       <UploadResumeModal open={uploadModalOpen} onClose={() => setUploadModalOpen(false)} />
@@ -736,7 +730,6 @@ function CandidateProfileForm({ profile }: CandidateProfileFormProps) {
 }
 
 export function CandidateProfileEditor() {
-  const t = useT();
   const { data, isLoading, error, refetch } = useGetCandidateProfileQuery();
 
   if (isLoading) {
@@ -749,11 +742,11 @@ export function CandidateProfileEditor() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{text.common.retry}</Button>} />;
   }
 
   if (!data) {
-    return <ErrorState message={t.candidate.profile.profileNotFound} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
+    return <ErrorState message={text.candidate.profile.profileNotFound} action={<Button onClick={() => refetch()}>{text.common.retry}</Button>} />;
   }
 
   return <CandidateProfileForm key={data.userId} profile={data} />;

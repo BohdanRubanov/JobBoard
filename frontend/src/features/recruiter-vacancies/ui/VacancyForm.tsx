@@ -12,7 +12,7 @@ import {
 import type { EmploymentType, SeniorityLevel, Vacancy, VacancyMutationRequest, WorkplaceType } from "@/entities/vacancy/model/types";
 import { employmentOptions, seniorityOptions, workplaceOptions } from "@/features/job-search/model/options";
 import { getApiErrorDetails, getApiErrorMessage } from "@/shared/api/error";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { Button, Input, Select, Textarea } from "@/shared/ui";
 
 import styles from "./VacancyManagement.module.scss";
@@ -117,7 +117,6 @@ function toRequest(form: VacancyFormState): VacancyMutationRequest {
 }
 
 export function VacancyForm({ vacancy, mode }: VacancyFormProps) {
-  const t = useT();
   const router = useRouter();
   const [createVacancy, createState] = useCreateVacancyMutation();
   const [updateVacancy, updateState] = useUpdateVacancyMutation();
@@ -135,38 +134,38 @@ export function VacancyForm({ vacancy, mode }: VacancyFormProps) {
 
   function validateBasicsStep(formState: VacancyFormState): Record<string, string> {
     const nextErrors: Record<string, string> = {};
-    if (formState.title.trim().length < 2) nextErrors.title = t.recruiter.vacancyForm.validation.titleRequired;
-    if (formState.department.trim().length < 2) nextErrors.department = t.recruiter.vacancyForm.validation.departmentRequired;
-    if (!formState.employment_type) nextErrors.employment_type = t.recruiter.vacancyForm.validation.employmentTypeRequired;
-    if (!formState.workplace_type) nextErrors.workplace_type = t.recruiter.vacancyForm.validation.workplaceTypeRequired;
+    if (formState.title.trim().length < 2) nextErrors.title = text.recruiter.vacancyForm.validation.titleRequired;
+    if (formState.department.trim().length < 2) nextErrors.department = text.recruiter.vacancyForm.validation.departmentRequired;
+    if (!formState.employment_type) nextErrors.employment_type = text.recruiter.vacancyForm.validation.employmentTypeRequired;
+    if (!formState.workplace_type) nextErrors.workplace_type = text.recruiter.vacancyForm.validation.workplaceTypeRequired;
     if (formState.workplace_type !== "remote") {
-      if (formState.city.trim().length < 2) nextErrors.city = t.recruiter.vacancyForm.validation.cityRequired;
-      if (formState.country.trim().length < 2) nextErrors.country = t.recruiter.vacancyForm.validation.countryRequired;
+      if (formState.city.trim().length < 2) nextErrors.city = text.recruiter.vacancyForm.validation.cityRequired;
+      if (formState.country.trim().length < 2) nextErrors.country = text.recruiter.vacancyForm.validation.countryRequired;
     }
     return nextErrors;
   }
 
   function validateDetailsStep(formState: VacancyFormState): Record<string, string> {
     const nextErrors: Record<string, string> = {};
-    if (!formState.description.trim()) nextErrors.description = t.recruiter.vacancyForm.validation.descriptionRequired;
+    if (!formState.description.trim()) nextErrors.description = text.recruiter.vacancyForm.validation.descriptionRequired;
     if (!formState.salary_max.trim()) {
-      nextErrors.salary_max = t.recruiter.vacancyForm.validation.salaryMaxRequired;
+      nextErrors.salary_max = text.recruiter.vacancyForm.validation.salaryMaxRequired;
     } else {
       const max = Number(formState.salary_max.trim());
-      if (!Number.isFinite(max) || max < 0) nextErrors.salary_max = t.recruiter.vacancyForm.validation.salaryMaxInvalid;
+      if (!Number.isFinite(max) || max < 0) nextErrors.salary_max = text.recruiter.vacancyForm.validation.salaryMaxInvalid;
     }
     if (formState.salary_min.trim()) {
       const min = Number(formState.salary_min.trim());
-      if (!Number.isFinite(min) || min < 0) nextErrors.salary_min = t.recruiter.vacancyForm.validation.salaryMinInvalid;
+      if (!Number.isFinite(min) || min < 0) nextErrors.salary_min = text.recruiter.vacancyForm.validation.salaryMinInvalid;
     }
     if (
       optionalNumber(formState.salary_min) !== undefined &&
       optionalNumber(formState.salary_max) !== undefined &&
       (optionalNumber(formState.salary_min) ?? 0) > (optionalNumber(formState.salary_max) ?? 0)
     ) {
-      nextErrors.salary_max = t.recruiter.vacancyForm.validation.salaryMaxGtMin;
+      nextErrors.salary_max = text.recruiter.vacancyForm.validation.salaryMaxGtMin;
     }
-    if (formState.requirements.length < 3) nextErrors.requirements = t.recruiter.vacancyForm.validation.reqMinCount;
+    if (formState.requirements.length < 3) nextErrors.requirements = text.recruiter.vacancyForm.validation.reqMinCount;
     return nextErrors;
   }
 
@@ -178,7 +177,7 @@ export function VacancyForm({ vacancy, mode }: VacancyFormProps) {
     const trimmed = reqInput.trim();
     if (!trimmed) return;
     if (form.requirements.some((r) => r.toLowerCase() === trimmed.toLowerCase())) {
-      setReqDuplicateError(t.recruiter.vacancyForm.reqDuplicate);
+      setReqDuplicateError(text.recruiter.vacancyForm.reqDuplicate);
       return;
     }
     setReqDuplicateError("");
@@ -207,13 +206,13 @@ export function VacancyForm({ vacancy, mode }: VacancyFormProps) {
 
   function validateDraft(): Record<string, string> {
     const nextErrors: Record<string, string> = {};
-    if (!form.title.trim()) nextErrors.title = t.recruiter.vacancyForm.validation.titleRequired;
+    if (!form.title.trim()) nextErrors.title = text.recruiter.vacancyForm.validation.titleRequired;
     if (
       optionalNumber(form.salary_min) !== undefined &&
       optionalNumber(form.salary_max) !== undefined &&
       (optionalNumber(form.salary_min) ?? 0) > (optionalNumber(form.salary_max) ?? 0)
     ) {
-      nextErrors.salary_max = t.recruiter.vacancyForm.validation.salaryMaxGtMin;
+      nextErrors.salary_max = text.recruiter.vacancyForm.validation.salaryMaxGtMin;
     }
     return nextErrors;
   }
@@ -285,7 +284,7 @@ export function VacancyForm({ vacancy, mode }: VacancyFormProps) {
     setSubmitError("");
 
     if (Object.keys(nextErrors).length > 0) {
-      setSubmitError(t.recruiter.vacancyForm.fixErrors);
+      setSubmitError(text.recruiter.vacancyForm.fixErrors);
       focusFirstError(nextErrors);
       return;
     }
@@ -308,7 +307,7 @@ export function VacancyForm({ vacancy, mode }: VacancyFormProps) {
       } else {
         setStep(2);
       }
-      setSubmitError(t.recruiter.vacancyForm.fixBeforePublishing);
+      setSubmitError(text.recruiter.vacancyForm.fixBeforePublishing);
       return;
     }
 
@@ -334,10 +333,10 @@ export function VacancyForm({ vacancy, mode }: VacancyFormProps) {
 
   const activeStep = mode === "edit" ? 2 : step;
   const steps = [
-    t.recruiter.vacancyForm.steps.basics,
-    t.recruiter.vacancyForm.steps.details,
-    t.recruiter.vacancyForm.steps.preview,
-    t.recruiter.vacancyForm.steps.publish,
+    text.recruiter.vacancyForm.steps.basics,
+    text.recruiter.vacancyForm.steps.details,
+    text.recruiter.vacancyForm.steps.preview,
+    text.recruiter.vacancyForm.steps.publish,
   ];
 
   return (
@@ -350,138 +349,138 @@ export function VacancyForm({ vacancy, mode }: VacancyFormProps) {
         ))}
       </div>
 
-      {success ? <div className={`${styles.notice} ${styles.success}`}>{t.recruiter.vacancyForm.savedSuccess}</div> : null}
+      {success ? <div className={`${styles.notice} ${styles.success}`}>{text.recruiter.vacancyForm.savedSuccess}</div> : null}
       {submitError ? <div className={`${styles.notice} ${styles.error}`}>{submitError}</div> : null}
 
       <section className={styles.panel}>
         {activeStep === 1 || mode === "edit" ? (
           <div className={styles.formGrid}>
-            <Input label={t.recruiter.vacancyForm.labels.jobTitle} name="title" value={form.title} error={fieldErrors.title} onChange={(event) => updateField("title", event.target.value)} />
-            <Input label={t.recruiter.vacancyForm.labels.department} name="department" value={form.department} error={fieldErrors.department} onChange={(event) => updateField("department", event.target.value)} />
-            <Input label={t.recruiter.vacancyForm.labels.city} name="city" value={form.city} error={fieldErrors.city} onChange={(event) => updateField("city", event.target.value)} />
-            <Input label={t.recruiter.vacancyForm.labels.country} name="country" value={form.country} error={fieldErrors.country} onChange={(event) => updateField("country", event.target.value)} />
-            <Select label={t.recruiter.vacancyForm.labels.employmentType} name="employment_type" placeholder={t.recruiter.vacancyForm.placeholders.employmentType} value={form.employment_type} error={fieldErrors.employment_type} options={employmentOptions} onChange={(event) => updateField("employment_type", event.target.value as EmploymentType | "")} />
-            <Select label={t.recruiter.vacancyForm.labels.workplaceType} name="workplace_type" placeholder={t.recruiter.vacancyForm.placeholders.workplaceType} value={form.workplace_type} error={fieldErrors.workplace_type} options={workplaceOptions} onChange={(event) => updateField("workplace_type", event.target.value as WorkplaceType | "")} />
-            <Select label={t.recruiter.vacancyForm.labels.seniorityLevel} name="seniority_level" placeholder={t.recruiter.vacancyForm.placeholders.seniorityLevel} value={form.seniority_level} error={fieldErrors.seniority_level} options={seniorityOptions} onChange={(event) => updateField("seniority_level", event.target.value as SeniorityLevel | "")} />
+            <Input label={text.recruiter.vacancyForm.labels.jobTitle} name="title" value={form.title} error={fieldErrors.title} onChange={(event) => updateField("title", event.target.value)} />
+            <Input label={text.recruiter.vacancyForm.labels.department} name="department" value={form.department} error={fieldErrors.department} onChange={(event) => updateField("department", event.target.value)} />
+            <Input label={text.recruiter.vacancyForm.labels.city} name="city" value={form.city} error={fieldErrors.city} onChange={(event) => updateField("city", event.target.value)} />
+            <Input label={text.recruiter.vacancyForm.labels.country} name="country" value={form.country} error={fieldErrors.country} onChange={(event) => updateField("country", event.target.value)} />
+            <Select label={text.recruiter.vacancyForm.labels.employmentType} name="employment_type" placeholder={text.recruiter.vacancyForm.placeholders.employmentType} value={form.employment_type} error={fieldErrors.employment_type} options={employmentOptions} onChange={(event) => updateField("employment_type", event.target.value as EmploymentType | "")} />
+            <Select label={text.recruiter.vacancyForm.labels.workplaceType} name="workplace_type" placeholder={text.recruiter.vacancyForm.placeholders.workplaceType} value={form.workplace_type} error={fieldErrors.workplace_type} options={workplaceOptions} onChange={(event) => updateField("workplace_type", event.target.value as WorkplaceType | "")} />
+            <Select label={text.recruiter.vacancyForm.labels.seniorityLevel} name="seniority_level" placeholder={text.recruiter.vacancyForm.placeholders.seniorityLevel} value={form.seniority_level} error={fieldErrors.seniority_level} options={seniorityOptions} onChange={(event) => updateField("seniority_level", event.target.value as SeniorityLevel | "")} />
           </div>
         ) : null}
 
         {activeStep === 2 || mode === "edit" ? (
           <div className={styles.formGrid}>
-            <Input label={t.recruiter.vacancyForm.labels.salaryCurrency} name="salary_currency" value={form.salary_currency} error={fieldErrors.salary_currency} onChange={(event) => updateField("salary_currency", event.target.value)} />
-            <Input label={t.recruiter.vacancyForm.labels.salaryMin} name="salary_min" inputMode="numeric" value={form.salary_min} error={fieldErrors.salary_min} onChange={(event) => updateField("salary_min", event.target.value)} />
-            <Input label={t.recruiter.vacancyForm.labels.salaryMax} name="salary_max" inputMode="numeric" value={form.salary_max} error={fieldErrors.salary_max} onChange={(event) => updateField("salary_max", event.target.value)} />
-            <Textarea className={styles.full} label={t.recruiter.vacancyForm.labels.description} name="description" rows={5} value={form.description} error={fieldErrors.description} onChange={(event) => updateField("description", event.target.value)} />
+            <Input label={text.recruiter.vacancyForm.labels.salaryCurrency} name="salary_currency" value={form.salary_currency} error={fieldErrors.salary_currency} onChange={(event) => updateField("salary_currency", event.target.value)} />
+            <Input label={text.recruiter.vacancyForm.labels.salaryMin} name="salary_min" inputMode="numeric" value={form.salary_min} error={fieldErrors.salary_min} onChange={(event) => updateField("salary_min", event.target.value)} />
+            <Input label={text.recruiter.vacancyForm.labels.salaryMax} name="salary_max" inputMode="numeric" value={form.salary_max} error={fieldErrors.salary_max} onChange={(event) => updateField("salary_max", event.target.value)} />
+            <Textarea className={styles.full} label={text.recruiter.vacancyForm.labels.description} name="description" rows={5} value={form.description} error={fieldErrors.description} onChange={(event) => updateField("description", event.target.value)} />
             <div className={styles.full}>
-              <span className={styles.reqLabel}>{t.recruiter.vacancyForm.labels.requirements}</span>
-              <p className={styles.reqHelper}>{t.recruiter.vacancyForm.labels.reqHelper}</p>
+              <span className={styles.reqLabel}>{text.recruiter.vacancyForm.labels.requirements}</span>
+              <p className={styles.reqHelper}>{text.recruiter.vacancyForm.labels.reqHelper}</p>
               <div className={styles.reqInlineForm}>
                 <Input
                   ref={reqInputRef}
-                  label={t.recruiter.vacancyForm.labels.addRequirement}
+                  label={text.recruiter.vacancyForm.labels.addRequirement}
                   name="requirement_input"
                   value={reqInput}
                   onChange={(event) => { setReqInput(event.target.value); setReqDuplicateError(""); }}
                   onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); handleAddReq(); } }}
                 />
                 <Button type="button" onClick={handleAddReq}>
-                  {t.recruiter.vacancyForm.buttons.add}
+                  {text.recruiter.vacancyForm.buttons.add}
                 </Button>
               </div>
               {reqDuplicateError ? <p className={styles.reqDuplicateError}>{reqDuplicateError}</p> : null}
               {form.requirements.length === 0 ? (
-                <p className={styles.emptyText}>{t.recruiter.vacancyForm.noRequirementsYet}</p>
+                <p className={styles.emptyText}>{text.recruiter.vacancyForm.noRequirementsYet}</p>
               ) : (
                 <div className={styles.pillList}>
                   {form.requirements.map((req, index) => (
                     <span key={index} className={styles.pill}>
                       {req}
                       <button type="button" onClick={() => handleRemoveReq(index)}>
-                        {t.recruiter.vacancyForm.buttons.remove}
+                        {text.recruiter.vacancyForm.buttons.remove}
                       </button>
                     </span>
                   ))}
                 </div>
               )}
               <p className={form.requirements.length >= 3 ? styles.reqCounterOk : styles.reqCounter}>
-                {form.requirements.length}/3 {t.recruiter.vacancyForm.reqCounter}
+                {form.requirements.length}/3 {text.recruiter.vacancyForm.reqCounter}
               </p>
               {fieldErrors.requirements ? <p className={styles.reqError}>{fieldErrors.requirements}</p> : null}
             </div>
-            <Textarea className={styles.full} label={t.recruiter.vacancyForm.labels.benefits} name="benefits" rows={4} value={form.benefits} error={fieldErrors.benefits} onChange={(event) => updateField("benefits", event.target.value)} />
+            <Textarea className={styles.full} label={text.recruiter.vacancyForm.labels.benefits} name="benefits" rows={4} value={form.benefits} error={fieldErrors.benefits} onChange={(event) => updateField("benefits", event.target.value)} />
           </div>
         ) : null}
 
         {activeStep === 3 ? (
           <div className={styles.preview}>
-            <h2>{form.title || t.recruiter.vacancyForm.preview.untitled}</h2>
-            <p>{[form.department, form.city, form.country].filter(Boolean).join(" · ") || t.recruiter.vacancyForm.preview.locationNotSet}</p>
-            <p>{[form.employment_type, form.workplace_type, form.seniority_level].filter(Boolean).join(" · ") || t.recruiter.vacancyForm.preview.attributesNotSet}</p>
-            <strong>{form.salary_min || form.salary_max ? `${form.salary_min || "0"} - ${form.salary_max || "not set"} ${form.salary_currency}` : t.recruiter.vacancyForm.preview.salaryNotListed}</strong>
-            <h3>{t.recruiter.vacancyForm.preview.descLabel}</h3>
-            <div className={styles.copyBlock}>{form.description || t.recruiter.vacancyForm.preview.noDesc}</div>
-            <h3>{t.recruiter.vacancyForm.preview.reqLabel}</h3>
+            <h2>{form.title || text.recruiter.vacancyForm.preview.untitled}</h2>
+            <p>{[form.department, form.city, form.country].filter(Boolean).join(" · ") || text.recruiter.vacancyForm.preview.locationNotSet}</p>
+            <p>{[form.employment_type, form.workplace_type, form.seniority_level].filter(Boolean).join(" · ") || text.recruiter.vacancyForm.preview.attributesNotSet}</p>
+            <strong>{form.salary_min || form.salary_max ? `${form.salary_min || "0"} - ${form.salary_max || "not set"} ${form.salary_currency}` : text.recruiter.vacancyForm.preview.salaryNotListed}</strong>
+            <h3>{text.recruiter.vacancyForm.preview.descLabel}</h3>
+            <div className={styles.copyBlock}>{form.description || text.recruiter.vacancyForm.preview.noDesc}</div>
+            <h3>{text.recruiter.vacancyForm.preview.reqLabel}</h3>
             <div className={styles.copyBlock}>
               {form.requirements.length === 0
-                ? t.recruiter.vacancyForm.preview.noReqs
+                ? text.recruiter.vacancyForm.preview.noReqs
                 : form.requirements.join("\n")}
             </div>
-            <h3>{t.recruiter.vacancyForm.preview.benefitsLabel}</h3>
-            <div className={styles.copyBlock}>{form.benefits || t.recruiter.vacancyForm.preview.noBenefits}</div>
+            <h3>{text.recruiter.vacancyForm.preview.benefitsLabel}</h3>
+            <div className={styles.copyBlock}>{form.benefits || text.recruiter.vacancyForm.preview.noBenefits}</div>
           </div>
         ) : null}
 
         {activeStep === 4 ? (
           <div className={styles.preview}>
-            <h2>{t.recruiter.vacancyForm.publishStep.readyTitle}</h2>
-            <p>{t.recruiter.vacancyForm.publishStep.readyDesc}</p>
+            <h2>{text.recruiter.vacancyForm.publishStep.readyTitle}</h2>
+            <p>{text.recruiter.vacancyForm.publishStep.readyDesc}</p>
             <ul className={styles.publishChecklist}>
               <li className={form.title.trim().length >= 2 ? styles.checkOk : styles.checkFail}>
-                <strong>{t.recruiter.vacancyForm.publishStep.jobTitle}</strong>{" "}
-                {form.title.trim().length >= 2 ? form.title.trim() : t.recruiter.vacancyForm.publishStep.missingRequired}
+                <strong>{text.recruiter.vacancyForm.publishStep.jobTitle}</strong>{" "}
+                {form.title.trim().length >= 2 ? form.title.trim() : text.recruiter.vacancyForm.publishStep.missingRequired}
               </li>
               <li className={form.department.trim().length >= 2 ? styles.checkOk : styles.checkFail}>
-                <strong>{t.recruiter.vacancyForm.publishStep.department}</strong>{" "}
-                {form.department.trim().length >= 2 ? form.department.trim() : t.recruiter.vacancyForm.publishStep.missingRequired}
+                <strong>{text.recruiter.vacancyForm.publishStep.department}</strong>{" "}
+                {form.department.trim().length >= 2 ? form.department.trim() : text.recruiter.vacancyForm.publishStep.missingRequired}
               </li>
               <li className={form.employment_type ? styles.checkOk : styles.checkFail}>
-                <strong>{t.recruiter.vacancyForm.publishStep.employmentType}</strong>{" "}
-                {form.employment_type || t.recruiter.vacancyForm.publishStep.missingRequired}
+                <strong>{text.recruiter.vacancyForm.publishStep.employmentType}</strong>{" "}
+                {form.employment_type || text.recruiter.vacancyForm.publishStep.missingRequired}
               </li>
               <li className={form.workplace_type ? styles.checkOk : styles.checkFail}>
-                <strong>{t.recruiter.vacancyForm.publishStep.workplaceType}</strong>{" "}
-                {form.workplace_type || t.recruiter.vacancyForm.publishStep.missingRequired}
+                <strong>{text.recruiter.vacancyForm.publishStep.workplaceType}</strong>{" "}
+                {form.workplace_type || text.recruiter.vacancyForm.publishStep.missingRequired}
               </li>
               {form.workplace_type !== "remote" ? (
                 <>
                   <li className={form.city.trim().length >= 2 ? styles.checkOk : styles.checkFail}>
-                    <strong>{t.recruiter.vacancyForm.publishStep.city}</strong>{" "}
-                    {form.city.trim().length >= 2 ? form.city.trim() : t.recruiter.vacancyForm.publishStep.missingCity}
+                    <strong>{text.recruiter.vacancyForm.publishStep.city}</strong>{" "}
+                    {form.city.trim().length >= 2 ? form.city.trim() : text.recruiter.vacancyForm.publishStep.missingCity}
                   </li>
                   <li className={form.country.trim().length >= 2 ? styles.checkOk : styles.checkFail}>
-                    <strong>{t.recruiter.vacancyForm.publishStep.country}</strong>{" "}
-                    {form.country.trim().length >= 2 ? form.country.trim() : t.recruiter.vacancyForm.publishStep.missingCountry}
+                    <strong>{text.recruiter.vacancyForm.publishStep.country}</strong>{" "}
+                    {form.country.trim().length >= 2 ? form.country.trim() : text.recruiter.vacancyForm.publishStep.missingCountry}
                   </li>
                 </>
               ) : null}
               <li className={form.description.trim() ? styles.checkOk : styles.checkFail}>
-                <strong>{t.recruiter.vacancyForm.publishStep.description}</strong>{" "}
-                {form.description.trim() ? t.recruiter.vacancyForm.publishStep.complete : t.recruiter.vacancyForm.publishStep.missingDesc}
+                <strong>{text.recruiter.vacancyForm.publishStep.description}</strong>{" "}
+                {form.description.trim() ? text.recruiter.vacancyForm.publishStep.complete : text.recruiter.vacancyForm.publishStep.missingDesc}
               </li>
               <li className={form.salary_max.trim() ? styles.checkOk : styles.checkFail}>
-                <strong>{t.recruiter.vacancyForm.publishStep.salaryMax}</strong>{" "}
+                <strong>{text.recruiter.vacancyForm.publishStep.salaryMax}</strong>{" "}
                 {form.salary_max.trim()
                   ? `${form.salary_max} ${form.salary_currency}`
-                  : t.recruiter.vacancyForm.publishStep.missingSalaryMax}
+                  : text.recruiter.vacancyForm.publishStep.missingSalaryMax}
               </li>
               <li className={form.requirements.length >= 3 ? styles.checkOk : styles.checkFail}>
-                <strong>{t.recruiter.vacancyForm.publishStep.requirements}</strong>{" "}
-                {form.requirements.length}/3 {form.requirements.length < 3 ? t.recruiter.vacancyForm.publishStep.addReqsNote : ""}
+                <strong>{text.recruiter.vacancyForm.publishStep.requirements}</strong>{" "}
+                {form.requirements.length}/3 {form.requirements.length < 3 ? text.recruiter.vacancyForm.publishStep.addReqsNote : ""}
               </li>
             </ul>
             {Object.keys(validateBasicsStep(form)).length > 0 || Object.keys(validateDetailsStep(form)).length > 0 ? (
               <p className={styles.inlineWarning}>
-                {t.recruiter.vacancyForm.someIncomplete}
+                {text.recruiter.vacancyForm.someIncomplete}
               </p>
             ) : null}
           </div>
@@ -489,24 +488,24 @@ export function VacancyForm({ vacancy, mode }: VacancyFormProps) {
 
         <div className={styles.actions}>
           <Button type="button" variant="secondary" onClick={() => router.back()}>
-            {activeStep === 1 || mode === "edit" ? t.recruiter.vacancyForm.buttons.back : t.recruiter.vacancyForm.buttons.cancel}
+            {activeStep === 1 || mode === "edit" ? text.recruiter.vacancyForm.buttons.back : text.recruiter.vacancyForm.buttons.cancel}
           </Button>
           {mode === "create" && activeStep > 1 ? (
             <Button type="button" variant="secondary" onClick={() => setStep((current) => Math.max(1, current - 1))}>
-              {t.recruiter.vacancyForm.buttons.previous}
+              {text.recruiter.vacancyForm.buttons.previous}
             </Button>
           ) : null}
           <Button type="button" variant="secondary" loading={isSaving} onClick={() => saveDraft()}>
-            {mode === "create" ? t.recruiter.vacancyForm.buttons.saveDraft : t.recruiter.vacancyForm.buttons.saveChanges}
+            {mode === "create" ? text.recruiter.vacancyForm.buttons.saveDraft : text.recruiter.vacancyForm.buttons.saveChanges}
           </Button>
           {mode === "create" && activeStep < 4 ? (
             <Button type="button" onClick={handleContinue}>
-              {t.recruiter.vacancyForm.buttons.continue}
+              {text.recruiter.vacancyForm.buttons.continue}
             </Button>
           ) : null}
           {mode === "create" && activeStep === 4 ? (
             <Button type="button" loading={isSaving} onClick={handlePublish}>
-              {t.recruiter.vacancyForm.buttons.publishVacancy}
+              {text.recruiter.vacancyForm.buttons.publishVacancy}
             </Button>
           ) : null}
         </div>

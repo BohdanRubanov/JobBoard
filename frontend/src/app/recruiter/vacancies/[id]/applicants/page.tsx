@@ -8,7 +8,7 @@ import { useListApplicantsQuery, useScheduleInterviewMutation, type ApplicantSum
 import { useGetRecruiterVacancyQuery } from "@/entities/vacancy/api/vacanciesApi";
 import { getApiErrorMessage } from "@/shared/api/error";
 import { getApiBaseUrl } from "@/shared/config/env";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { Badge, Button, EmptyState, ErrorState, Modal, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
@@ -23,19 +23,19 @@ function stageTone(stage: string): "neutral" | "success" | "warning" | "danger" 
 
 function formatStage(stage: string): string {
   const labels: Record<string, string> = {
-    submitted: "Submitted",
-    reviewing: "In review",
-    interview: "Interview",
-    offer: "Offer",
-    hired: "Hired",
-    rejected: "Rejected"
+    submitted: text.stages.submitted,
+    reviewing: text.stages.reviewing,
+    interview: text.stages.interview,
+    offer: text.stages.offer,
+    hired: text.stages.hired,
+    rejected: text.stages.rejected
   };
   return labels[stage] ?? stage;
 }
 
 function formatDate(isoDate: string): string {
   try {
-    return new Date(isoDate).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    return new Date(isoDate).toLocaleDateString("uk-UA", { year: "numeric", month: "short", day: "numeric" });
   } catch {
     return isoDate;
   }
@@ -47,7 +47,7 @@ async function downloadResume(fileId: string) {
     headers: token ? { Authorization: `Bearer ${token}` } : undefined
   });
   if (!response.ok) {
-    throw new Error("Resume download failed.");
+    throw new Error(text.recruiter.applicants.resumeDownloadFailed);
   }
   const blob = await response.blob();
   const disposition = response.headers.get("content-disposition") ?? "";
@@ -97,7 +97,6 @@ function ScheduleInterviewModal({
   open: boolean;
   onClose: () => void;
 }) {
-  const t = useT();
   const [scheduleInterview, scheduleState] = useScheduleInterviewMutation();
   const [scheduledAt, setScheduledAt] = useState(() => toLocalDateTimeValue(new Date(Date.now() + 24 * 60 * 60 * 1000)));
   const [duration, setDuration] = useState("30");
@@ -111,7 +110,7 @@ function ScheduleInterviewModal({
     setError("");
     const parsedDate = new Date(scheduledAt);
     if (Number.isNaN(parsedDate.getTime()) || parsedDate <= new Date()) {
-      setError(t.recruiter.applicants.chooseFuture);
+      setError(text.recruiter.applicants.chooseFuture);
       return;
     }
     try {
@@ -134,41 +133,41 @@ function ScheduleInterviewModal({
   const name = applicant ? `${applicant.candidate.first_name} ${applicant.candidate.last_name}`.trim() : "candidate";
 
   return (
-    <Modal open={open} title={`${t.recruiter.applicants.scheduleModal.prefix} ${name}`} onClose={scheduleState.isLoading ? () => undefined : onClose}>
+    <Modal open={open} title={`${text.recruiter.applicants.scheduleModal.prefix} ${name}`} onClose={scheduleState.isLoading ? () => undefined : onClose}>
       <div className={styles.modalGrid}>
         <label>
-          <span>{t.recruiter.applicants.scheduleModal.dateTime}</span>
+          <span>{text.recruiter.applicants.scheduleModal.dateTime}</span>
           <input type="datetime-local" value={scheduledAt} onChange={(event) => setScheduledAt(event.target.value)} />
         </label>
         <label>
-          <span>{t.recruiter.applicants.scheduleModal.duration}</span>
+          <span>{text.recruiter.applicants.scheduleModal.duration}</span>
           <select value={duration} onChange={(event) => setDuration(event.target.value)}>
-            <option value="30">{t.recruiter.applicants.scheduleModal.min30}</option>
-            <option value="45">{t.recruiter.applicants.scheduleModal.min45}</option>
-            <option value="60">{t.recruiter.applicants.scheduleModal.min60}</option>
-            <option value="90">{t.recruiter.applicants.scheduleModal.min90}</option>
+            <option value="30">{text.recruiter.applicants.scheduleModal.min30}</option>
+            <option value="45">{text.recruiter.applicants.scheduleModal.min45}</option>
+            <option value="60">{text.recruiter.applicants.scheduleModal.min60}</option>
+            <option value="90">{text.recruiter.applicants.scheduleModal.min90}</option>
           </select>
         </label>
         <label>
-          <span>{t.recruiter.applicants.scheduleModal.location}</span>
-          <input value={location} onChange={(event) => setLocation(event.target.value)} placeholder={t.recruiter.applicants.scheduleModal.locationPlaceholder} />
+          <span>{text.recruiter.applicants.scheduleModal.location}</span>
+          <input value={location} onChange={(event) => setLocation(event.target.value)} placeholder={text.recruiter.applicants.scheduleModal.locationPlaceholder} />
         </label>
         <label>
-          <span>{t.recruiter.applicants.scheduleModal.meetingLink}</span>
-          <input value={meetingUrl} onChange={(event) => setMeetingUrl(event.target.value)} placeholder={t.recruiter.applicants.scheduleModal.meetingLinkPlaceholder} />
+          <span>{text.recruiter.applicants.scheduleModal.meetingLink}</span>
+          <input value={meetingUrl} onChange={(event) => setMeetingUrl(event.target.value)} placeholder={text.recruiter.applicants.scheduleModal.meetingLinkPlaceholder} />
         </label>
         <label className={styles.full}>
-          <span>{t.recruiter.applicants.scheduleModal.notes}</span>
+          <span>{text.recruiter.applicants.scheduleModal.notes}</span>
           <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} />
         </label>
       </div>
       {error ? <div className={styles.errorNotice}>{error}</div> : null}
       <div className={styles.modalActions}>
         <Button type="button" variant="secondary" disabled={scheduleState.isLoading} onClick={onClose}>
-          {t.recruiter.applicants.scheduleModal.cancel}
+          {text.recruiter.applicants.scheduleModal.cancel}
         </Button>
         <Button type="button" loading={scheduleState.isLoading} onClick={handleSave}>
-          {t.recruiter.applicants.scheduleModal.schedule}
+          {text.recruiter.applicants.scheduleModal.schedule}
         </Button>
       </div>
     </Modal>
@@ -176,7 +175,6 @@ function ScheduleInterviewModal({
 }
 
 function ApplicantsContent({ vacancyId }: { vacancyId: string }) {
-  const t = useT();
   const [stageFilter, setStageFilter] = useState("");
   const [search, setSearch] = useState("");
   const [downloadError, setDownloadError] = useState("");
@@ -201,7 +199,7 @@ function ApplicantsContent({ vacancyId }: { vacancyId: string }) {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{text.common.retry}</Button>} />;
   }
 
   const applicants = data?.items ?? [];
@@ -213,9 +211,9 @@ function ApplicantsContent({ vacancyId }: { vacancyId: string }) {
       {exportError ? <div className={styles.errorNotice}>{exportError}</div> : null}
       <div className={styles.vacancyTitle}>
         <Link href={`/recruiter/vacancies/${vacancyId}`} className={styles.backLink}>
-          {t.recruiter.applicants.backTo} {vacancy?.title ?? "vacancy"}
+          {text.recruiter.applicants.backTo} {vacancy?.title ?? "vacancy"}
         </Link>
-        <Badge tone="neutral">{applicants.length} {t.recruiter.applicants.title.toLowerCase()}</Badge>
+        <Badge tone="neutral">{applicants.length} {text.recruiter.applicants.title.toLowerCase()}</Badge>
         <Button
           type="button"
           size="sm"
@@ -226,19 +224,19 @@ function ApplicantsContent({ vacancyId }: { vacancyId: string }) {
             setIsExporting(true);
             exportApplicantsCSV(vacancyId)
               .catch(() => {
-                setExportError(t.recruiter.applicants.csvExportFailed);
+                setExportError(text.recruiter.applicants.csvExportFailed);
               })
               .finally(() => setIsExporting(false));
           }}
         >
-          {t.recruiter.applicants.exportCSV}
+          {text.recruiter.applicants.exportCSV}
         </Button>
       </div>
 
       <div className={styles.filters}>
         <input
           type="text"
-          placeholder={t.recruiter.applicants.searchByName}
+          placeholder={text.recruiter.applicants.searchByName}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className={styles.searchInput}
@@ -248,7 +246,7 @@ function ApplicantsContent({ vacancyId }: { vacancyId: string }) {
           onChange={(e) => setStageFilter(e.target.value)}
           className={styles.stageSelect}
         >
-          <option value="">{t.recruiter.applicants.allStages}</option>
+          <option value="">{text.recruiter.applicants.allStages}</option>
           {stages.map((s) => (
             <option key={s} value={s}>{formatStage(s)}</option>
           ))}
@@ -257,8 +255,8 @@ function ApplicantsContent({ vacancyId }: { vacancyId: string }) {
 
       {applicants.length === 0 ? (
         <EmptyState
-          title={t.recruiter.applicants.noApplicants}
-          description={t.recruiter.applicants.noApplicantsDesc}
+          title={text.recruiter.applicants.noApplicants}
+          description={text.recruiter.applicants.noApplicantsDesc}
         />
       ) : (
         <div className={styles.list}>
@@ -276,14 +274,14 @@ function ApplicantsContent({ vacancyId }: { vacancyId: string }) {
                   {applicant.candidate.first_name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className={styles.main}>
-                  <h2>{name || t.recruiter.applicants.unknown}</h2>
-                  <p className={styles.title}>{applicant.candidate.current_title || t.recruiter.applicants.noTitle}</p>
+                  <h2>{name || text.recruiter.applicants.unknown}</h2>
+                  <p className={styles.title}>{applicant.candidate.current_title || text.recruiter.applicants.noTitle}</p>
                   <p className={styles.location}>
-                    {[applicant.candidate.city, applicant.candidate.country].filter(Boolean).join(", ") || t.recruiter.applicants.locationUnknown}
+                    {[applicant.candidate.city, applicant.candidate.country].filter(Boolean).join(", ") || text.recruiter.applicants.locationUnknown}
                   </p>
-                  <p className={styles.date}>{t.recruiter.applicants.appliedOn} {formatDate(applicant.applied_at)}</p>
+                  <p className={styles.date}>{text.recruiter.applicants.appliedOn} {formatDate(applicant.applied_at)}</p>
                   {applicant.match_score != null ? (
-                    <p className={styles.score}>{t.recruiter.applicants.match} {applicant.match_score}%</p>
+                    <p className={styles.score}>{text.recruiter.applicants.match} {applicant.match_score}%</p>
                   ) : null}
                 </div>
                 <div className={styles.side}>
@@ -296,17 +294,17 @@ function ApplicantsContent({ vacancyId }: { vacancyId: string }) {
                       onClick={() => {
                         setDownloadError("");
                         downloadResume(applicant.resume_file_id!).catch((requestError: unknown) => {
-                          setDownloadError(t.recruiter.applicants.resumeDownloadFailed);
+                          setDownloadError(text.recruiter.applicants.resumeDownloadFailed);
                         });
                       }}
                     >
-                      {t.recruiter.applicants.resume}
+                      {text.recruiter.applicants.resume}
                     </Button>
                   ) : null}
-                  <Button href={`/recruiter/applications/${applicant.id}`} size="sm">{t.recruiter.applicants.viewDetails}</Button>
+                  <Button href={`/recruiter/applications/${applicant.id}`} size="sm">{text.recruiter.applicants.viewDetails}</Button>
                   {applicant.status === "active" && applicant.stage !== "rejected" && applicant.stage !== "hired" ? (
                     <Button type="button" size="sm" variant="secondary" onClick={() => setScheduleTarget(applicant)}>
-                      {t.recruiter.applicants.schedule}
+                      {text.recruiter.applicants.schedule}
                     </Button>
                   ) : null}
                 </div>
@@ -325,13 +323,12 @@ function ApplicantsContent({ vacancyId }: { vacancyId: string }) {
 }
 
 export default function RecruiterApplicantsPage() {
-  const t = useT();
   const params = useParams<{ id: string }>();
   const vacancyId = params?.id ?? "";
 
   return (
     <>
-      <DashboardPageHeading title={t.recruiter.applicants.title} subtitle={t.recruiter.applicants.subtitle} />
+      <DashboardPageHeading title={text.recruiter.applicants.title} subtitle={text.recruiter.applicants.subtitle} />
       <ApplicantsContent vacancyId={vacancyId} />
     </>
   );

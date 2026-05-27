@@ -40,7 +40,7 @@ RETURNING created_at;
 	).Scan(&savedJob.CreatedAt)
 	if err != nil {
 		if isUniqueViolation(err, "saved_jobs_pkey") {
-			return apperrors.Conflict("vacancy is already saved")
+			return apperrors.Conflict("вакансію вже збережено")
 		}
 
 		return fmt.Errorf("create saved job: %w", err)
@@ -62,7 +62,7 @@ WHERE candidate_user_id = $1
 	}
 
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("saved job not found")
+		return apperrors.NotFound("збережену вакансію не знайдено")
 	}
 
 	return nil
@@ -161,7 +161,7 @@ func scanSavedJobSummary(scanner rowScanner) (*domain.SavedJobSummary, error) {
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, apperrors.NotFound("saved job not found")
+			return nil, apperrors.NotFound("збережену вакансію не знайдено")
 		}
 		return nil, fmt.Errorf("scan saved job summary: %w", err)
 	}

@@ -302,7 +302,7 @@ RETURNING updated_at;
 	).Scan(&application.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return apperrors.NotFound("application not found")
+			return apperrors.NotFound("заявку не знайдено")
 		}
 		return fmt.Errorf("update application: %w", err)
 	}
@@ -655,7 +655,7 @@ func scanApplicationDetail(scanner rowScanner) (*domain.ApplicationDetail, error
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, apperrors.NotFound("application not found")
+			return nil, apperrors.NotFound("заявку не знайдено")
 		}
 		return nil, fmt.Errorf("scan application detail: %w", err)
 	}

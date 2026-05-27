@@ -34,7 +34,7 @@ func NewService(repo domain.RecruiterProfileRepository, logger *zap.Logger) *Ser
 
 func (s *Service) GetMe(ctx context.Context, userID uuid.UUID) (*domain.RecruiterProfile, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	return s.repo.GetByUserID(ctx, userID)
@@ -42,7 +42,7 @@ func (s *Service) GetMe(ctx context.Context, userID uuid.UUID) (*domain.Recruite
 
 func (s *Service) UpdateMe(ctx context.Context, userID uuid.UUID, input UpdateInput) (*domain.RecruiterProfile, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	current, err := s.repo.GetByUserID(ctx, userID)
@@ -53,9 +53,9 @@ func (s *Service) UpdateMe(ctx context.Context, userID uuid.UUID, input UpdateIn
 	firstName := strings.TrimSpace(input.FirstName)
 	lastName := strings.TrimSpace(input.LastName)
 	if firstName == "" || lastName == "" {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"first_name": "first name is required",
-			"last_name":  "last name is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"first_name": "ім'я є обов'язковим",
+			"last_name":  "прізвище є обов'язковим",
 		})
 	}
 

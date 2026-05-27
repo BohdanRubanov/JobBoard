@@ -58,7 +58,7 @@ func (h *SecurityHandler) RevokeSession(c *fiber.Ctx) error {
 
 	sessionID, err := uuid.Parse(c.Params("id"))
 	if err != nil {
-		return apperrors.Validation("invalid request", map[string]string{
+		return apperrors.Validation("некоректний запит", map[string]string{
 			"id": "session id must be a valid UUID",
 		})
 	}

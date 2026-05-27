@@ -68,7 +68,7 @@ func (h *SavedJobHandler) Save(c *fiber.Ctx) error {
 
 	vacancyID, err := uuid.Parse(req.VacancyID)
 	if err != nil {
-		return apperrors.Validation("invalid request", map[string]string{
+		return apperrors.Validation("некоректний запит", map[string]string{
 			"vacancy_id": "vacancy_id must be a valid UUID",
 		})
 	}

@@ -50,7 +50,7 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
       <button
         type="button"
         className={styles.backdrop}
-        aria-label="Close dialog"
+        aria-label="Закрити діалог"
         onMouseDown={onClose}
       />
       <section

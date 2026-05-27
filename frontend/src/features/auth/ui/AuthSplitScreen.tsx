@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 
 import { designAssets, wideIllustrationSize } from "@/shared/config/designAssets";
+import { text } from "@/shared/text";
 
 import styles from "./AuthSplitScreen.module.scss";
 
@@ -50,7 +51,7 @@ export function AuthSplitScreen({ title, description, benefits, children }: Auth
             </div>
           ))}
         </div>
-        <p className={styles.note}>Protected by secure sign-in and email verification.</p>
+        <p className={styles.note}>{text.auth.secureNote}</p>
       </section>
 
       <section className={styles.formSide}>{children}</section>

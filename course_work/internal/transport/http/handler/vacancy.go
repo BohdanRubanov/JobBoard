@@ -169,7 +169,7 @@ func (h *VacancyHandler) ListPublicVacancies(c *fiber.Ctx) error {
 	if req.CompanyID != "" {
 		parsed, err := uuid.Parse(req.CompanyID)
 		if err != nil {
-			return apperrors.Validation("invalid request", map[string]string{
+			return apperrors.Validation("некоректний запит", map[string]string{
 				"company_id": "company_id must be a valid UUID",
 			})
 		}

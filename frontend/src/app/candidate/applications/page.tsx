@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useGetMyApplicationsQuery } from "@/entities/application/api/applicationsApi";
 import { getApiErrorMessage } from "@/shared/api/error";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { Badge, Button, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
@@ -28,18 +28,17 @@ function formatDate(isoDate: string): string {
 }
 
 function ApplicationsList() {
-  const t = useT();
   const [offset, setOffset] = useState(0);
   const { data, isLoading, isFetching, error, refetch } = useGetMyApplicationsQuery({ limit: PAGE_LIMIT, offset });
 
   function formatStage(stage: string): string {
     const labels: Record<string, string> = {
-      submitted: t.stages.submitted,
-      reviewing: t.stages.reviewing,
-      interview: t.stages.interview,
-      offer: t.stages.offer,
-      hired: t.stages.hired,
-      rejected: t.stages.rejected
+      submitted: text.stages.submitted,
+      reviewing: text.stages.reviewing,
+      interview: text.stages.interview,
+      offer: text.stages.offer,
+      hired: text.stages.hired,
+      rejected: text.stages.rejected
     };
     return labels[stage] ?? stage;
   }
@@ -56,15 +55,15 @@ function ApplicationsList() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{text.common.retry}</Button>} />;
   }
 
   if (!data || data.items.length === 0) {
     return (
       <EmptyState
-        title={t.candidate.applications.noApps}
-        description={t.candidate.applications.noAppsDesc}
-        action={<Button href="/jobs">{t.candidate.applications.browseJobs}</Button>}
+        title={text.candidate.applications.noApps}
+        description={text.candidate.applications.noAppsDesc}
+        action={<Button href="/jobs">{text.candidate.applications.browseJobs}</Button>}
       />
     );
   }
@@ -77,11 +76,11 @@ function ApplicationsList() {
             <div className={styles.main}>
               <h2 className={styles.title}>{app.vacancy.title}</h2>
               <p className={styles.company}>{app.vacancy.company.name}</p>
-              <p className={styles.date}>{t.candidate.applications.appliedOn} {formatDate(app.applied_at)}</p>
+              <p className={styles.date}>{text.candidate.applications.appliedOn} {formatDate(app.applied_at)}</p>
             </div>
             <div className={styles.side}>
               <Badge tone={stageTone(app.stage)}>{formatStage(app.stage)}</Badge>
-              <Button href={`/candidate/applications/${app.id}`} variant="secondary" size="sm">{t.candidate.applications.view}</Button>
+              <Button href={`/candidate/applications/${app.id}`} variant="secondary" size="sm">{text.candidate.applications.view}</Button>
             </div>
           </article>
         ))}
@@ -90,11 +89,11 @@ function ApplicationsList() {
       {(data.meta.nextOffset !== undefined || offset > 0) ? (
         <div className={styles.pagination}>
           <Button type="button" variant="secondary" disabled={offset <= 0} onClick={() => setOffset(Math.max(0, offset - PAGE_LIMIT))}>
-            {t.candidate.applications.previous}
+            {text.candidate.applications.previous}
           </Button>
-          <span>{t.candidate.applications.page} {Math.floor(offset / PAGE_LIMIT) + 1}</span>
+          <span>{text.candidate.applications.page} {Math.floor(offset / PAGE_LIMIT) + 1}</span>
           <Button type="button" variant="secondary" disabled={data.meta.nextOffset === undefined} onClick={() => setOffset(data.meta.nextOffset ?? offset)}>
-            {t.candidate.applications.next}
+            {text.candidate.applications.next}
           </Button>
         </div>
       ) : null}
@@ -103,10 +102,9 @@ function ApplicationsList() {
 }
 
 export default function CandidateApplicationsPage() {
-  const t = useT();
   return (
     <>
-      <DashboardPageHeading title={t.candidate.applications.title} subtitle={t.candidate.applications.subtitle} />
+      <DashboardPageHeading title={text.candidate.applications.title} subtitle={text.candidate.applications.subtitle} />
       <ApplicationsList />
     </>
   );

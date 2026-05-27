@@ -1,7 +1,11 @@
-import type { TranslationShape } from "./en";
 
-const uk: TranslationShape = {
+
+export const text = {
 	common: {
+		brand: "JobBoard",
+		homeAriaLabel: "JobBoard — на головну",
+		mainNavigation: "Головна навігація",
+		mobileNavigation: "Мобільна навігація",
 		save: "Зберегти",
 		cancel: "Скасувати",
 		back: "Назад",
@@ -136,7 +140,6 @@ const uk: TranslationShape = {
 			companyNameRequired: "Назва компанії є обов'язковою для рекрутерів.",
 			chooseRole: "Оберіть роль: кандидат або рекрутер.",
 		},
-		brand: "JobBoard",
 		fields: {
 			email: "Електронна пошта",
 			password: "Пароль",
@@ -989,6 +992,10 @@ const uk: TranslationShape = {
 	},
 
 	companies: {
+		heroImageAlt: "Ілюстрація каталогу компаній",
+		filterPanelLabel: "Фільтри компаній",
+		loadingLabel: "Завантаження компаній",
+		paginationLabel: "Пагінація компаній",
 		eyebrow: "Каталог компаній",
 		title: "Досліджуйте роботодавців, перш ніж подавати заявку.",
 		desc: "Порівнюйте профілі компаній, локації найму, галузі та відкриті ролі від роботодавців, які публікують вакансії на JobBoard.",
@@ -1092,4 +1099,3 @@ const uk: TranslationShape = {
 	},
 };
 
-export default uk;

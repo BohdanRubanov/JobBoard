@@ -65,21 +65,21 @@ export default function AdminApplicationsPage() {
   const meta = data?.meta;
   const total = meta?.total ?? 0;
   const hasPrev = offset > 0;
-  const hasNext = meta?.next_offset != null;
+  const hasНаступна = meta?.next_offset != null;
 
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <div>
           <h1>Applications</h1>
-          <p>View all job applications across the platform.</p>
+          <p>Перегляд усіх заявок на вакансії на платформі.</p>
         </div>
       </div>
 
       <div className={styles.toolbar}>
         <input
           className={styles.searchInput}
-          placeholder="Filter by vacancy ID…"
+          placeholder="Фільтр за ID вакансії…"
           value={vacancyId}
           onChange={(e) => handleVacancyFilter(e.target.value)}
           style={{ maxWidth: 280 }}
@@ -114,7 +114,7 @@ export default function AdminApplicationsPage() {
         {isLoading || isFetching ? (
           <div style={{ padding: "1.5rem" }}><Skeleton rows={5} /></div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>No applications found.</div>
+          <div className={styles.emptyState}>Ні applications found.</div>
         ) : (
           <table className={styles.table}>
             <thead>
@@ -150,14 +150,14 @@ export default function AdminApplicationsPage() {
         )}
         <div className={styles.pagination}>
           <span>
-            {total > 0 ? `Showing ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} of ${total}` : "No results"}
+            {total > 0 ? `Показано ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} з ${total}` : "Нічого не знайдено"}
           </span>
           <div className={styles.paginationButtons}>
             <button className={styles.paginationBtn} disabled={!hasPrev} onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}>
-              Previous
+              Попередня
             </button>
-            <button className={styles.paginationBtn} disabled={!hasNext} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
-              Next
+            <button className={styles.paginationBtn} disabled={!hasНаступна} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
+              Наступна
             </button>
           </div>
         </div>

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { text } from "@/shared/text";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 
@@ -31,23 +32,23 @@ export function SearchBar({ initialValue, onSubmit, loading = false, className }
   return (
     <form className={`${styles.search} ${className ?? ""}`} onSubmit={handleSubmit}>
       <Input
-        label="Keyword"
-        aria-label="Search jobs"
+        label={text.jobFilters.keyword}
+        aria-label={text.jobs.searchTitle}
         name="q"
-        placeholder="Job title, skill, or company"
+        placeholder={text.jobFilters.keywordPlaceholder}
         value={q}
         onChange={(event) => setQ(event.target.value)}
       />
       <Input
-        label="City"
-        aria-label="City"
+        label={text.jobFilters.city}
+        aria-label={text.jobFilters.city}
         name="city"
-        placeholder="City"
+        placeholder={text.jobFilters.city}
         value={city}
         onChange={(event) => setCity(event.target.value)}
       />
       <Button type="submit" size="lg" loading={loading}>
-        Search jobs
+        Пошук вакансій
       </Button>
     </form>
   );

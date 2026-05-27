@@ -154,7 +154,7 @@ WHERE u.id = $1;
 	)
 	if err != nil {
 		if err == pgx.ErrNoRows {
-			return nil, apperrors.NotFound("user not found")
+			return nil, apperrors.NotFound("користувача не знайдено")
 		}
 		return nil, fmt.Errorf("get admin user detail: %w", err)
 	}
@@ -188,7 +188,7 @@ func (r *AdminRepository) DeleteUser(ctx context.Context, userID uuid.UUID) erro
 		return fmt.Errorf("delete user: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("user not found")
+		return apperrors.NotFound("користувача не знайдено")
 	}
 	return nil
 }
@@ -443,7 +443,7 @@ WHERE c.id = $1;
 	)
 	if err != nil {
 		if err == pgx.ErrNoRows {
-			return nil, apperrors.NotFound("company not found")
+			return nil, apperrors.NotFound("компанію не знайдено")
 		}
 		return nil, fmt.Errorf("get admin company detail: %w", err)
 	}
@@ -457,7 +457,7 @@ func (r *AdminRepository) DeleteCompany(ctx context.Context, companyID uuid.UUID
 		return fmt.Errorf("delete company: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("company not found")
+		return apperrors.NotFound("компанію не знайдено")
 	}
 	return nil
 }
@@ -593,7 +593,7 @@ func (r *AdminRepository) DeleteVacancy(ctx context.Context, vacancyID uuid.UUID
 		return fmt.Errorf("admin delete vacancy: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("vacancy not found")
+		return apperrors.NotFound("вакансію не знайдено")
 	}
 	return nil
 }
@@ -702,7 +702,7 @@ WHERE a.id = $1;
 	)
 	if err != nil {
 		if err == pgx.ErrNoRows {
-			return nil, apperrors.NotFound("application not found")
+			return nil, apperrors.NotFound("заявку не знайдено")
 		}
 		return nil, fmt.Errorf("get admin application detail: %w", err)
 	}

@@ -53,8 +53,8 @@ func (s *Service) Save(ctx context.Context, actorUserID uuid.UUID, actorRole str
 	}
 
 	if vacancyID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"vacancy_id": "vacancy id is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"vacancy_id": "ідентифікатор вакансії є обов'язковим",
 		})
 	}
 
@@ -89,7 +89,7 @@ func (s *Service) Save(ctx context.Context, actorUserID uuid.UUID, actorRole str
 		}
 	}
 
-	return nil, apperrors.NotFound("saved job not found")
+	return nil, apperrors.NotFound("збережену вакансію не знайдено")
 }
 
 func (s *Service) Unsave(ctx context.Context, actorUserID uuid.UUID, actorRole string, vacancyID uuid.UUID) error {
@@ -98,8 +98,8 @@ func (s *Service) Unsave(ctx context.Context, actorUserID uuid.UUID, actorRole s
 	}
 
 	if vacancyID == uuid.Nil {
-		return apperrors.Validation("invalid request", map[string]string{
-			"vacancy_id": "vacancy id is required",
+		return apperrors.Validation("некоректний запит", map[string]string{
+			"vacancy_id": "ідентифікатор вакансії є обов'язковим",
 		})
 	}
 
@@ -148,11 +148,11 @@ func (s *Service) List(ctx context.Context, actorUserID uuid.UUID, actorRole str
 
 func ensureCandidateActor(actorUserID uuid.UUID, actorRole string) error {
 	if actorUserID == uuid.Nil {
-		return apperrors.Unauthorized("authentication required")
+		return apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	if actorRole != domain.UserRoleCandidate {
-		return apperrors.Forbidden("candidate access required")
+		return apperrors.Forbidden("потрібен доступ кандидата")
 	}
 
 	return nil

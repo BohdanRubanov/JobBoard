@@ -78,7 +78,7 @@ RETURNING id, created_at, updated_at;
 	).Scan(&user.ID, &user.CreatedAt, &user.UpdatedAt)
 	if err != nil {
 		if isUniqueViolation(err, "users_email_key") {
-			return apperrors.Conflict("email is already taken")
+			return apperrors.Conflict("email вже зайнятий")
 		}
 
 		return fmt.Errorf("create user: %w", err)
@@ -162,7 +162,7 @@ WHERE id = $1;
 	}
 
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("user not found")
+		return apperrors.NotFound("користувача не знайдено")
 	}
 
 	return nil
@@ -181,7 +181,7 @@ WHERE id = $1;
 	}
 
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("user not found")
+		return apperrors.NotFound("користувача не знайдено")
 	}
 
 	return nil
@@ -201,7 +201,7 @@ WHERE id = $1;
 		return fmt.Errorf("set user avatar: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("user not found")
+		return apperrors.NotFound("користувача не знайдено")
 	}
 	return nil
 }
@@ -221,7 +221,7 @@ WHERE id = $1;
 	}
 
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("user not found")
+		return apperrors.NotFound("користувача не знайдено")
 	}
 
 	return nil
@@ -254,7 +254,7 @@ RETURNING id, created_at;
 	).Scan(&session.ID, &session.CreatedAt)
 	if err != nil {
 		if isUniqueViolation(err, "sessions_refresh_token_hash_key") {
-			return apperrors.Conflict("session token conflict")
+			return apperrors.Conflict("конфлікт токена сесії")
 		}
 
 		return fmt.Errorf("create session: %w", err)
@@ -376,7 +376,7 @@ WHERE id = $1;
 	}
 
 	if tag.RowsAffected() == 0 {
-		return apperrors.NotFound("session not found")
+		return apperrors.NotFound("сесію не знайдено")
 	}
 
 	return nil
@@ -680,7 +680,7 @@ func scanUser(scanner userScanner) (*domain.User, error) {
 		&user.UpdatedAt,
 	); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, apperrors.NotFound("user not found")
+			return nil, apperrors.NotFound("користувача не знайдено")
 		}
 
 		return nil, fmt.Errorf("scan user: %w", err)
@@ -729,7 +729,7 @@ func scanSession(scanner sessionScanner) (*domain.Session, error) {
 		&session.CreatedAt,
 	); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, apperrors.NotFound("session not found")
+			return nil, apperrors.NotFound("сесію не знайдено")
 		}
 
 		return nil, fmt.Errorf("scan session: %w", err)

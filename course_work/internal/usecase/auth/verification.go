@@ -15,8 +15,8 @@ import (
 
 func (s *Service) VerifyEmail(ctx context.Context, input VerifyEmailInput) error {
 	if strings.TrimSpace(input.Token) == "" {
-		return apperrors.Validation("invalid request", map[string]string{
-			"token": "token is required",
+		return apperrors.Validation("некоректний запит", map[string]string{
+			"token": "токен є обов'язковим",
 		})
 	}
 
@@ -26,7 +26,7 @@ func (s *Service) VerifyEmail(ctx context.Context, input VerifyEmailInput) error
 		verificationToken, err := s.emailVerificationTokens.GetByTokenHashForUpdate(txCtx, platformauth.HashToken(input.Token))
 		if err != nil {
 			if apperrors.HasCode(err, "not_found") {
-				return apperrors.BadRequest("invalid verification token")
+				return apperrors.BadRequest("некоректний токен підтвердження")
 			}
 
 			return err
@@ -62,7 +62,7 @@ func (s *Service) VerifyEmail(ctx context.Context, input VerifyEmailInput) error
 
 func (s *Service) ResendVerification(ctx context.Context, input ResendVerificationInput) (*ResendVerificationResult, error) {
 	if input.UserID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	user, err := s.users.GetByID(ctx, input.UserID)

@@ -20,6 +20,7 @@ import {
 import type { Vacancy } from "@/entities/vacancy/model/types";
 import { useAppSelector } from "@/app/store/hooks";
 import { getApiErrorMessage } from "@/shared/api/error";
+import { text } from "@/shared/text";
 import { classNames } from "@/shared/lib/classNames";
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
@@ -107,8 +108,8 @@ export function JobCard({ vacancy, variant = "list" }: JobCardProps) {
         </div>
 
         <p className={styles.salary}>
-          {salary ?? "Salary not listed"}
-          {variant === "list" ? ` · Posted ${formatPublishedDate(vacancy.publishedAt)}` : null}
+          {salary ?? text.common.salaryNotListed}
+          {variant === "list" ? ` · Опубліковано ${formatPublishedDate(vacancy.publishedAt)}` : null}
         </p>
       </div>
 
@@ -120,26 +121,26 @@ export function JobCard({ vacancy, variant = "list" }: JobCardProps) {
             loading={isSavePending}
             onClick={handleSaveToggle}
           >
-            {isSaved ? "Saved" : "Save"}
+            {isSaved ? text.jobs.vacancy.saved : text.common.save}
           </Button>
         ) : null}
         {isCandidate ? (
           hasApplied && application ? (
             <Link className={styles.applyLink} href={`/candidate/applications/${application.id}`}>
-              Applied
+              {text.jobs.vacancy.applied}
             </Link>
           ) : (
             <Button type="button" loading={applyState.isLoading} onClick={handleApply}>
-              Apply now
+              {text.jobs.vacancy.applyNow}
             </Button>
           )
         ) : user?.role === "recruiter" ? null : (
           <Link className={classNames(styles.actionLink, styles.primaryActionLink)} href={`/auth/sign-in?next=${encodeURIComponent(`/jobs/${vacancy.id}`)}`}>
-            Apply now
+            {text.jobs.vacancy.applyNow}
           </Link>
         )}
         <Link className={classNames(styles.actionLink, styles.secondaryActionLink)} href={`/jobs/${vacancy.id}`}>
-          {variant === "compact" ? "View" : "View job"}
+          {variant === "compact" ? text.common.view : text.candidate.savedJobs.viewJob}
         </Link>
       </div>
       {applyError ? <p className={styles.errorText}>{applyError}</p> : null}

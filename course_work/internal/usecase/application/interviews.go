@@ -22,19 +22,19 @@ func (s *Service) ScheduleInterview(ctx context.Context, actorUserID uuid.UUID, 
 		return nil, apperrors.Internal("interview repository is not configured")
 	}
 	if applicationID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{"id": "application id is required"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор заявки є обов'язковим"})
 	}
 
 	scheduledAt := input.ScheduledAt.UTC()
 	if !scheduledAt.After(time.Now().UTC()) {
-		return nil, apperrors.Validation("invalid request", map[string]string{"scheduled_at": "interview must be scheduled in the future"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"scheduled_at": "співбесіду потрібно запланувати в майбутньому"})
 	}
 	duration := input.DurationMinutes
 	if duration <= 0 {
 		duration = 30
 	}
 	if duration > 480 {
-		return nil, apperrors.Validation("invalid request", map[string]string{"duration_minutes": "duration must be 480 minutes or less"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"duration_minutes": "тривалість має бути не більше 480 хвилин"})
 	}
 
 	var result *domain.Interview
@@ -44,7 +44,7 @@ func (s *Service) ScheduleInterview(ctx context.Context, actorUserID uuid.UUID, 
 			return err
 		}
 		if detail.Application.Status != domain.ApplicationStatusActive || detail.Application.Stage == domain.ApplicationStageRejected || detail.Application.Stage == domain.ApplicationStageHired {
-			return apperrors.Conflict("cannot schedule an interview for this application")
+			return apperrors.Conflict("не можна запланувати співбесіду для цієї заявки")
 		}
 
 		interview := &domain.Interview{
@@ -77,8 +77,8 @@ func (s *Service) ScheduleInterview(ctx context.Context, actorUserID uuid.UUID, 
 			if _, err := s.notifications.Create(txCtx, notificationInput(
 				detail.Application.CandidateUserID,
 				domain.NotificationTypeInterviewScheduled,
-				"Interview scheduled",
-				fmt.Sprintf("Your interview for %s is scheduled for %s.", detail.Vacancy.Title, scheduledAt.Format(time.RFC1123)),
+				"Співбесіду заплановано",
+				fmt.Sprintf("Вашу співбесіду на «%s» заплановано на %s.", detail.Vacancy.Title, scheduledAt.Format(time.RFC1123)),
 				detail,
 				map[string]any{
 					"interview_id": interview.ID.String(),
@@ -108,7 +108,7 @@ func (s *Service) ListInterviews(ctx context.Context, actorUserID uuid.UUID, act
 		return nil, apperrors.Internal("interview repository is not configured")
 	}
 	if applicationID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{"id": "application id is required"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор заявки є обов'язковим"})
 	}
 
 	switch actorRole {
@@ -125,7 +125,7 @@ func (s *Service) ListInterviews(ctx context.Context, actorUserID uuid.UUID, act
 			return nil, err
 		}
 	default:
-		return nil, apperrors.Forbidden("unsupported role")
+		return nil, apperrors.Forbidden("непідтримувана роль")
 	}
 
 	return s.interviews.ListByApplicationID(ctx, applicationID)
@@ -140,7 +140,7 @@ func (s *Service) UpdateInterview(ctx context.Context, actorUserID uuid.UUID, ac
 		return nil, apperrors.Internal("interview repository is not configured")
 	}
 	if interviewID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{"id": "interview id is required"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор співбесіди є обов'язковим"})
 	}
 
 	var result *domain.Interview
@@ -158,7 +158,7 @@ func (s *Service) UpdateInterview(ctx context.Context, actorUserID uuid.UUID, ac
 		if input.ScheduledAt != nil {
 			next := input.ScheduledAt.UTC()
 			if !next.After(time.Now().UTC()) {
-				return apperrors.Validation("invalid request", map[string]string{"scheduled_at": "interview must be scheduled in the future"})
+				return apperrors.Validation("некоректний запит", map[string]string{"scheduled_at": "співбесіду потрібно запланувати в майбутньому"})
 			}
 			if !next.Equal(current.ScheduledAt) {
 				current.ScheduledAt = next
@@ -180,7 +180,7 @@ func (s *Service) UpdateInterview(ctx context.Context, actorUserID uuid.UUID, ac
 		if input.Status != nil {
 			status := strings.TrimSpace(*input.Status)
 			if !isInterviewStatus(status) {
-				return apperrors.Validation("invalid request", map[string]string{"status": "invalid interview status"})
+				return apperrors.Validation("некоректний запит", map[string]string{"status": "некоректний статус співбесіди"})
 			}
 			current.Status = status
 			if status == domain.InterviewStatusCancelled && current.CancelledAt == nil {
@@ -198,8 +198,8 @@ func (s *Service) UpdateInterview(ctx context.Context, actorUserID uuid.UUID, ac
 			if _, err := s.notifications.Create(txCtx, notificationInput(
 				current.CandidateUserID,
 				domain.NotificationTypeInterviewRescheduled,
-				"Interview rescheduled",
-				fmt.Sprintf("Your interview for %s was rescheduled to %s.", detail.Vacancy.Title, current.ScheduledAt.Format(time.RFC1123)),
+				"Співбесіду переплановано",
+				fmt.Sprintf("Вашу співбесіду на «%s» переплановано на %s.", detail.Vacancy.Title, current.ScheduledAt.Format(time.RFC1123)),
 				detail,
 				map[string]any{
 					"interview_id": current.ID.String(),
@@ -226,7 +226,7 @@ func (s *Service) CancelInterview(ctx context.Context, actorUserID uuid.UUID, ac
 		return nil, apperrors.Internal("interview repository is not configured")
 	}
 	if interviewID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{"id": "interview id is required"})
+		return nil, apperrors.Validation("некоректний запит", map[string]string{"id": "ідентифікатор співбесіди є обов'язковим"})
 	}
 
 	var result *domain.Interview
@@ -255,8 +255,8 @@ func (s *Service) CancelInterview(ctx context.Context, actorUserID uuid.UUID, ac
 			if _, err := s.notifications.Create(txCtx, notificationInput(
 				current.CandidateUserID,
 				domain.NotificationTypeInterviewCancelled,
-				"Interview cancelled",
-				fmt.Sprintf("Your interview for %s was cancelled.", detail.Vacancy.Title),
+				"Співбесіду скасовано",
+				fmt.Sprintf("Вашу співбесіду на «%s» скасовано.", detail.Vacancy.Title),
 				detail,
 				map[string]any{"interview_id": current.ID.String()},
 			)); err != nil {

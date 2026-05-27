@@ -114,14 +114,14 @@ function IconLogOut() {
 type NavLink = { href: string; label: string; icon: ReactNode; match: (p: string) => boolean };
 
 const navLinks: NavLink[] = [
-  { href: "/admin", label: "Overview", icon: <IconHome />, match: (p) => p === "/admin" },
-  { href: "/admin/users", label: "Users", icon: <IconUsers />, match: (p) => p.startsWith("/admin/users") },
-  { href: "/admin/candidates", label: "Candidates", icon: <IconUser />, match: (p) => p.startsWith("/admin/candidates") },
-  { href: "/admin/recruiters", label: "Recruiters", icon: <IconUsers />, match: (p) => p.startsWith("/admin/recruiters") },
-  { href: "/admin/companies", label: "Companies", icon: <IconBuilding />, match: (p) => p.startsWith("/admin/companies") },
-  { href: "/admin/vacancies", label: "Vacancies", icon: <IconBriefcase />, match: (p) => p.startsWith("/admin/vacancies") },
-  { href: "/admin/applications", label: "Applications", icon: <IconFileText />, match: (p) => p.startsWith("/admin/applications") },
-  { href: "/admin/analytics", label: "Analytics", icon: <IconBarChart />, match: (p) => p.startsWith("/admin/analytics") },
+  { href: "/admin", label: "Огляд", icon: <IconHome />, match: (p) => p === "/admin" },
+  { href: "/admin/users", label: "Користувачі", icon: <IconUsers />, match: (p) => p.startsWith("/admin/users") },
+  { href: "/admin/candidates", label: "Кандидати", icon: <IconUser />, match: (p) => p.startsWith("/admin/candidates") },
+  { href: "/admin/recruiters", label: "Рекрутери", icon: <IconUsers />, match: (p) => p.startsWith("/admin/recruiters") },
+  { href: "/admin/companies", label: "Компанії", icon: <IconBuilding />, match: (p) => p.startsWith("/admin/companies") },
+  { href: "/admin/vacancies", label: "Вакансії", icon: <IconBriefcase />, match: (p) => p.startsWith("/admin/vacancies") },
+  { href: "/admin/applications", label: "Заявки", icon: <IconFileText />, match: (p) => p.startsWith("/admin/applications") },
+  { href: "/admin/analytics", label: "Аналітика", icon: <IconBarChart />, match: (p) => p.startsWith("/admin/analytics") },
 ];
 
 // ── Component ──────────────────────────────────────────────────────────────────
@@ -161,7 +161,7 @@ function AdminShell({ children }: { children: ReactNode }) {
           aria-expanded={navOpen}
           aria-controls={sidebarId}
         >
-          Menu
+          Меню
         </button>
         <Link href="/admin" className={styles.logo}>
           <span className={styles.logoMark} aria-hidden="true">
@@ -171,8 +171,8 @@ function AdminShell({ children }: { children: ReactNode }) {
           </span>
           <span className={styles.logoText}>JobBoard</span>
         </Link>
-        <span className={styles.adminBadge}>Admin</span>
-        <strong>{activeLink?.label ?? "Admin"}</strong>
+        <span className={styles.adminBadge}>Адмін</span>
+        <strong>{activeLink?.label ?? "Адмін"}</strong>
         <div className={styles.topIdentity}>
           <span className={styles.adminEmail}>{adminMe?.email}</span>
         </div>
@@ -180,8 +180,8 @@ function AdminShell({ children }: { children: ReactNode }) {
 
       <div className={styles.body}>
         <aside id={sidebarId} className={classNames(styles.sidebar, navOpen && styles.sidebarOpen)}>
-          <div className={styles.sidebarSection}>Navigation</div>
-          <nav className={styles.nav} aria-label="Admin navigation">
+          <div className={styles.sidebarSection}>Навігація</div>
+          <nav className={styles.nav} aria-label="Навігація адмін-панелі">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -196,7 +196,7 @@ function AdminShell({ children }: { children: ReactNode }) {
             <div className={styles.navDivider} />
             <Link href="/" onClick={() => setNavOpen(false)}>
               <span className={styles.navIcon}><IconArrowLeft /></span>
-              <span>Back to site</span>
+              <span>На сайт</span>
             </Link>
             <button
               type="button"
@@ -204,7 +204,7 @@ function AdminShell({ children }: { children: ReactNode }) {
               onClick={() => setLogoutModal(true)}
             >
               <span className={styles.navIcon}><IconLogOut /></span>
-              <span>Logout</span>
+              <span>Вийти</span>
             </button>
           </nav>
         </aside>
@@ -218,14 +218,14 @@ function AdminShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <Modal open={logoutModal} title="Log out?" onClose={() => !logoutState.isLoading && setLogoutModal(false)}>
-        <p>Are you sure you want to log out?</p>
+      <Modal open={logoutModal} title="Вийти?" onClose={() => !logoutState.isLoading && setLogoutModal(false)}>
+        <p>Ви впевнені, що хочете вийти?</p>
         <div className={styles.modalActions}>
           <Button variant="secondary" onClick={() => setLogoutModal(false)} disabled={logoutState.isLoading}>
-            Cancel
+            Скасувати
           </Button>
           <Button variant="danger" onClick={confirmLogout} loading={logoutState.isLoading}>
-            Log out
+            Вийти
           </Button>
         </div>
       </Modal>

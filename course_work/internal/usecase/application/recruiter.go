@@ -20,8 +20,8 @@ func (s *Service) ListApplicants(ctx context.Context, actorUserID uuid.UUID, act
 	}
 
 	if vacancyID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"id": "vacancy id is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"id": "ідентифікатор вакансії є обов'язковим",
 		})
 	}
 
@@ -66,8 +66,8 @@ func (s *Service) GetRecruiterApplication(ctx context.Context, actorUserID uuid.
 	}
 
 	if applicationID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"id": "application id is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"id": "ідентифікатор заявки є обов'язковим",
 		})
 	}
 
@@ -93,8 +93,8 @@ func (s *Service) transitionApplication(ctx context.Context, actorUserID uuid.UU
 	}
 
 	if applicationID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"id": "application id is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"id": "ідентифікатор заявки є обов'язковим",
 		})
 	}
 
@@ -116,7 +116,7 @@ func (s *Service) transitionApplication(ctx context.Context, actorUserID uuid.UU
 		switch action {
 		case "stage":
 			if !current.Application.CanMoveToStage(nextStage) {
-				return apperrors.Conflict("invalid application stage transition")
+				return apperrors.Conflict("некоректний перехід етапу заявки")
 			}
 			current.Application.Stage = nextStage
 			current.Application.ReviewedAt = &now
@@ -125,14 +125,14 @@ func (s *Service) transitionApplication(ctx context.Context, actorUserID uuid.UU
 			}
 		case "reject":
 			if !current.Application.CanReject() {
-				return apperrors.Conflict("application cannot be rejected in its current state")
+				return apperrors.Conflict("заявку не можна відхилити в поточному стані")
 			}
 			current.Application.Stage = domain.ApplicationStageRejected
 			current.Application.Status = domain.ApplicationStatusRejected
 			current.Application.ReviewedAt = &now
 		case "hire":
 			if !current.Application.CanHire() {
-				return apperrors.Conflict("application cannot be hired in its current state")
+				return apperrors.Conflict("заявку не можна прийняти в поточному стані")
 			}
 			current.Application.Stage = domain.ApplicationStageHired
 			current.Application.Status = domain.ApplicationStatusHired
@@ -154,20 +154,20 @@ func (s *Service) transitionApplication(ctx context.Context, actorUserID uuid.UU
 			input := notificationInput(
 				current.Application.CandidateUserID,
 				domain.NotificationTypeApplicationStageChanged,
-				"Application stage updated",
-				fmt.Sprintf("Your application for %s moved to %s.", result.Vacancy.Title, result.Application.Stage),
+				"Етап заявки оновлено",
+				fmt.Sprintf("Вашу заявку на «%s» переведено на етап %s.", result.Vacancy.Title, result.Application.Stage),
 				result,
 				map[string]any{},
 			)
 			switch action {
 			case "reject":
 				input.Type = domain.NotificationTypeApplicationRejected
-				input.Title = "Application rejected"
-				input.Body = fmt.Sprintf("Your application for %s was rejected.", result.Vacancy.Title)
+				input.Title = "Заявку відхилено"
+				input.Body = fmt.Sprintf("Вашу заявку на «%s» відхилено.", result.Vacancy.Title)
 			case "hire":
 				input.Type = domain.NotificationTypeApplicationHired
-				input.Title = "Application hired"
-				input.Body = fmt.Sprintf("Your application for %s was marked as hired.", result.Vacancy.Title)
+				input.Title = "Заявку прийнято"
+				input.Body = fmt.Sprintf("Вашу заявку на «%s» позначено як прийняту.", result.Vacancy.Title)
 			}
 			if _, err := s.notifications.Create(txCtx, input); err != nil {
 				return err

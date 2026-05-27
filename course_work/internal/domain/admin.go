@@ -156,20 +156,20 @@ type AdminApplicationDetail struct {
 }
 
 type AdminAnalytics struct {
-	TotalUsers             int
-	TotalCandidates        int
-	TotalRecruiters        int
-	TotalCompanies         int
-	TotalVacancies         int
-	PublishedVacancies     int
-	DraftVacancies         int
-	ArchivedVacancies      int
-	ClosedVacancies        int
-	TotalApplications      int
-	AppsByStage            map[string]int
+	TotalUsers              int
+	TotalCandidates         int
+	TotalRecruiters         int
+	TotalCompanies          int
+	TotalVacancies          int
+	PublishedVacancies      int
+	DraftVacancies          int
+	ArchivedVacancies       int
+	ClosedVacancies         int
+	TotalApplications       int
+	AppsByStage             map[string]int
 	TopCompaniesByVacancies []AdminTopCompany
-	NewUsersLast7Days      []AdminDailyCount
-	NewVacanciesLast7Days  []AdminDailyCount
+	NewUsersLast7Days       []AdminDailyCount
+	NewVacanciesLast7Days   []AdminDailyCount
 }
 
 type AdminTopCompany struct {

@@ -1,16 +1,15 @@
 "use client";
 
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { VacancyForm } from "@/features/recruiter-vacancies/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
 export default function CreateVacancyPage() {
-  const t = useT();
   return (
     <>
       <DashboardPageHeading
-        title={t.recruiter.vacancyPageHeadings.createTitle}
-        subtitle={t.recruiter.vacancyPageHeadings.createSubtitle}
+        title={text.recruiter.vacancyPageHeadings.createTitle}
+        subtitle={text.recruiter.vacancyPageHeadings.createSubtitle}
       />
       <VacancyForm mode="create" />
     </>

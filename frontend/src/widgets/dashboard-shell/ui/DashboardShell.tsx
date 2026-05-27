@@ -11,7 +11,7 @@ import { useLogoutMutation, useResendEmailVerificationMutation } from "@/feature
 import { clearCredentials } from "@/features/auth/model/authSlice";
 import { baseApi } from "@/shared/api/baseApi";
 import { getApiErrorMessage } from "@/shared/api/error";
-import { useT, type Translations } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { classNames } from "@/shared/lib/classNames";
 import { Button, Modal } from "@/shared/ui";
 
@@ -117,9 +117,11 @@ function IconBuilding() {
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
+type ShellLinkKey = keyof typeof text.shell.links;
+
 type DashboardLink = {
   href: string;
-  labelKey: keyof Translations["shell"]["links"];
+  labelKey: ShellLinkKey;
   icon: ReactNode;
   isNotification?: boolean;
   match?: (pathname: string) => boolean;
@@ -161,7 +163,6 @@ const recruiterLinkDefs: DashboardLink[] = [
 // ── Component ──────────────────────────────────────────────────────────────────
 
 function EmailVerificationBanner({ user }: { user: User }) {
-  const t = useT();
   const [resendVerification, resendState] = useResendEmailVerificationMutation();
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
@@ -178,8 +179,8 @@ function EmailVerificationBanner({ user }: { user: User }) {
       const result = await resendVerification().unwrap();
       setMessage(
         result.message === "email is already verified"
-          ? t.auth.verifyBanner.alreadyVerified
-          : t.auth.verifyBanner.linkSent
+          ? text.auth.verifyBanner.alreadyVerified
+          : text.auth.verifyBanner.linkSent
       );
     } catch (error) {
       setFailed(true);
@@ -193,21 +194,20 @@ function EmailVerificationBanner({ user }: { user: User }) {
         <IconShield />
       </div>
       <div className={styles.verifyCopy}>
-        <strong>{t.auth.verifyBanner.confirm}</strong>
-        <span>{t.auth.verifyBanner.sendLink} {user.email}.</span>
+        <strong>{text.auth.verifyBanner.confirm}</strong>
+        <span>{text.auth.verifyBanner.sendLink} {user.email}.</span>
         {message ? (
           <p className={failed ? styles.verifyError : styles.verifySuccess}>{message}</p>
         ) : null}
       </div>
       <Button type="button" onClick={handleResend} loading={resendState.isLoading} className={styles.verifyAction}>
-        {t.auth.verifyBanner.verifyBtn}
+        {text.auth.verifyBanner.verifyBtn}
       </Button>
     </section>
   );
 }
 
 export function DashboardShell({ role, title, subtitle, action, children }: DashboardShellProps) {
-  const t = useT();
   const pathname = usePathname();
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -220,7 +220,7 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
   const linkDefs = role === "candidate" ? candidateLinkDefs : recruiterLinkDefs;
   const links = linkDefs.map((def) => ({
     ...def,
-    label: t.shell.links[def.labelKey]
+    label: text.shell.links[def.labelKey]
   }));
 
   const { data: notificationsData } = useGetNotificationsQuery({ limit: 1 }, { skip: !storedUser });
@@ -231,7 +231,7 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
     return links.find((link) => link.match?.(currentPathname));
   }, [links, pathname]);
 
-  const mobileTitle = activeLink?.label ?? (role === "candidate" ? t.shell.candidate : t.shell.recruiter);
+  const mobileTitle = activeLink?.label ?? (role === "candidate" ? text.shell.candidate : text.shell.recruiter);
 
   function isActive(link: { href: string }) {
     return activeLink?.href === link.href;
@@ -268,7 +268,7 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
           aria-expanded={navOpen}
           aria-controls={sidebarId}
         >
-          {t.shell.menu}
+          {text.shell.menu}
         </Button>
         <span className={styles.mobileTitle}>{mobileTitle}</span>
         <span className={styles.mobileRole}>{storedUser?.email?.split("@")[0] ?? ""}</span>
@@ -277,7 +277,7 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
       <div className={styles.body}>
         <aside id={sidebarId} className={classNames(styles.sidebar, navOpen && styles.sidebarOpen)}>
           <div className={styles.workspaceLabel}>
-            {role === "candidate" ? t.shell.candidate : t.shell.recruiter}
+            {role === "candidate" ? text.shell.candidate : text.shell.recruiter}
           </div>
 
           <nav className={styles.nav} aria-label={`${role} navigation`}>
@@ -294,24 +294,24 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
                 {link.isNotification && unreadCount > 0 ? (
                   <span className={styles.notificationBadge}>
                     <span aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span>
-                    <span className={styles.srOnly}>{unreadCount} {t.shell.unreadSr}</span>
+                    <span className={styles.srOnly}>{unreadCount} {text.shell.unreadSr}</span>
                   </span>
                 ) : null}
               </Link>
             ))}
             <button type="button" className={styles.logoutButton} onClick={() => setLogoutModalOpen(true)}>
               <span className={styles.navIcon}><IconLogOut /></span>
-              <span className={styles.navLabel}>{t.shell.logout}</span>
+              <span className={styles.navLabel}>{text.shell.logout}</span>
             </button>
           </nav>
 
           <div className={styles.sidebarPromo}>
             <div className={styles.promoCard}>
-              <span className={styles.promoBadge}>{t.shell.resumeBoost.badge}</span>
-              <p className={styles.promoTitle}>{t.shell.resumeBoost.title}</p>
-              <p className={styles.promoDesc}>{t.shell.resumeBoost.desc}</p>
+              <span className={styles.promoBadge}>{text.shell.resumeBoost.badge}</span>
+              <p className={styles.promoTitle}>{text.shell.resumeBoost.title}</p>
+              <p className={styles.promoDesc}>{text.shell.resumeBoost.desc}</p>
               <Link href="/career-advice" className={styles.promoBtn} onClick={() => setNavOpen(false)}>
-                {t.shell.resumeBoost.btn}
+                {text.shell.resumeBoost.btn}
               </Link>
               <span className={styles.promoDecor} aria-hidden="true" />
               <span className={styles.promoDecor2} aria-hidden="true" />
@@ -338,14 +338,14 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
         </main>
       </div>
 
-      <Modal open={logoutModalOpen} title={t.shell.logoutModal.title} onClose={cancelLogout}>
-        <p>{t.shell.logoutModal.body}</p>
+      <Modal open={logoutModalOpen} title={text.shell.logoutModal.title} onClose={cancelLogout}>
+        <p>{text.shell.logoutModal.body}</p>
         <div className={styles.modalActions}>
           <Button type="button" variant="secondary" onClick={cancelLogout} disabled={logoutState.isLoading}>
-            {t.shell.logoutModal.cancel}
+            {text.shell.logoutModal.cancel}
           </Button>
           <Button type="button" variant="danger" onClick={confirmLogout} loading={logoutState.isLoading}>
-            {t.shell.logoutModal.confirm}
+            {text.shell.logoutModal.confirm}
           </Button>
         </div>
       </Modal>

@@ -119,7 +119,7 @@ func (h *AdminHandler) BlockUser(c *fiber.Ctx) error {
 	if err := h.usecase.BlockUser(c.UserContext(), claims.UserID, targetID); err != nil {
 		return err
 	}
-	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "user blocked"}, nil)
+	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "користувача заблоковано"}, nil)
 }
 
 func (h *AdminHandler) UnblockUser(c *fiber.Ctx) error {
@@ -134,7 +134,7 @@ func (h *AdminHandler) UnblockUser(c *fiber.Ctx) error {
 	if err := h.usecase.UnblockUser(c.UserContext(), claims.UserID, targetID); err != nil {
 		return err
 	}
-	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "user unblocked"}, nil)
+	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "користувача розблоковано"}, nil)
 }
 
 func (h *AdminHandler) DeleteUser(c *fiber.Ctx) error {
@@ -149,7 +149,7 @@ func (h *AdminHandler) DeleteUser(c *fiber.Ctx) error {
 	if err := h.usecase.DeleteUser(c.UserContext(), claims.UserID, targetID); err != nil {
 		return err
 	}
-	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "user deleted"}, nil)
+	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "користувача видалено"}, nil)
 }
 
 func (h *AdminHandler) ListCandidates(c *fiber.Ctx) error {
@@ -306,7 +306,7 @@ func (h *AdminHandler) DeleteCompany(c *fiber.Ctx) error {
 	if err := h.usecase.DeleteCompany(c.UserContext(), companyID); err != nil {
 		return err
 	}
-	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "company deleted"}, nil)
+	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "компанію видалено"}, nil)
 }
 
 func (h *AdminHandler) ListVacancies(c *fiber.Ctx) error {
@@ -364,7 +364,7 @@ func (h *AdminHandler) PublishVacancy(c *fiber.Ctx) error {
 	if err := h.usecase.PublishVacancy(c.UserContext(), vacancyID); err != nil {
 		return err
 	}
-	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "vacancy published"}, nil)
+	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "вакансію опубліковано"}, nil)
 }
 
 func (h *AdminHandler) ArchiveVacancy(c *fiber.Ctx) error {
@@ -375,7 +375,7 @@ func (h *AdminHandler) ArchiveVacancy(c *fiber.Ctx) error {
 	if err := h.usecase.ArchiveVacancy(c.UserContext(), vacancyID); err != nil {
 		return err
 	}
-	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "vacancy archived"}, nil)
+	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "вакансію архівовано"}, nil)
 }
 
 func (h *AdminHandler) UnpublishVacancy(c *fiber.Ctx) error {
@@ -386,7 +386,7 @@ func (h *AdminHandler) UnpublishVacancy(c *fiber.Ctx) error {
 	if err := h.usecase.UnpublishVacancy(c.UserContext(), vacancyID); err != nil {
 		return err
 	}
-	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "vacancy unpublished"}, nil)
+	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "вакансію знято з публікації"}, nil)
 }
 
 func (h *AdminHandler) DeleteVacancy(c *fiber.Ctx) error {
@@ -397,7 +397,7 @@ func (h *AdminHandler) DeleteVacancy(c *fiber.Ctx) error {
 	if err := h.usecase.DeleteVacancy(c.UserContext(), vacancyID); err != nil {
 		return err
 	}
-	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "vacancy deleted"}, nil)
+	return respondSuccess(c, fiber.StatusOK, dto.MessageResponse{Message: "вакансію видалено"}, nil)
 }
 
 func (h *AdminHandler) ListApplications(c *fiber.Ctx) error {

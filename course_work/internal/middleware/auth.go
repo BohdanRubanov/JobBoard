@@ -26,22 +26,22 @@ func AuthParser(tokenManager platformauth.TokenManager, sessionRepo domain.Sessi
 
 		parts := strings.SplitN(authorization, " ", 2)
 		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
-			return apperrors.Unauthorized("invalid authorization header")
+			return apperrors.Unauthorized("некоректний заголовок авторизації")
 		}
 
 		claims, err := tokenManager.ParseAccessToken(parts[1])
 		if err != nil {
-			return apperrors.Unauthorized("invalid access token")
+			return apperrors.Unauthorized("некоректний токен доступу")
 		}
 
 		if sessionRepo != nil {
 			session, err := sessionRepo.GetByID(c.UserContext(), claims.SessionID)
 			if err != nil {
-				return apperrors.Unauthorized("session is invalid")
+				return apperrors.Unauthorized("сесія недійсна")
 			}
 
 			if session.UserID != claims.UserID || session.RevokedAt != nil || session.ExpiresAt.Before(time.Now()) {
-				return apperrors.Unauthorized("session is invalid")
+				return apperrors.Unauthorized("сесія недійсна")
 			}
 
 			c.Locals("auth_session", session)
@@ -86,7 +86,7 @@ func isPublicAuthOptionalRoute(c *fiber.Ctx) bool {
 func RequireAuth() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		if _, ok := c.Locals(AuthClaimsContextKey).(*platformauth.Claims); !ok {
-			return apperrors.Unauthorized("authentication required")
+			return apperrors.Unauthorized("потрібна автентифікація")
 		}
 
 		return c.Next()
@@ -106,14 +106,14 @@ func RequireRoles(roles ...string) fiber.Handler {
 			}
 		}
 
-		return apperrors.Forbidden("insufficient permissions")
+		return apperrors.Forbidden("недостатньо прав")
 	}
 }
 
 func CurrentClaims(c *fiber.Ctx) (*platformauth.Claims, error) {
 	claims, ok := c.Locals(AuthClaimsContextKey).(*platformauth.Claims)
 	if !ok || claims == nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	return claims, nil

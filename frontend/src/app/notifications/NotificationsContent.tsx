@@ -9,7 +9,7 @@ import {
   useMarkNotificationReadMutation
 } from "@/entities/notification/api/notificationsApi";
 import { getApiErrorMessage } from "@/shared/api/error";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { Button, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
 
 import styles from "./NotificationsPage.module.scss";
@@ -31,7 +31,6 @@ function formatDate(isoDate: string): string {
 }
 
 export function NotificationsList() {
-  const t = useT();
   const [offset, setOffset] = useState(0);
   const { data, isLoading, isFetching, error, refetch } = useGetNotificationsQuery({ limit: PAGE_LIMIT, offset });
   const [markRead] = useMarkNotificationReadMutation();
@@ -49,14 +48,14 @@ export function NotificationsList() {
   }
 
   if (error) {
-    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{t.common.retry}</Button>} />;
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>{text.common.retry}</Button>} />;
   }
 
   if (!data || data.items.length === 0) {
     return (
       <EmptyState
-        title={t.candidate.notifications.noNotifs}
-        description={t.candidate.notifications.allCaughtUp}
+        title={text.candidate.notifications.noNotifs}
+        description={text.candidate.notifications.allCaughtUp}
       />
     );
   }
@@ -67,7 +66,7 @@ export function NotificationsList() {
     <div className={styles.stack}>
       {hasUnread ? (
         <div className={styles.toolbar}>
-          <span>{data.unreadCount} {t.common.unread}</span>
+          <span>{data.unreadCount} {text.common.unread}</span>
           <Button
             type="button"
             variant="secondary"
@@ -75,7 +74,7 @@ export function NotificationsList() {
             loading={markAllState.isLoading}
             onClick={() => markAllRead()}
           >
-            {t.candidate.notifications.markAllRead}
+            {text.candidate.notifications.markAllRead}
           </Button>
         </div>
       ) : null}
@@ -101,7 +100,7 @@ export function NotificationsList() {
                   size="sm"
                   onClick={() => markRead(notification.id)}
                 >
-                  {t.candidate.notifications.markRead}
+                  {text.candidate.notifications.markRead}
                 </Button>
               ) : null}
               <Button
@@ -110,7 +109,7 @@ export function NotificationsList() {
                 size="sm"
                 onClick={() => deleteNotification(notification.id)}
               >
-                {t.candidate.notifications.delete}
+                {text.candidate.notifications.delete}
               </Button>
             </div>
           </article>
@@ -120,11 +119,11 @@ export function NotificationsList() {
       {data.meta.nextOffset !== undefined || offset > 0 ? (
         <div className={styles.pagination}>
           <Button type="button" variant="secondary" disabled={offset <= 0} onClick={() => setOffset(Math.max(0, offset - PAGE_LIMIT))}>
-            {t.candidate.notifications.previous}
+            {text.candidate.notifications.previous}
           </Button>
-          <span>{t.candidate.notifications.page} {Math.floor(offset / PAGE_LIMIT) + 1}</span>
+          <span>{text.candidate.notifications.page} {Math.floor(offset / PAGE_LIMIT) + 1}</span>
           <Button type="button" variant="secondary" disabled={data.meta.nextOffset === undefined} onClick={() => setOffset(data.meta.nextOffset ?? offset)}>
-            {t.candidate.notifications.next}
+            {text.candidate.notifications.next}
           </Button>
         </div>
       ) : null}

@@ -23,7 +23,7 @@ func NewService(users domain.UserRepository) *Service {
 
 func (s *Service) GetMe(ctx context.Context, userID uuid.UUID) (*domain.User, error) {
 	if userID == uuid.Nil {
-		return nil, apperrors.Unauthorized("authentication required")
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 
 	return s.users.GetByID(ctx, userID)

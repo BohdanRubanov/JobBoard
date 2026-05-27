@@ -45,7 +45,7 @@ func (h *ApplicationHandler) Apply(c *fiber.Ctx) error {
 	if req.ResumeFileID != "" {
 		parsed, err := uuid.Parse(req.ResumeFileID)
 		if err != nil {
-			return apperrors.Validation("invalid request", map[string]string{
+			return apperrors.Validation("некоректний запит", map[string]string{
 				"resume_file_id": "resume_file_id must be a valid UUID",
 			})
 		}

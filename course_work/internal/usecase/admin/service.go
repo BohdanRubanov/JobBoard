@@ -41,7 +41,7 @@ type ListResult[T any] struct {
 }
 
 type Service struct {
-	adminRepo  domain.AdminRepository
+	adminRepo   domain.AdminRepository
 	adminEmails map[string]struct{}
 }
 

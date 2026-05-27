@@ -1,15 +1,14 @@
 "use client";
 
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
 import { NotificationsList } from "../../notifications/NotificationsContent";
 
 export default function CandidateNotificationsPage() {
-  const t = useT();
   return (
     <>
-      <DashboardPageHeading title={t.candidate.notifications.title} subtitle={t.candidate.notifications.subtitle} />
+      <DashboardPageHeading title={text.candidate.notifications.title} subtitle={text.candidate.notifications.subtitle} />
       <NotificationsList />
     </>
   );

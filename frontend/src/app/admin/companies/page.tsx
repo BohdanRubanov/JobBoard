@@ -52,7 +52,7 @@ export default function AdminCompaniesPage() {
   const meta = data?.meta;
   const total = meta?.total ?? 0;
   const hasPrev = offset > 0;
-  const hasNext = meta?.next_offset != null;
+  const hasНаступна = meta?.next_offset != null;
 
   return (
     <div className={styles.page}>
@@ -66,7 +66,7 @@ export default function AdminCompaniesPage() {
       <div className={styles.toolbar}>
         <input
           className={styles.searchInput}
-          placeholder="Search by name, industry or city…"
+          placeholder="Пошук за назвою, галуззю або містом…"
           value={search}
           onChange={(e) => handleSearch(e.target.value)}
         />
@@ -76,7 +76,7 @@ export default function AdminCompaniesPage() {
         {isLoading || isFetching ? (
           <div style={{ padding: "1.5rem" }}><Skeleton rows={5} /></div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>No companies found.</div>
+          <div className={styles.emptyState}>Ні companies found.</div>
         ) : (
           <table className={styles.table}>
             <thead>
@@ -125,26 +125,26 @@ export default function AdminCompaniesPage() {
         )}
         <div className={styles.pagination}>
           <span>
-            {total > 0 ? `Showing ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} of ${total}` : "No results"}
+            {total > 0 ? `Показано ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} з ${total}` : "Нічого не знайдено"}
           </span>
           <div className={styles.paginationButtons}>
             <button className={styles.paginationBtn} disabled={!hasPrev} onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}>
-              Previous
+              Попередня
             </button>
-            <button className={styles.paginationBtn} disabled={!hasNext} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
-              Next
+            <button className={styles.paginationBtn} disabled={!hasНаступна} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
+              Наступна
             </button>
           </div>
         </div>
       </div>
 
-      <Modal open={!!confirmDelete} title="Deactivate company?" onClose={() => setConfirmDelete(null)}>
+      <Modal open={!!confirmDelete} title="Деактивувати компанію?" onClose={() => setConfirmDelete(null)}>
         <p className={styles.confirmText}>
-          Deactivate <strong>{confirmDelete?.name}</strong>? The company will be marked as deleted and hidden from the platform.
+          Деактивувати <strong>{confirmDelete?.name}</strong>? Компанію буде позначено як видалену та приховано з платформи.
         </p>
         <div className={styles.modalActions}>
-          <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Cancel</Button>
-          <Button variant="danger" onClick={handleDelete} loading={deleteState.isLoading}>Deactivate</Button>
+          <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Скасувати</Button>
+          <Button variant="danger" onClick={handleDelete} loading={deleteState.isLoading}>Деактивувати</Button>
         </div>
       </Modal>
     </div>

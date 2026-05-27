@@ -10,7 +10,7 @@ import {
   getApiErrorDetails,
   getPublicAuthFormErrorMessage,
 } from "@/shared/api/error";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import {
   hasDigit,
   hasLetter,
@@ -37,7 +37,6 @@ type FieldName =
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 export function SignUpForm() {
-  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
@@ -59,33 +58,33 @@ export function SignUpForm() {
     const nextErrors: FieldErrors = {};
 
     if (!isAllowedRole(role)) {
-      nextErrors.role = t.auth.validation.chooseRole;
+      nextErrors.role = text.auth.validation.chooseRole;
     }
     if (!isEmail(email)) {
-      nextErrors.email = t.auth.validation.invalidEmail;
+      nextErrors.email = text.auth.validation.invalidEmail;
     }
     if (!isNonEmpty(password)) {
-      nextErrors.password = t.auth.validation.passwordRequired;
+      nextErrors.password = text.auth.validation.passwordRequired;
     } else if (!isMinLength(password, 8)) {
-      nextErrors.password = t.auth.validation.passwordMinLength;
+      nextErrors.password = text.auth.validation.passwordMinLength;
     } else if (!hasLetter(password)) {
-      nextErrors.password = t.auth.validation.passwordNeedsLetter;
+      nextErrors.password = text.auth.validation.passwordNeedsLetter;
     } else if (!hasDigit(password)) {
-      nextErrors.password = t.auth.validation.passwordNeedsNumber;
+      nextErrors.password = text.auth.validation.passwordNeedsNumber;
     }
     if (!isNonEmpty(confirmPassword)) {
-      nextErrors.confirm_password = t.auth.validation.confirmPasswordRequired;
+      nextErrors.confirm_password = text.auth.validation.confirmPasswordRequired;
     } else if (confirmPassword !== password) {
-      nextErrors.confirm_password = t.auth.validation.passwordsMustMatch;
+      nextErrors.confirm_password = text.auth.validation.passwordsMustMatch;
     }
     if (!isNonEmpty(firstName)) {
-      nextErrors.first_name = t.auth.validation.firstNameRequired;
+      nextErrors.first_name = text.auth.validation.firstNameRequired;
     }
     if (!isNonEmpty(lastName)) {
-      nextErrors.last_name = t.auth.validation.lastNameRequired;
+      nextErrors.last_name = text.auth.validation.lastNameRequired;
     }
     if (role === "recruiter" && !isNonEmpty(companyName)) {
-      nextErrors.company_name = t.auth.validation.companyNameRequired;
+      nextErrors.company_name = text.auth.validation.companyNameRequired;
     }
 
     setErrors(nextErrors);
@@ -118,85 +117,85 @@ export function SignUpForm() {
       ) : null}
       <div className={styles.grid}>
         <Input
-          label={t.auth.fields.firstName}
+          label={text.auth.fields.firstName}
           name="first_name"
-          placeholder={t.auth.placeholders.firstName}
+          placeholder={text.auth.placeholders.firstName}
           value={firstName}
           error={errors.first_name}
           onChange={(event) => setFirstName(event.target.value)}
         />
         <Input
-          label={t.auth.fields.lastName}
+          label={text.auth.fields.lastName}
           name="last_name"
-          placeholder={t.auth.placeholders.lastName}
+          placeholder={text.auth.placeholders.lastName}
           value={lastName}
           error={errors.last_name}
           onChange={(event) => setLastName(event.target.value)}
         />
       </div>
       <Input
-        label={t.auth.fields.email}
+        label={text.auth.fields.email}
         name="email"
         type="email"
         autoComplete="email"
-        placeholder={t.auth.placeholders.email}
+        placeholder={text.auth.placeholders.email}
         value={email}
         error={errors.email}
         onChange={(event) => setEmail(event.target.value)}
       />
       <div className={styles.grid}>
         <Input
-          label={t.auth.fields.password}
+          label={text.auth.fields.password}
           name="password"
           type="password"
           autoComplete="new-password"
-          placeholder={t.auth.placeholders.createPassword}
+          placeholder={text.auth.placeholders.createPassword}
           value={password}
           error={errors.password}
           onChange={(event) => setPassword(event.target.value)}
         />
         <Input
-          label={t.auth.fields.confirmPassword}
+          label={text.auth.fields.confirmPassword}
           name="confirm_password"
           type="password"
           autoComplete="new-password"
-          placeholder={t.auth.placeholders.confirmPassword}
+          placeholder={text.auth.placeholders.confirmPassword}
           value={confirmPassword}
           error={errors.confirm_password}
           onChange={(event) => setConfirmPassword(event.target.value)}
         />
       </div>
       <Select
-        label={t.auth.fields.role}
+        label={text.auth.fields.role}
         name="role"
         value={role}
         error={errors.role}
         onChange={(event) => setRole(event.target.value as UserRole)}
         options={[
-          { value: "candidate", label: t.auth.roles.candidate },
-          { value: "recruiter", label: t.auth.roles.recruiter },
+          { value: "candidate", label: text.auth.roles.candidate },
+          { value: "recruiter", label: text.auth.roles.recruiter },
         ]}
       />
       {role === "recruiter" ? (
         <Input
-          label={t.auth.fields.companyName}
+          label={text.auth.fields.companyName}
           name="company_name"
-          placeholder={t.auth.placeholders.companyName}
+          placeholder={text.auth.placeholders.companyName}
           value={companyName}
           error={errors.company_name}
           onChange={(event) => setCompanyName(event.target.value)}
         />
       ) : null}
       <div className={`${styles.message} ${styles.warning}`}>
-        {t.auth.signUp.passwordHint}
+        {text.auth.signUp.passwordHint}
       </div>
       <Button type="submit" loading={isLoading} fullWidth>
-        {t.auth.signUp.submit}
+        {text.auth.signUp.submit}
       </Button>
       <p className={styles.footer}>
-        {t.auth.signUp.alreadyHave}{" "}
+        {text.auth.signUp.alreadyHave}{" "}
         <Link className={styles.link} href="/auth/sign-in">
-          {t.auth.signUp.signInLink}
+          {text.auth.signUp.signInLink}
         </Link>
       </p>
     </form>

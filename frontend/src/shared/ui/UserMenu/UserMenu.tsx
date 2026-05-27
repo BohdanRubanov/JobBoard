@@ -10,6 +10,7 @@ import { useLogoutMutation } from "@/features/auth/api/authApi";
 import { clearCredentials } from "@/features/auth/model/authSlice";
 import { baseApi } from "@/shared/api/baseApi";
 import { useProtectedFileUrl } from "@/shared/lib/useProtectedFileUrl";
+import { text } from "@/shared/text";
 import { Button } from "@/shared/ui/Button";
 import { Modal } from "@/shared/ui/Modal";
 
@@ -40,7 +41,7 @@ export function UserMenu({ user }: UserMenuProps) {
 
   const initial = user.email.slice(0, 1).toUpperCase();
   const displayName = user.email.split("@")[0];
-  const roleLabel = user.role === "recruiter" ? "Recruiter" : "Candidate";
+  const roleLabel = user.role === "recruiter" ? text.auth.roles.recruiter : text.auth.roles.candidate;
   const dashboardHref = user.role === "recruiter" ? "/recruiter" : "/candidate";
   const profileHref = user.role === "recruiter" ? "/recruiter/profile" : "/candidate/profile";
 
@@ -91,7 +92,7 @@ export function UserMenu({ user }: UserMenuProps) {
         </span>
         <span className={styles.nameBlock}>
           <span className={styles.name}>{displayName}</span>
-          <span className={styles.subtitle}>View Profile</span>
+          <span className={styles.subtitle}>{text.shell.links.profile}</span>
         </span>
         <span className={styles.chevron}>
           <ChevronDownIcon />
@@ -117,19 +118,19 @@ export function UserMenu({ user }: UserMenuProps) {
           <div className={styles.divider} />
 
           <Link href={profileHref} className={styles.item} role="menuitem" onClick={() => setOpen(false)}>
-            View Profile
+            {text.shell.links.profile}
           </Link>
           <Link href={dashboardHref} className={styles.item} role="menuitem" onClick={() => setOpen(false)}>
-            Dashboard
+            {text.shell.links.dashboard}
           </Link>
           {user.role === "candidate" ? (
             <Link href="/candidate/saved-jobs" className={styles.item} role="menuitem" onClick={() => setOpen(false)}>
-              Saved Jobs
+              {text.shell.links.savedJobs}
             </Link>
           ) : null}
           {user.role === "recruiter" ? (
             <Link href="/recruiter/company" className={styles.item} role="menuitem" onClick={() => setOpen(false)}>
-              Company Profile
+              {text.recruiter.company.profileHeader}
             </Link>
           ) : null}
 
@@ -144,19 +145,19 @@ export function UserMenu({ user }: UserMenuProps) {
               setLogoutOpen(true);
             }}
           >
-            Logout
+            {text.shell.logout}
           </button>
         </div>
       )}
 
-      <Modal open={logoutOpen} title="Log out from this device?" onClose={cancelLogout}>
-        <p>Are you sure you want to log out from this device?</p>
+      <Modal open={logoutOpen} title={text.shell.logoutModal.title} onClose={cancelLogout}>
+        <p>{text.shell.logoutModal.body}</p>
         <div className={styles.modalActions}>
           <Button type="button" variant="secondary" onClick={cancelLogout} disabled={logoutState.isLoading}>
-            Cancel
+            {text.shell.logoutModal.cancel}
           </Button>
           <Button type="button" variant="danger" onClick={confirmLogout} loading={logoutState.isLoading}>
-            Log out
+            {text.shell.logoutModal.confirm}
           </Button>
         </div>
       </Modal>

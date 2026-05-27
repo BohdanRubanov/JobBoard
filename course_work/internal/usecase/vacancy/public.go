@@ -105,8 +105,8 @@ func (s *Service) fetchPublicVacancies(ctx context.Context, input PublicListInpu
 
 func (s *Service) GetPublicVacancy(ctx context.Context, vacancyID uuid.UUID) (*domain.VacancyDetail, error) {
 	if vacancyID == uuid.Nil {
-		return nil, apperrors.Validation("invalid request", map[string]string{
-			"id": "vacancy id is required",
+		return nil, apperrors.Validation("некоректний запит", map[string]string{
+			"id": "ідентифікатор вакансії є обов'язковим",
 		})
 	}
 

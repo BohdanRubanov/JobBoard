@@ -5,7 +5,6 @@ export { CompanyLogo } from "./CompanyLogo";
 export { EmptyState } from "./EmptyState";
 export { ErrorState } from "./ErrorState";
 export { Input } from "./Input";
-export { LanguageSelector } from "./LanguageSelector";
 export { Loader } from "./Loader";
 export { Modal } from "./Modal";
 export { SearchBar } from "./SearchBar";

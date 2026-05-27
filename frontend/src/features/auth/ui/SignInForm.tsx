@@ -9,7 +9,7 @@ import {
   getApiErrorDetails,
   getPublicAuthFormErrorMessage,
 } from "@/shared/api/error";
-import { useT } from "@/shared/i18n";
+import { text } from "@/shared/text";
 import { isEmail, isMinLength, isNonEmpty } from "@/shared/lib/validation";
 import { Button, Input } from "@/shared/ui";
 
@@ -31,7 +31,6 @@ function requiresTwoFactor(
 }
 
 export function SignInForm() {
-  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
@@ -47,11 +46,11 @@ export function SignInForm() {
   const notice = searchParams?.get("notice");
   const noticeMessage =
     notice === "password-changed"
-      ? t.auth.notices.passwordChanged
+      ? text.auth.notices.passwordChanged
       : notice === "logged-out"
-        ? t.auth.notices.loggedOut
+        ? text.auth.notices.loggedOut
         : notice === "email-verified"
-          ? t.auth.notices.emailVerified
+          ? text.auth.notices.emailVerified
           : "";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -59,10 +58,10 @@ export function SignInForm() {
     const nextErrors: FieldErrors = {};
 
     if (!isEmail(email)) {
-      nextErrors.email = t.auth.validation.invalidEmail;
+      nextErrors.email = text.auth.validation.invalidEmail;
     }
     if (!isNonEmpty(password) || !isMinLength(password, 8)) {
-      nextErrors.password = t.auth.validation.passwordMinLength;
+      nextErrors.password = text.auth.validation.passwordMinLength;
     }
 
     setErrors(nextErrors);
@@ -91,7 +90,7 @@ export function SignInForm() {
     event.preventDefault();
     setSubmitError("");
     if (!/^\d{6}$/.test(totpCode.trim())) {
-      setSubmitError(t.auth.twoFactor.codeError);
+      setSubmitError(text.auth.twoFactor.codeError);
       return;
     }
     try {
@@ -115,19 +114,19 @@ export function SignInForm() {
           </div>
         ) : null}
         <div className={styles.message}>
-          {t.auth.twoFactor.message} {twoFactorUserEmail}.
+          {text.auth.twoFactor.message} {twoFactorUserEmail}.
         </div>
         <Input
-          label={t.auth.twoFactor.codeLabel}
+          label={text.auth.twoFactor.codeLabel}
           name="totp"
           inputMode="numeric"
           autoComplete="one-time-code"
-          placeholder={t.auth.placeholders.totpCode}
+          placeholder={text.auth.placeholders.totpCode}
           value={totpCode}
           onChange={(event) => setTotpCode(event.target.value)}
         />
         <Button type="submit" loading={verifyState.isLoading} fullWidth>
-          {t.auth.twoFactor.verifyBtn}
+          {text.auth.twoFactor.verifyBtn}
         </Button>
         <Button
           type="button"
@@ -135,7 +134,7 @@ export function SignInForm() {
           fullWidth
           onClick={() => setTempToken("")}
         >
-          {t.auth.twoFactor.backBtn}
+          {text.auth.twoFactor.backBtn}
         </Button>
       </form>
     );
@@ -150,32 +149,32 @@ export function SignInForm() {
         <div className={`${styles.message} ${styles.error}`}>{submitError}</div>
       ) : null}
       <Input
-        label={t.auth.fields.email}
+        label={text.auth.fields.email}
         name="email"
         type="email"
         autoComplete="email"
-        placeholder={t.auth.placeholders.email}
+        placeholder={text.auth.placeholders.email}
         value={email}
         error={errors.email}
         onChange={(event) => setEmail(event.target.value)}
       />
       <Input
-        label={t.auth.fields.password}
+        label={text.auth.fields.password}
         name="password"
         type="password"
         autoComplete="current-password"
-        placeholder={t.auth.placeholders.passwordMask}
+        placeholder={text.auth.placeholders.passwordMask}
         value={password}
         error={errors.password}
         onChange={(event) => setPassword(event.target.value)}
       />
       <Button type="submit" loading={isLoading} fullWidth>
-        {t.auth.signIn.submit}
+        {text.auth.signIn.submit}
       </Button>
       <p className={styles.footer}>
-        {t.auth.signIn.noAccount}{" "}
+        {text.auth.signIn.noAccount}{" "}
         <Link className={styles.link} href="/auth/sign-up">
-          {t.auth.signIn.createOne}
+          {text.auth.signIn.createOne}
         </Link>
       </p>
     </form>
