@@ -1,0 +1,51 @@
+@use "./variables";
+@use "./reset";
+@use "./mixins" as *;
+
+.page-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-main {
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.container {
+  @include container;
+}
+
+.surface-grid {
+  background-image:
+    linear-gradient(rgb(255 107 87 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(21 154 150 / 5%) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.premium-eyebrow {
+  width: fit-content;
+  margin: 0;
+  border: 1px solid rgb(255 107 87 / 20%);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 64%);
+  color: var(--color-coral-dark);
+  padding: 7px 12px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,56 @@
+@mixin mobile {
+  @media (max-width: 767px) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: 768px) and (max-width: 1023px) {
+    @content;
+  }
+}
+
+@mixin up-tablet {
+  @media (min-width: 768px) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: 1024px) {
+    @content;
+  }
+}
+
+@mixin large-desktop {
+  @media (min-width: 1280px) {
+    @content;
+  }
+}
+
+@mixin container {
+  width: min(var(--container-max), calc(100% - (var(--container-padding-desktop) * 2)));
+  margin-inline: auto;
+
+  @include tablet {
+    width: min(var(--container-max), calc(100% - (var(--container-padding-tablet) * 2)));
+  }
+
+  @include mobile {
+    width: min(var(--container-max), calc(100% - (var(--container-padding-mobile) * 2)));
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@mixin fluid-type($min, $preferred, $max) {
+  font-size: clamp($min, $preferred, $max);
+}

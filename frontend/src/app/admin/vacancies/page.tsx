@@ -1,0 +1,186 @@
+"use client";
+
+import { useCallback, useState } from "react";
+
+import {
+  useAdminVacanciesQuery,
+  useAdminPublishVacancyMutation,
+  useAdminArchiveVacancyMutation,
+  useAdminUnpublishVacancyMutation,
+  useAdminDeleteVacancyMutation,
+} from "@/entities/admin/api/adminApi";
+import type { AdminVacancySummary } from "@/entities/admin/model/types";
+import { Button, Modal, Skeleton } from "@/shared/ui";
+
+import styles from "../AdminTable.module.scss";
+
+const PAGE_SIZE = 20;
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const classMap: Record<string, string> = {
+    published: styles.published,
+    draft: styles.draft,
+    archived: styles.archived,
+    closed: styles.closed,
+  };
+  return <span className={`${styles.badge} ${classMap[status] ?? styles.draft}`}>{status}</span>;
+}
+
+export default function AdminVacanciesPage() {
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [searchTimer, setSearchTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
+  const [status, setStatus] = useState("");
+  const [offset, setOffset] = useState(0);
+  const [confirmDelete, setConfirmDelete] = useState<AdminVacancySummary | null>(null);
+
+  const { data, isLoading, isFetching } = useAdminVacanciesQuery({
+    q: debouncedSearch || undefined,
+    status: status || undefined,
+    limit: PAGE_SIZE,
+    offset,
+  });
+
+  const [publish] = useAdminPublishVacancyMutation();
+  const [archive] = useAdminArchiveVacancyMutation();
+  const [unpublish] = useAdminUnpublishVacancyMutation();
+  const [deleteVacancy, deleteState] = useAdminDeleteVacancyMutation();
+
+  const handleSearch = useCallback(
+    (value: string) => {
+      setSearch(value);
+      if (searchTimer) clearTimeout(searchTimer);
+      const t = setTimeout(() => { setDebouncedSearch(value); setOffset(0); }, 350);
+      setSearchTimer(t);
+    },
+    [searchTimer]
+  );
+
+  async function handleDelete() {
+    if (!confirmDelete) return;
+    await deleteVacancy(confirmDelete.id);
+    setConfirmDelete(null);
+  }
+
+  const items = data?.items ?? [];
+  const meta = data?.meta;
+  const total = meta?.total ?? 0;
+  const hasPrev = offset > 0;
+  const hasNext = meta?.next_offset != null;
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.pageHeader}>
+        <div>
+          <h1>Vacancies</h1>
+          <p>Moderate and manage all job postings.</p>
+        </div>
+      </div>
+
+      <div className={styles.toolbar}>
+        <input
+          className={styles.searchInput}
+          placeholder="Search by title or company…"
+          value={search}
+          onChange={(e) => handleSearch(e.target.value)}
+        />
+        <select
+          className={styles.filterSelect}
+          value={status}
+          onChange={(e) => { setStatus(e.target.value); setOffset(0); }}
+        >
+          <option value="">All statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+          <option value="archived">Archived</option>
+          <option value="closed">Closed</option>
+        </select>
+      </div>
+
+      <div className={styles.tableWrapper}>
+        {isLoading || isFetching ? (
+          <div style={{ padding: "1.5rem" }}><Skeleton rows={5} /></div>
+        ) : items.length === 0 ? (
+          <div className={styles.emptyState}>No vacancies found.</div>
+        ) : (
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Company</th>
+                <th>Status</th>
+                <th>Type</th>
+                <th>Level</th>
+                <th>Applications</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((v) => (
+                <tr key={v.id}>
+                  <td><strong>{v.title}</strong></td>
+                  <td>{v.company_name}</td>
+                  <td><StatusBadge status={v.status} /></td>
+                  <td>{v.employment_type?.replace("_", " ") || "—"}</td>
+                  <td>{v.seniority_level || "—"}</td>
+                  <td>{v.applications_count}</td>
+                  <td>{formatDate(v.created_at)}</td>
+                  <td>
+                    <div className={styles.actions}>
+                      {v.status !== "published" && (
+                        <button type="button" className={`${styles.actionBtn} ${styles.publish}`} onClick={() => publish(v.id)}>
+                          Publish
+                        </button>
+                      )}
+                      {v.status === "published" && (
+                        <button type="button" className={`${styles.actionBtn} ${styles.block}`} onClick={() => unpublish(v.id)}>
+                          Unpublish
+                        </button>
+                      )}
+                      {v.status !== "archived" && (
+                        <button type="button" className={`${styles.actionBtn} ${styles.archive}`} onClick={() => archive(v.id)}>
+                          Archive
+                        </button>
+                      )}
+                      <button type="button" className={`${styles.actionBtn} ${styles.danger}`} onClick={() => setConfirmDelete(v)}>
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <div className={styles.pagination}>
+          <span>
+            {total > 0 ? `Showing ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} of ${total}` : "No results"}
+          </span>
+          <div className={styles.paginationButtons}>
+            <button className={styles.paginationBtn} disabled={!hasPrev} onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}>
+              Previous
+            </button>
+            <button className={styles.paginationBtn} disabled={!hasNext} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <Modal open={!!confirmDelete} title="Delete vacancy?" onClose={() => setConfirmDelete(null)}>
+        <p className={styles.confirmText}>
+          Permanently delete <strong>{confirmDelete?.title}</strong>? All related applications will also be deleted.
+        </p>
+        <div className={styles.modalActions}>
+          <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Cancel</Button>
+          <Button variant="danger" onClick={handleDelete} loading={deleteState.isLoading}>Delete</Button>
+        </div>
+      </Modal>
+    </div>
+  );
+}

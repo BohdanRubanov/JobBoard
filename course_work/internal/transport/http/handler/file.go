@@ -1,0 +1,88 @@
+package handler
+
+import (
+	"github.com/gofiber/fiber/v2"
+
+	"course_work/internal/apperrors"
+	"course_work/internal/middleware"
+	fileusecase "course_work/internal/usecase/file"
+)
+
+type FileHandler struct {
+	usecase fileusecase.UseCase
+}
+
+func NewFileHandler(usecase fileusecase.UseCase) *FileHandler {
+	return &FileHandler{usecase: usecase}
+}
+
+func (h *FileHandler) Upload(c *fiber.Ctx) error {
+	claims, err := middleware.CurrentClaims(c)
+	if err != nil {
+		return err
+	}
+
+	header, err := c.FormFile("file")
+	if err != nil {
+		return apperrors.Validation("invalid request", map[string]string{"file": "resume file is required"})
+	}
+
+	file, err := h.usecase.UploadResume(c.UserContext(), claims.UserID, claims.Role, header)
+	if err != nil {
+		return err
+	}
+
+	return respondSuccess(c, fiber.StatusCreated, toFileResponse(*file), nil)
+}
+
+func (h *FileHandler) UploadAvatar(c *fiber.Ctx) error {
+	claims, err := middleware.CurrentClaims(c)
+	if err != nil {
+		return err
+	}
+
+	header, err := c.FormFile("file")
+	if err != nil {
+		return apperrors.Validation("invalid request", map[string]string{"file": "avatar image is required"})
+	}
+
+	file, err := h.usecase.UploadAvatar(c.UserContext(), claims.UserID, header)
+	if err != nil {
+		return err
+	}
+
+	return respondSuccess(c, fiber.StatusCreated, toFileResponse(*file), nil)
+}
+
+func (h *FileHandler) DeleteAvatar(c *fiber.Ctx) error {
+	claims, err := middleware.CurrentClaims(c)
+	if err != nil {
+		return err
+	}
+
+	if err := h.usecase.DeleteAvatar(c.UserContext(), claims.UserID); err != nil {
+		return err
+	}
+
+	return c.SendStatus(fiber.StatusNoContent)
+}
+
+func (h *FileHandler) Download(c *fiber.Ctx) error {
+	claims, err := middleware.CurrentClaims(c)
+	if err != nil {
+		return err
+	}
+
+	fileID, err := parseUUIDParam(c, "id")
+	if err != nil {
+		return err
+	}
+
+	file, err := h.usecase.GetDownload(c.UserContext(), claims.UserID, claims.Role, fileID)
+	if err != nil {
+		return err
+	}
+
+	c.Set(fiber.HeaderContentType, file.MimeType)
+	return c.Download(file.StoragePath, file.OriginalName)
+}

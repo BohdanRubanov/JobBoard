@@ -1,0 +1,392 @@
+/* Dashboard Shell — sidebar redesigned to warm/cream editorial style */
+
+.shell {
+  width: min(100%, 1920px);
+  min-height: calc(100vh - 72px);
+  margin: 0 auto;
+  background:
+    radial-gradient(circle at 0% 0%, rgb(255 107 87 / 12%), transparent 360px),
+    radial-gradient(circle at 88% 0%, rgb(21 154 150 / 10%), transparent 420px),
+    var(--gradient-page);
+}
+
+/* ── Mobile-only bar ──────────────────────────────── */
+
+.mobileBar {
+  display: none;
+}
+
+/* ── Layout ───────────────────────────────────────── */
+
+.body {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  min-height: calc(100vh - 72px);
+}
+
+/* ── Sidebar ──────────────────────────────────────── */
+
+.sidebar {
+  min-width: 0;
+  padding: var(--space-5) var(--space-3) var(--space-6);
+  border-right: 1px solid rgba(74, 18, 63, 0.10);
+  background:
+    radial-gradient(circle at 20% 88%, rgba(255, 107, 87, 0.12), transparent 28%),
+    linear-gradient(180deg, #fffaf2 0%, #fff6e9 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Workspace label ──────────────────────────────── */
+
+.workspaceLabel {
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+
+/* ── Nav ──────────────────────────────────────────── */
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav a,
+.nav button {
+  position: relative;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border: none;
+  border-radius: 14px;
+  padding: 0 var(--space-4);
+  background: transparent;
+  color: var(--color-muted-strong);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.navIcon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  opacity: 0.6;
+  transition: opacity 0.14s ease, color 0.14s ease;
+}
+
+.navLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.nav a:hover,
+.nav button:hover {
+  background: rgba(74, 18, 63, 0.06);
+  color: var(--color-heading);
+}
+
+.nav a:hover .navIcon,
+.nav button:hover .navIcon {
+  opacity: 1;
+}
+
+.nav .active {
+  background: rgba(255, 107, 87, 0.10);
+  color: #4a123f;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 #ff6b57;
+}
+
+.nav .active .navIcon {
+  opacity: 1;
+  color: #ff6b57;
+}
+
+/* ── Notification badge ───────────────────────────── */
+
+.notificationBadge {
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ff6b57;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* ── Logout ───────────────────────────────────────── */
+
+.logoutButton {
+  margin-top: var(--space-4);
+  width: 100%;
+  color: var(--color-muted) !important;
+}
+
+/* ── Screen-reader only ───────────────────────────── */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Bottom promo card ────────────────────────────── */
+
+.sidebarPromo {
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+
+.promoCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: var(--space-5);
+  background:
+    radial-gradient(circle at 90% 10%, rgba(255, 107, 87, 0.22), transparent 50%),
+    linear-gradient(135deg, #fff0e6 0%, #ffe8d4 100%);
+  border: 1px solid rgba(74, 18, 63, 0.12);
+}
+
+.promoDecor {
+  position: absolute;
+  bottom: -20px;
+  right: -20px;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: rgba(255, 107, 87, 0.14);
+  pointer-events: none;
+}
+
+.promoDecor2 {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255, 107, 87, 0.10);
+  pointer-events: none;
+}
+
+.promoBadge {
+  display: inline-block;
+  font-size: 0.63rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ff6b57;
+  background: rgba(255, 107, 87, 0.14);
+  border-radius: 4px;
+  padding: 2px 7px;
+  margin-bottom: var(--space-2);
+}
+
+.promoTitle {
+  font-family: var(--font-display);
+  font-size: 0.93rem;
+  font-weight: 800;
+  color: var(--color-heading);
+  margin: 0 0 var(--space-2);
+}
+
+.promoDesc {
+  font-size: 0.76rem;
+  color: var(--color-muted-strong);
+  margin: 0 0 var(--space-4);
+  line-height: 1.45;
+}
+
+.promoBtn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: #4a123f;
+  color: white;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.14s ease;
+}
+
+.promoBtn:hover {
+  background: #380e2f;
+}
+
+@media (max-height: 820px) {
+  .sidebarPromo {
+    display: none;
+  }
+}
+
+/* ── Content ───────────────────────────────────────── */
+
+.content {
+  min-width: 0;
+  width: 100%;
+  padding: clamp(var(--space-5), 4vw, var(--space-10));
+}
+
+.heading {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.heading h1 {
+  margin: 0;
+  color: var(--color-heading);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+
+.heading p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: 1rem;
+}
+
+.headingAction {
+  flex: 0 0 auto;
+}
+
+/* ── Modal ─────────────────────────────────────────── */
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* ── Responsive ────────────────────────────────────── */
+
+@media (max-width: 960px) {
+  .shell {
+    min-height: calc(100vh - 64px);
+  }
+
+  .mobileBar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 52px;
+    padding: 0 var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    background: rgb(255 248 237 / 90%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .mobileMenuButton {
+    flex: 0 0 auto;
+  }
+
+  .mobileTitle {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobileRole {
+    margin-left: auto;
+    font-size: 0.82rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
+
+  .body {
+    min-height: auto;
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    display: none;
+    padding: var(--space-4) var(--space-3);
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sidebarOpen {
+    display: flex;
+  }
+
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nav a,
+  .nav button {
+    min-height: 40px;
+    font-size: 0.85rem;
+  }
+
+  .content {
+    padding: var(--space-5) var(--space-4) var(--space-8);
+  }
+}
+
+@media (max-width: 640px) {
+  .mobileBar {
+    flex-wrap: nowrap;
+  }
+
+  .nav {
+    grid-template-columns: 1fr;
+  }
+
+  .heading {
+    display: grid;
+  }
+
+  .headingAction {
+    width: 100%;
+  }
+}

@@ -1,0 +1,27 @@
+.skeleton {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.line {
+  min-height: 18px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #f4e7d6, #fffdf7, #e8fbf8);
+  background-size: 200% 100%;
+  animation: shimmer 1200ms ease-in-out infinite;
+}
+
+.line:nth-child(2) {
+  width: 82%;
+}
+
+.line:nth-child(3) {
+  width: 64%;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

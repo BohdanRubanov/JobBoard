@@ -1,0 +1,70 @@
+@use "../../../app/styles/mixins" as *;
+
+.card {
+  width: min(460px, 100%);
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-7);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+  border-color: #dbe7f5;
+}
+
+.card h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  line-height: 1.1;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.card p {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+
+.successMessage,
+.errorMessage {
+  border-radius: 16px;
+  padding: var(--space-4) var(--space-5);
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@include mobile {
+  .card {
+    width: 100%;
+    padding: var(--space-5);
+  }
+}
+
+.successMessage {
+  background: rgb(16 185 129 / 12%);
+  color: var(--color-success);
+}
+
+.errorMessage {
+  background: rgb(239 68 68 / 10%);
+  color: var(--color-danger);
+}
+
+.accountBox {
+  display: grid;
+  gap: var(--space-1);
+  border: 1px solid #dbe7f5;
+  border-radius: 16px;
+  background: var(--color-surface-muted);
+  padding: var(--space-5);
+}
+
+.accountBox strong {
+  font-size: 1.08rem;
+}
+
+.accountBox span {
+  color: var(--color-muted);
+  line-height: 1.5;
+}

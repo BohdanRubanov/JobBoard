@@ -1,0 +1,118 @@
+:root {
+  --color-ivory: #fff7ec;
+  --color-sand: #f6ede1;
+  --color-cream: #fffdf7;
+  --color-mist: #f5f7fb;
+  --color-midnight: #0b1024;
+  --color-navy: #111832;
+  --color-indigo-deep: #171a3a;
+  --color-ink: #0e1326;
+  --color-charcoal: #101624;
+  --color-coral: #ff6b57;
+  --color-coral-dark: #e84d3d;
+  --color-teal: #159a96;
+  --color-teal-deep: #0f766e;
+  --color-mint: #65dccb;
+  --color-plum: #7c4dff;
+  --color-violet: #9a6bff;
+  --color-amber: #ffb85c;
+  --color-gold: #f4a72c;
+  --color-wine: #4a123f;
+  --color-wine-mid: #5b174d;
+  --color-wine-light: #6e1d5c;
+  --color-wine-btn-hover: #380e2f;
+
+  --color-bg: #fff7ec;
+  --color-bg-strong: #f6ede1;
+  --color-bg-ink: #0b1024;
+  --color-surface: #fffdf7;
+  --color-surface-raised: rgb(255 253 247 / 92%);
+  --color-surface-elevated: rgb(255 255 255 / 88%);
+  --color-surface-muted: #fbf3e8;
+  --color-surface-tinted: #fff1e9;
+  --color-surface-blue: #eaf0ff;
+  --color-surface-indigo: #f1ecff;
+  --color-surface-green: #e8f8ef;
+  --color-surface-warm: #fff5d6;
+  --color-text: #0e1326;
+  --color-heading: #101624;
+  --color-muted: #7b8798;
+  --color-muted-strong: #526076;
+  --color-text-on-dark: #f8fafc;
+  --color-text-soft-on-dark: #aeb8cc;
+  --color-primary: #ff6b57;
+  --color-primary-hover: #e84d3d;
+  --color-primary-strong: #7a261f;
+  --color-primary-soft: #fff0ea;
+  --color-accent: #159a96;
+  --color-accent-soft: #e8fbf8;
+  --color-indigo: #7c4dff;
+  --color-indigo-soft: #f1ecff;
+  --color-violet-soft: #f5f0ff;
+  --color-teal-soft: #e8fbf8;
+  --color-warm: #f4a72c;
+  --color-warm-soft: #fff5d6;
+  --color-danger: #e53935;
+  --color-danger-soft: #fdecec;
+  --color-success: #18a058;
+  --color-success-soft: #e8f8ef;
+  --color-warning: #f59e0b;
+  --color-warning-soft: #fff5d6;
+  --color-info: #2f6bff;
+  --color-info-soft: #eaf0ff;
+  --color-border: rgb(132 92 61 / 16%);
+  --color-border-strong: rgb(15 23 42 / 18%);
+  --color-dark-border: rgb(255 255 255 / 12%);
+  --color-focus: #159a96;
+
+  --font-display: "Sora", "Space Grotesk", "Manrope", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Inter", "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* --font-serif is injected by next/font (Playfair Display); fallback used inline */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-hero: 36px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 18px 50px rgb(16 22 36 / 8%);
+  --shadow-subtle: 0 1px 2px rgb(16 22 36 / 5%), 0 10px 26px rgb(16 22 36 / 5%);
+  --shadow-hover: 0 26px 70px rgb(16 22 36 / 14%);
+  --shadow-panel: 0 30px 80px rgb(11 16 36 / 16%);
+  --shadow-dark-panel: 0 30px 80px rgb(11 16 36 / 32%);
+  --shadow-soft: 0 14px 34px rgb(255 107 87 / 26%);
+  --shadow-teal: 0 14px 34px rgb(21 154 150 / 22%);
+  --shadow-focus: 0 0 0 4px rgb(21 154 150 / 18%);
+  --transition-fast: 160ms ease;
+  --transition-soft: 220ms ease;
+
+  --surface-light-card: rgb(255 255 255 / 82%);
+  --surface-warm-card: rgb(255 250 243 / 90%);
+  --surface-dark-glass: rgb(17 24 50 / 86%);
+  --gradient-page: linear-gradient(135deg, #fff7ec 0%, #f8f3ea 45%, #eef5f4 100%);
+  --gradient-primary: linear-gradient(135deg, #ff6b57 0%, #f4a72c 100%);
+  --gradient-teal: linear-gradient(135deg, #159a96 0%, #65dccb 100%);
+  --gradient-dark: linear-gradient(145deg, #0b1024 0%, #111832 48%, #171a3a 100%);
+
+  --container-max: 1240px;
+  --container-wide: 1320px;
+  --dashboard-max: 1280px;
+  --container-padding-mobile: 16px;
+  --container-padding-tablet: 24px;
+  --container-padding-desktop: 24px;
+}

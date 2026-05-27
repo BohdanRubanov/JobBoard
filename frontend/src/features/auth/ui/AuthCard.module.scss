@@ -1,0 +1,42 @@
+@use "../../../app/styles/mixins" as *;
+
+.shell {
+  width: min(460px, 100%);
+  min-width: 0;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-4);
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-panel);
+  min-width: 0;
+  border-color: var(--color-border);
+}
+
+.heading {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.heading h1 {
+  margin: 0;
+  color: var(--color-heading);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+
+.heading span {
+  color: var(--color-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+@include mobile {
+  .shell {
+    width: 100%;
+  }
+}

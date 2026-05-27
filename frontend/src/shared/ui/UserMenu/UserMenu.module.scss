@@ -1,0 +1,210 @@
+.wrapper {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+/* ── Trigger button ────────────────────────────── */
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+
+.trigger:hover {
+  background: rgb(74 18 63 / 6%);
+}
+
+.trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  border-radius: 6px;
+}
+
+/* ── Avatar ────────────────────────────────────── */
+
+.avatar,
+.dropdownAvatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--color-wine) 0%, var(--color-coral) 100%);
+  background-position: center;
+  background-size: cover;
+  color: white;
+  font-weight: 900;
+  border: 2px solid rgb(74 18 63 / 14%);
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 0.8rem;
+}
+
+.dropdownAvatar {
+  width: 40px;
+  height: 40px;
+  font-size: 0.9rem;
+}
+
+.avatarHasImage {
+  color: transparent;
+}
+
+/* ── Name block ────────────────────────────────── */
+
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.subtitle {
+  font-size: 0.72rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--color-muted);
+  display: flex;
+  align-items: center;
+}
+
+/* ── Dropdown panel ────────────────────────────── */
+
+.dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 50;
+  min-width: 220px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  padding: var(--space-2);
+}
+
+.dropdownProfile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.dropdownProfileText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dropdownName {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdownRole {
+  font-size: 0.74rem;
+  color: var(--color-muted);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* ── Divider ───────────────────────────────────── */
+
+.divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: var(--space-2) 0;
+}
+
+/* ── Menu items ────────────────────────────────── */
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.item:hover {
+  background: rgb(74 18 63 / 6%);
+  color: var(--color-heading);
+}
+
+.item:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  border-radius: 6px;
+}
+
+.itemLogout {
+  color: var(--color-danger);
+}
+
+.itemLogout:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+/* ── Logout modal ──────────────────────────────── */
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* ── Responsive ────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .nameBlock,
+  .chevron {
+    display: none;
+  }
+
+  .trigger {
+    padding: var(--space-1);
+  }
+}

@@ -1,0 +1,70 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useSyncExternalStore } from "react";
+
+import { useAdminMeQuery } from "@/entities/admin/api/adminApi";
+import { useAppSelector } from "@/app/store/hooks";
+import { Skeleton } from "@/shared/ui";
+
+import styles from "./RequireAdmin.module.scss";
+
+function useIsClient(): boolean {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+}
+
+type RequireAdminProps = {
+  children: ReactNode;
+};
+
+export function RequireAdmin({ children }: RequireAdminProps) {
+  const router = useRouter();
+  const accessToken = useAppSelector((s) => s.auth.accessToken);
+  const hydrated = useAppSelector((s) => s.auth.hydrated);
+  const isClient = useIsClient();
+
+  const { data, isLoading, isError, error } = useAdminMeQuery(undefined, {
+    skip: !hydrated || !accessToken,
+  });
+
+  if (!isClient) return <Skeleton rows={4} />;
+
+  if (!hydrated || !accessToken) {
+    if (hydrated && !accessToken) {
+      router.replace("/auth/sign-in?next=/admin");
+      return <Skeleton rows={4} />;
+    }
+    return <Skeleton rows={4} />;
+  }
+
+  if (isLoading) return <Skeleton rows={4} />;
+
+  if (isError || !data?.is_admin) {
+    const isForbidden =
+      isError &&
+      (error as { status?: number })?.status === 403;
+    return (
+      <div className={styles.forbidden}>
+        <div className={styles.forbiddenCard}>
+          <span className={styles.forbiddenIcon}>!</span>
+          <h1>Access Denied</h1>
+          <p>
+            {isForbidden
+              ? "You do not have access to the admin panel."
+              : "You must be logged in with an admin account."}
+          </p>
+          <Link href="/" className={styles.backLink}>
+            Back to home
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}

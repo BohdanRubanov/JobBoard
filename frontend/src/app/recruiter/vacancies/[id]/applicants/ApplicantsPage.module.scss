@@ -1,0 +1,226 @@
+.stack {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.errorNotice {
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fef2f2;
+  padding: var(--space-4);
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.vacancyTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.backLink {
+  color: var(--color-primary);
+  font-weight: 750;
+  text-decoration: none;
+  font-size: 0.97rem;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.filters {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, #ffffff 0%, #fff7ec 100%);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+
+.searchInput,
+.stageSelect {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid #d7e1ee;
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+  font-family: inherit;
+  background: var(--color-surface);
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 200px;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 100% 0%, rgb(255 107 87 / 8%), transparent 170px),
+    linear-gradient(180deg, #ffffff 0%, #fff7ec 100%);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--color-coral), var(--color-teal));
+}
+
+.card:hover {
+  border-color: rgb(255 107 87 / 28%);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  border: 1px solid rgb(21 154 150 / 24%);
+  background:
+    linear-gradient(135deg, #ffffff 0%, #e8fbf8 100%);
+  color: var(--color-teal-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.main {
+  flex: 1;
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--color-muted);
+}
+
+.location,
+.date,
+.score {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--color-muted);
+}
+
+.score {
+  color: var(--color-teal-deep);
+  font-weight: 750;
+  border-radius: var(--radius-pill);
+  background: rgb(101 220 203 / 16%);
+  padding: 4px 8px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.modalGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  label {
+    display: grid;
+    gap: var(--space-2);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  span {
+    font-size: 0.88rem;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+@media (max-width: 700px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .modalGrid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,686 @@
+openapi: 3.0.3
+info:
+  title: Job Platform API
+  version: 0.7.0
+  description: Production-oriented MVP API for authentication, profiles, vacancies, applications, saved jobs, and notifications.
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      tags: [System]
+      security: []
+      summary: Liveness check.
+      responses:
+        "200": { description: Service is alive }
+  /ready:
+    get:
+      tags: [System]
+      security: []
+      summary: Readiness check with PostgreSQL connectivity.
+      responses:
+        "200": { description: Service is ready }
+        "503": { description: Service dependency unavailable }
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Register a candidate or recruiter and create the first session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201": { description: Registered, content: { application/json: { schema: { $ref: "#/components/schemas/AuthEnvelope" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Login with email and password.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200": { description: Logged in, content: { application/json: { schema: { $ref: "#/components/schemas/AuthEnvelope" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /api/v1/auth/refresh:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Rotate an opaque refresh token and issue a new access token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RefreshRequest" }
+      responses:
+        "200": { description: Refreshed, content: { application/json: { schema: { $ref: "#/components/schemas/AuthEnvelope" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current session.
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/v1/auth/logout-all:
+    post:
+      tags: [Auth]
+      summary: Revoke all sessions for the current user.
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+  /api/v1/auth/forgot-password:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Request a password reset email.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ForgotPasswordRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+  /api/v1/auth/reset-password:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Reset password with a reset token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResetPasswordRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+        "410": { $ref: "#/components/responses/Gone" }
+  /api/v1/auth/verify-email:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Verify email with a verification token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VerifyEmailRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+        "410": { $ref: "#/components/responses/Gone" }
+  /api/v1/auth/resend-verification:
+    post:
+      tags: [Auth]
+      summary: Create and send a new email verification token.
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+  /api/v1/users/me:
+    get:
+      tags: [Users]
+      summary: Return the authenticated user.
+      responses:
+        "200": { description: Current user, content: { application/json: { schema: { $ref: "#/components/schemas/UserEnvelope" } } } }
+  /api/v1/candidate-profile/me:
+    get:
+      tags: [CandidateProfile]
+      summary: Candidate-only profile detail.
+      responses:
+        "200": { description: Candidate profile }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    put:
+      tags: [CandidateProfile]
+      summary: Candidate-only profile update.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CandidateProfileUpdate" }
+      responses:
+        "200": { description: Updated profile }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /api/v1/recruiter-profile/me:
+    get:
+      tags: [RecruiterProfile]
+      summary: Recruiter-only profile detail.
+      responses:
+        "200": { description: Recruiter profile }
+    put:
+      tags: [RecruiterProfile]
+      summary: Recruiter-only profile update.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecruiterProfileUpdate" }
+      responses:
+        "200": { description: Updated profile }
+  /api/v1/companies/me:
+    get:
+      tags: [Companies]
+      summary: Recruiter-owned company detail.
+      responses:
+        "200": { description: Company profile }
+    put:
+      tags: [Companies]
+      summary: Update recruiter-owned company profile.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CompanyUpdate" }
+      responses:
+        "200": { description: Updated company }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/v1/security/sessions:
+    get:
+      tags: [Security]
+      summary: List active sessions for the current user.
+      responses:
+        "200": { description: Active sessions }
+  /api/v1/security/sessions/{id}:
+    delete:
+      tags: [Security]
+      summary: Revoke one owned session.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/v1/security/sessions/revoke-others:
+    post:
+      tags: [Security]
+      summary: Revoke all other sessions except the current one.
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+  /api/v1/security/change-password:
+    post:
+      tags: [Security]
+      summary: Change password and revoke existing sessions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChangePasswordRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/v1/vacancies:
+    get:
+      tags: [Vacancies]
+      security: []
+      summary: Public published vacancy search.
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: city, in: query, schema: { type: string } }
+        - { name: country, in: query, schema: { type: string } }
+        - { name: employment_type, in: query, schema: { type: string, enum: [full_time, part_time, contract, internship] } }
+        - { name: workplace_type, in: query, schema: { type: string, enum: [remote, hybrid, on_site] } }
+        - { name: seniority_level, in: query, schema: { type: string, enum: [junior, mid, senior, lead, staff] } }
+        - { name: company_id, in: query, schema: { type: string, format: uuid } }
+        - { name: category, in: query, schema: { type: string, enum: [engineering, design, product, data, marketing, sales, customer_success, operations, other] } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, salary_asc, salary_desc, relevance] } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Offset" }
+      responses:
+        "200": { description: Published vacancies }
+    post:
+      tags: [Vacancies]
+      summary: Recruiter creates a draft vacancy.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VacancyCreate" }
+      responses:
+        "201": { description: Draft vacancy }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/v1/vacancies/categories:
+    get:
+      tags: [Vacancies]
+      security: []
+      summary: Public category counts derived from published vacancies.
+      responses:
+        "200": { description: Vacancy categories }
+  /api/v1/vacancies/{id}:
+    get:
+      tags: [Vacancies]
+      security: []
+      summary: Public published vacancy detail.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Published vacancy detail }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Vacancies]
+      summary: Recruiter updates an owned vacancy.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VacancyUpdate" }
+      responses:
+        "200": { description: Updated vacancy }
+  /api/v1/vacancies/{id}/publish:
+    post:
+      tags: [Vacancies]
+      summary: Publish an owned draft vacancy.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Published vacancy }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/v1/vacancies/{id}/close:
+    post:
+      tags: [Vacancies]
+      summary: Close an owned vacancy.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Closed vacancy }
+  /api/v1/vacancies/{id}/archive:
+    post:
+      tags: [Vacancies]
+      summary: Archive an owned vacancy.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Archived vacancy }
+  /api/v1/recruiter/vacancies:
+    get:
+      tags: [Vacancies]
+      summary: Recruiter dashboard vacancy list.
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [draft, published, closed, archived] } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, oldest] } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Offset" }
+      responses:
+        "200": { description: Owned vacancies }
+  /api/v1/recruiter/vacancies/{id}:
+    get:
+      tags: [Vacancies]
+      summary: Recruiter-owned vacancy detail, including non-public statuses.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Owned vacancy detail }
+  /api/v1/vacancies/{id}/applications:
+    post:
+      tags: [Applications]
+      summary: Candidate applies to a published vacancy.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationApply" }
+      responses:
+        "201": { description: Application created }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/v1/applications/me:
+    get:
+      tags: [Applications]
+      summary: Candidate lists own applications.
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Offset" }
+      responses:
+        "200": { description: Own applications }
+  /api/v1/applications/{id}:
+    get:
+      tags: [Applications]
+      summary: Candidate gets own application detail.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Own application detail }
+  /api/v1/applications/{id}/withdraw:
+    post:
+      tags: [Applications]
+      summary: Candidate withdraws own active application.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Withdrawn application }
+  /api/v1/vacancies/{id}/applicants:
+    get:
+      tags: [Applications]
+      summary: Recruiter lists applicants for an owned vacancy.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: stage, in: query, schema: { type: string, enum: [submitted, reviewing, interview, offer, hired, rejected] } }
+        - { name: status, in: query, schema: { type: string, enum: [active, withdrawn, rejected, hired] } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Offset" }
+      responses:
+        "200": { description: Applicants }
+  /api/v1/recruiter/applications/{id}:
+    get:
+      tags: [Applications]
+      summary: Recruiter gets application detail for an owned vacancy.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Recruiter application detail }
+  /api/v1/applications/{id}/stage:
+    patch:
+      tags: [Applications]
+      summary: Recruiter changes application stage.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationStageUpdate" }
+      responses:
+        "200": { description: Stage changed }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/v1/applications/{id}/reject:
+    post:
+      tags: [Applications]
+      summary: Recruiter rejects an application.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Rejected application }
+  /api/v1/applications/{id}/hire:
+    post:
+      tags: [Applications]
+      summary: Recruiter hires an application.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Hired application }
+  /api/v1/saved-jobs:
+    get:
+      tags: [SavedJobs]
+      summary: Candidate lists own saved jobs.
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Offset" }
+      responses:
+        "200": { description: Saved jobs }
+    post:
+      tags: [SavedJobs]
+      summary: Candidate saves a published vacancy.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SaveJobRequest" }
+      responses:
+        "201": { description: Saved job }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/v1/saved-jobs/{vacancy_id}:
+    delete:
+      tags: [SavedJobs]
+      summary: Candidate removes a saved vacancy.
+      parameters:
+        - name: vacancy_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      summary: List own notifications with unread count.
+      parameters:
+        - name: is_read
+          in: query
+          schema: { type: boolean }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Offset" }
+      responses:
+        "200": { description: Notifications }
+  /api/v1/notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: Mark all own notifications as read.
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+  /api/v1/notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      summary: Mark one own notification as read.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { description: Read notification }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/v1/notifications/{id}:
+    delete:
+      tags: [Notifications]
+      summary: Delete one own notification.
+      parameters:
+        - { $ref: "#/components/parameters/ID" }
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    ID:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Offset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+  responses:
+    Message:
+      description: Message response
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/MessageEnvelope" }
+    ValidationError:
+      description: Validation error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Unauthorized:
+      description: Authentication required or invalid credentials
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Forbidden:
+      description: Role or ownership check failed
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Conflict:
+      description: Duplicate resource or invalid state transition
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Gone:
+      description: Expired or used token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: validation_error }
+            message: { type: string, example: invalid request }
+            details:
+              type: object
+              additionalProperties: true
+    MessageEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            message: { type: string }
+    AuthEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            access_token: { type: string }
+            refresh_token: { type: string }
+            token_type: { type: string, example: Bearer }
+            expires_in: { type: integer }
+            user: { $ref: "#/components/schemas/User" }
+    UserEnvelope:
+      type: object
+      properties:
+        data: { $ref: "#/components/schemas/User" }
+    User:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        role: { type: string, enum: [candidate, recruiter] }
+        status: { type: string }
+        email_verified_at: { type: string, format: date-time, nullable: true }
+    RegisterRequest:
+      type: object
+      required: [email, password, role]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        role: { type: string, enum: [candidate, recruiter] }
+        first_name: { type: string, maxLength: 100 }
+        last_name: { type: string, maxLength: 100 }
+        company_name: { type: string, maxLength: 150 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+    RefreshRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token: { type: string }
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+    ResetPasswordRequest:
+      type: object
+      required: [token, password]
+      properties:
+        token: { type: string }
+        password: { type: string, minLength: 8 }
+    VerifyEmailRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+    ChangePasswordRequest:
+      type: object
+      required: [current_password, new_password]
+      properties:
+        current_password: { type: string }
+        new_password: { type: string, minLength: 8 }
+    CandidateProfileUpdate:
+      type: object
+      properties:
+        first_name: { type: string, maxLength: 100 }
+        last_name: { type: string, maxLength: 100 }
+        headline: { type: string, maxLength: 160 }
+        bio: { type: string, maxLength: 2000 }
+        phone: { type: string }
+        city: { type: string, maxLength: 100 }
+        country: { type: string, maxLength: 100 }
+        current_title: { type: string, maxLength: 160 }
+        years_experience: { type: integer, minimum: 0, maximum: 80 }
+        expected_salary_min: { type: integer, minimum: 0 }
+        expected_salary_max: { type: integer, minimum: 0 }
+        salary_currency: { type: string, minLength: 3, maxLength: 3 }
+        linkedin_url: { type: string, format: uri }
+        portfolio_url: { type: string, format: uri }
+    RecruiterProfileUpdate:
+      type: object
+      properties:
+        first_name: { type: string, maxLength: 100 }
+        last_name: { type: string, maxLength: 100 }
+        job_title: { type: string, maxLength: 160 }
+        phone: { type: string }
+    CompanyUpdate:
+      type: object
+      properties:
+        name: { type: string, maxLength: 150 }
+        slug: { type: string, maxLength: 180 }
+        description: { type: string, maxLength: 3000 }
+        website_url: { type: string, format: uri }
+        industry: { type: string, maxLength: 120 }
+        size_range: { type: string, maxLength: 50 }
+        country: { type: string, maxLength: 100 }
+        city: { type: string, maxLength: 100 }
+    VacancyCreate:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, maxLength: 180 }
+        department: { type: string, maxLength: 120 }
+        employment_type: { type: string, enum: [full_time, part_time, contract, internship] }
+        workplace_type: { type: string, enum: [remote, hybrid, on_site] }
+        seniority_level: { type: string, enum: [junior, mid, senior, lead, staff] }
+        city: { type: string }
+        country: { type: string }
+        salary_min: { type: integer, minimum: 0 }
+        salary_max: { type: integer, minimum: 0 }
+        salary_currency: { type: string }
+        description: { type: string }
+        requirements: { type: string }
+        benefits: { type: string }
+    VacancyUpdate:
+      allOf:
+        - { $ref: "#/components/schemas/VacancyCreate" }
+    ApplicationApply:
+      type: object
+      properties:
+        resume_file_id: { type: string, format: uuid, nullable: true }
+        cover_letter: { type: string, maxLength: 4000 }
+    ApplicationStageUpdate:
+      type: object
+      required: [stage]
+      properties:
+        stage: { type: string, enum: [submitted, reviewing, interview, offer, hired, rejected] }
+    SaveJobRequest:
+      type: object
+      required: [vacancy_id]
+      properties:
+        vacancy_id: { type: string, format: uuid }

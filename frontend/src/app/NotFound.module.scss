@@ -1,0 +1,19 @@
+.page {
+  padding-top: var(--space-12);
+}
+
+.link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  padding: 0 var(--space-6);
+  color: white;
+  font-weight: 800;
+}
+
+.link:hover {
+  background: var(--color-primary-hover);
+}

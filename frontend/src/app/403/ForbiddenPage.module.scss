@@ -1,0 +1,15 @@
+.page {
+  padding-block: var(--space-16);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.card h1 {
+  margin: 0;
+  font-size: 3rem;
+}

@@ -1,0 +1,36 @@
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  color: var(--color-muted);
+  text-align: center;
+  min-width: 0;
+  border: 1px solid rgb(254 202 202 / 82%);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, #fff8f8 0%, #ffffff 100%);
+  padding: var(--space-7) var(--space-5);
+  box-shadow: var(--shadow-subtle);
+}
+
+.state h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+}
+
+.state p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(239 68 68 / 10%);
+  color: var(--color-danger);
+  font-weight: 900;
+}

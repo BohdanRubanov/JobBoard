@@ -1,0 +1,131 @@
+"use client";
+
+import { useState } from "react";
+
+import {
+  useDeleteNotificationMutation,
+  useGetNotificationsQuery,
+  useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation
+} from "@/entities/notification/api/notificationsApi";
+import { getApiErrorMessage } from "@/shared/api/error";
+import { Button, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
+
+import styles from "./NotificationsPage.module.scss";
+
+const PAGE_LIMIT = 20;
+
+function formatDate(isoDate: string): string {
+  try {
+    return new Date(isoDate).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  } catch {
+    return isoDate;
+  }
+}
+
+export function NotificationsList() {
+  const [offset, setOffset] = useState(0);
+  const { data, isLoading, isFetching, error, refetch } = useGetNotificationsQuery({ limit: PAGE_LIMIT, offset });
+  const [markRead] = useMarkNotificationReadMutation();
+  const [markAllRead, markAllState] = useMarkAllNotificationsReadMutation();
+  const [deleteNotification] = useDeleteNotificationMutation();
+
+  if (isLoading) {
+    return (
+      <div style={{ display: "grid", gap: "1rem" }}>
+        <Skeleton rows={3} />
+        <Skeleton rows={3} />
+        <Skeleton rows={3} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return <ErrorState message={getApiErrorMessage(error)} action={<Button onClick={() => refetch()}>Retry</Button>} />;
+  }
+
+  if (!data || data.items.length === 0) {
+    return (
+      <EmptyState
+        title="No notifications yet"
+        description="You are all caught up."
+      />
+    );
+  }
+
+  const hasUnread = data.unreadCount > 0;
+
+  return (
+    <div className={styles.stack}>
+      {hasUnread ? (
+        <div className={styles.toolbar}>
+          <span>{data.unreadCount} unread</span>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            loading={markAllState.isLoading}
+            onClick={() => markAllRead()}
+          >
+            Mark all as read
+          </Button>
+        </div>
+      ) : null}
+
+      <div className={`${styles.list} ${isFetching ? styles.faded : ""}`}>
+        {data.items.map((notification) => (
+          <article
+            key={notification.id}
+            className={`${styles.item} ${!notification.is_read ? styles.unread : ""}`}
+          >
+            <div className={styles.itemContent}>
+              <div className={styles.itemHeader}>
+                <span className={styles.itemTitle}>{notification.title}</span>
+                <span className={styles.itemDate}>{formatDate(notification.created_at)}</span>
+              </div>
+              <p className={styles.itemBody}>{notification.body}</p>
+            </div>
+            <div className={styles.itemActions}>
+              {!notification.is_read ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => markRead(notification.id)}
+                >
+                  Mark read
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                onClick={() => deleteNotification(notification.id)}
+              >
+                Delete
+              </Button>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {data.meta.nextOffset !== undefined || offset > 0 ? (
+        <div className={styles.pagination}>
+          <Button type="button" variant="secondary" disabled={offset <= 0} onClick={() => setOffset(Math.max(0, offset - PAGE_LIMIT))}>
+            Previous
+          </Button>
+          <span>Page {Math.floor(offset / PAGE_LIMIT) + 1}</span>
+          <Button type="button" variant="secondary" disabled={data.meta.nextOffset === undefined} onClick={() => setOffset(data.meta.nextOffset ?? offset)}>
+            Next
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
