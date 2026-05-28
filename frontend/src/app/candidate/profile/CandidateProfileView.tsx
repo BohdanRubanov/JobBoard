@@ -13,7 +13,7 @@ import {
 import { useGetMyApplicationsQuery } from "@/entities/application/api/applicationsApi";
 import { useGetSavedJobsQuery } from "@/entities/saved-job/api/savedJobsApi";
 import { getApiErrorMessage } from "@/shared/api/error";
-import { getApiBaseUrl } from "@/shared/config/env";
+import { getApiBaseUrl, resolveBackendAssetUrl } from "@/shared/config/env";
 import { designAssets, wideIllustrationSize } from "@/shared/config/designAssets";
 import { useProtectedFileUrl } from "@/shared/lib/useProtectedFileUrl";
 import { text } from "@/shared/text";
@@ -73,7 +73,7 @@ export function CandidateProfileView() {
   }
 
   const location = [profile.city, profile.country].filter(Boolean).join(", ");
-  const avatarUrl = profile.avatarUrl || protectedAvatarUrl;
+  const avatarUrl = resolveBackendAssetUrl(profile.avatarUrl) || protectedAvatarUrl;
 
   return (
     <div className={styles.stack}>

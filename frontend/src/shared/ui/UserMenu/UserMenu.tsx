@@ -9,6 +9,7 @@ import type { User } from "@/entities/user/model/types";
 import { useLogoutMutation } from "@/features/auth/api/authApi";
 import { clearCredentials } from "@/features/auth/model/authSlice";
 import { baseApi } from "@/shared/api/baseApi";
+import { resolveBackendAssetUrl } from "@/shared/config/env";
 import { useProtectedFileUrl } from "@/shared/lib/useProtectedFileUrl";
 import { text } from "@/shared/text";
 import { Button } from "@/shared/ui/Button";
@@ -37,10 +38,11 @@ export function UserMenu({ user }: UserMenuProps) {
   const [logout, logoutState] = useLogoutMutation();
 
   const protectedAvatarUrl = useProtectedFileUrl(user.avatarFileId);
-  const avatarUrl = user.avatarUrl ?? protectedAvatarUrl;
+  const avatarUrl = resolveBackendAssetUrl(user.avatarUrl) ?? protectedAvatarUrl;
 
-  const initial = user.email.slice(0, 1).toUpperCase();
-  const displayName = user.email.split("@")[0];
+  const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ");
+  const displayName = fullName || user.email.split("@")[0];
+  const initial = (user.firstName || user.email).slice(0, 1).toUpperCase();
   const roleLabel = user.role === "recruiter" ? text.auth.roles.recruiter : text.auth.roles.candidate;
   const dashboardHref = user.role === "recruiter" ? "/recruiter" : "/candidate";
   const profileHref = user.role === "recruiter" ? "/recruiter/profile" : "/candidate/profile";
@@ -59,8 +61,8 @@ export function UserMenu({ user }: UserMenuProps) {
   async function confirmLogout() {
     try {
       await logout().unwrap();
-    } catch {
-      // stale session — clear locally anyway
+    } catch (error) {
+      void error;
     } finally {
       dispatch(clearCredentials());
       dispatch(baseApi.util.resetApiState());

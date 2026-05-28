@@ -24,6 +24,7 @@ export type SavedJobVacancy = {
     slug: string;
     city: string;
     country: string;
+    logo_url?: string;
   };
 };
 

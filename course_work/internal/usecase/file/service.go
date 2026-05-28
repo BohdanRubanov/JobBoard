@@ -18,8 +18,9 @@ import (
 )
 
 const (
-	maxResumeSizeBytes = 5 << 20
-	maxAvatarSizeBytes = 2 << 20
+	maxResumeSizeBytes      = 5 << 20
+	maxAvatarSizeBytes      = 2 << 20
+	maxCompanyLogoSizeBytes = 2 << 20
 )
 
 type UseCase interface {
@@ -27,6 +28,9 @@ type UseCase interface {
 	UploadAvatar(ctx context.Context, actorUserID uuid.UUID, header *multipart.FileHeader) (*domain.File, error)
 	DeleteAvatar(ctx context.Context, actorUserID uuid.UUID) error
 	GetDownload(ctx context.Context, actorUserID uuid.UUID, actorRole string, fileID uuid.UUID) (*domain.File, error)
+	UploadCompanyLogoFile(ctx context.Context, ownerUserID uuid.UUID, companyID uuid.UUID, header *multipart.FileHeader) (string, error)
+	GetAvatarPath(filename string) (string, error)
+	GetCompanyLogoPath(filename string) (string, error)
 }
 
 type Service struct {
@@ -39,14 +43,16 @@ type Service struct {
 }
 
 func NewService(files domain.FileRepository, users domain.UserRepository, candidateProfiles domain.CandidateProfileRepository, recruiterProfiles domain.RecruiterProfileRepository, storageDir string, logger *zap.Logger) *Service {
-	return &Service{
+	s := &Service{
 		files:             files,
 		users:             users,
 		candidateProfiles: candidateProfiles,
 		recruiterProfiles: recruiterProfiles,
-		storageDir:        storageDir,
+		storageDir:        normalizeStorageDir(storageDir),
 		logger:            logger,
 	}
+	s.ensureStorageRoots()
+	return s
 }
 
 func (s *Service) UploadResume(ctx context.Context, actorUserID uuid.UUID, actorRole string, header *multipart.FileHeader) (*domain.File, error) {
@@ -94,11 +100,7 @@ func (s *Service) UploadResume(ctx context.Context, actorUserID uuid.UUID, actor
 
 	fileID := uuid.New()
 	storedName := fileID.String() + ext
-	relativePath := filepath.Join("resumes", actorUserID.String(), storedName)
-	absolutePath := filepath.Join(s.storageDir, relativePath)
-	if err := os.MkdirAll(filepath.Dir(absolutePath), 0o750); err != nil {
-		return nil, fmt.Errorf("create resume storage directory: %w", err)
-	}
+	absolutePath := filepath.Join(s.storageDir, "resumes", storedName)
 	if err := os.WriteFile(absolutePath, data, 0o640); err != nil {
 		return nil, fmt.Errorf("store uploaded resume: %w", err)
 	}
@@ -129,16 +131,16 @@ func (s *Service) UploadAvatar(ctx context.Context, actorUserID uuid.UUID, heade
 		return nil, apperrors.Unauthorized("потрібна автентифікація")
 	}
 	if header == nil {
-		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "зображення аватара є обов'язковим"})
+		return nil, avatarBadRequest("зображення аватара є обов'язковим")
 	}
 	if header.Size <= 0 || header.Size > maxAvatarSizeBytes {
-		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "зображення аватара має бути не більше 2МБ"})
+		return nil, avatarBadRequest("зображення аватара має бути не більше 2МБ")
 	}
 
 	originalName := strings.TrimSpace(header.Filename)
 	ext := strings.ToLower(filepath.Ext(originalName))
 	if !isAllowedAvatarExtension(ext) {
-		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "аватар має бути JPG, PNG або WebP"})
+		return nil, avatarBadRequest("аватар має бути JPG, PNG або WebP")
 	}
 
 	src, err := header.Open()
@@ -152,35 +154,32 @@ func (s *Service) UploadAvatar(ctx context.Context, actorUserID uuid.UUID, heade
 		return nil, fmt.Errorf("read uploaded avatar: %w", err)
 	}
 	if int64(len(data)) > maxAvatarSizeBytes {
-		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "зображення аватара має бути не більше 2МБ"})
+		return nil, avatarBadRequest("зображення аватара має бути не більше 2МБ")
 	}
 
 	mimeType := normalizeMimeType(header.Header.Get("Content-Type"))
 	detectedType := normalizeMimeType(http.DetectContentType(data))
 	if !isAllowedAvatarMime(ext, mimeType) && !isAllowedAvatarMime(ext, detectedType) {
-		return nil, apperrors.Validation("некоректний запит", map[string]string{"file": "тип MIME аватара не дозволений"})
+		return nil, avatarBadRequest("тип MIME аватара не дозволений")
 	}
 	if !isAllowedAvatarMime(ext, mimeType) {
 		mimeType = detectedType
 	}
 
-	fileID := uuid.New()
-	storedName := fileID.String() + ext
-	relativePath := filepath.Join("avatars", actorUserID.String(), storedName)
-	absolutePath := filepath.Join(s.storageDir, relativePath)
-	if err := os.MkdirAll(filepath.Dir(absolutePath), 0o750); err != nil {
-		return nil, fmt.Errorf("create avatar storage directory: %w", err)
-	}
+	storedName := actorUserID.String() + ext
+	absolutePath := filepath.Join(s.storageDir, "avatars", storedName)
 	if err := os.WriteFile(absolutePath, data, 0o640); err != nil {
 		return nil, fmt.Errorf("store uploaded avatar: %w", err)
 	}
 
+	fileID := uuid.New()
 	record := &domain.File{
 		ID:           fileID,
 		OwnerUserID:  actorUserID,
 		OriginalName: originalName,
 		StoredName:   storedName,
 		StoragePath:  absolutePath,
+		PublicURL:    avatarPublicURL(storedName),
 		MimeType:     mimeType,
 		SizeBytes:    int64(len(data)),
 		Purpose:      domain.FilePurposeAvatar,
@@ -188,7 +187,7 @@ func (s *Service) UploadAvatar(ctx context.Context, actorUserID uuid.UUID, heade
 	if err := s.files.Create(ctx, record); err != nil {
 		return nil, err
 	}
-	if err := s.users.SetAvatar(ctx, actorUserID, &record.ID, ""); err != nil {
+	if err := s.users.SetAvatar(ctx, actorUserID, &record.ID, record.PublicURL); err != nil {
 		return nil, err
 	}
 
@@ -205,6 +204,147 @@ func (s *Service) DeleteAvatar(ctx context.Context, actorUserID uuid.UUID) error
 	}
 	s.logger.Info("avatar removed", zap.String("user_id", actorUserID.String()))
 	return nil
+}
+
+func (s *Service) UploadCompanyLogoFile(ctx context.Context, ownerUserID uuid.UUID, companyID uuid.UUID, header *multipart.FileHeader) (string, error) {
+	if ownerUserID == uuid.Nil || companyID == uuid.Nil {
+		return "", apperrors.Unauthorized("потрібна автентифікація")
+	}
+	if header == nil {
+		return "", companyLogoBadRequest("файл логотипу є обов'язковим")
+	}
+	if header.Size <= 0 || header.Size > maxCompanyLogoSizeBytes {
+		return "", companyLogoBadRequest("Максимальний розмір файлу — 2 МБ")
+	}
+
+	originalName := strings.TrimSpace(header.Filename)
+	ext := strings.ToLower(filepath.Ext(originalName))
+	if !isAllowedAvatarExtension(ext) {
+		return "", companyLogoBadRequest("Файл має бути у форматі JPG, PNG або WebP")
+	}
+
+	src, err := header.Open()
+	if err != nil {
+		return "", fmt.Errorf("open uploaded logo: %w", err)
+	}
+	defer src.Close()
+
+	data, err := io.ReadAll(io.LimitReader(src, maxCompanyLogoSizeBytes+1))
+	if err != nil {
+		return "", fmt.Errorf("read uploaded logo: %w", err)
+	}
+	if int64(len(data)) > maxCompanyLogoSizeBytes {
+		return "", companyLogoBadRequest("Максимальний розмір файлу — 2 МБ")
+	}
+
+	mimeType := normalizeMimeType(header.Header.Get("Content-Type"))
+	detectedType := normalizeMimeType(http.DetectContentType(data))
+	if !isAllowedAvatarMime(ext, mimeType) && !isAllowedAvatarMime(ext, detectedType) {
+		return "", companyLogoBadRequest("Файл має бути у форматі JPG, PNG або WebP")
+	}
+	if !isAllowedAvatarMime(ext, mimeType) {
+		mimeType = detectedType
+	}
+
+	storedName := companyID.String() + ext
+	absolutePath := filepath.Join(s.storageDir, "logos", storedName)
+	if err := os.WriteFile(absolutePath, data, 0o640); err != nil {
+		return "", fmt.Errorf("store uploaded logo: %w", err)
+	}
+
+	fileID := uuid.New()
+	record := &domain.File{
+		ID:           fileID,
+		OwnerUserID:  ownerUserID,
+		OriginalName: originalName,
+		StoredName:   storedName,
+		StoragePath:  absolutePath,
+		PublicURL:    companyLogoPublicURL(storedName),
+		MimeType:     mimeType,
+		SizeBytes:    int64(len(data)),
+		Purpose:      domain.FilePurposeCompanyLogo,
+	}
+	if err := s.files.Create(ctx, record); err != nil {
+		return "", err
+	}
+
+	s.logger.Info(
+		"company logo uploaded",
+		zap.String("owner_user_id", ownerUserID.String()),
+		zap.String("company_id", companyID.String()),
+		zap.String("file_id", record.ID.String()),
+		zap.String("storage_path", record.StoragePath),
+		zap.String("public_url", record.PublicURL),
+	)
+	return record.PublicURL, nil
+}
+
+func normalizeStorageDir(storageDir string) string {
+	storageDir = strings.TrimSpace(storageDir)
+	if storageDir == "" {
+		storageDir = filepath.Join("storage", "uploads")
+	}
+	if abs, err := filepath.Abs(storageDir); err == nil {
+		return abs
+	}
+	return filepath.Clean(storageDir)
+}
+
+func (s *Service) ensureStorageRoots() {
+	for _, dir := range []string{
+		s.storageDir,
+		filepath.Join(s.storageDir, "resumes"),
+		filepath.Join(s.storageDir, "avatars"),
+		filepath.Join(s.storageDir, "logos"),
+	} {
+		if err := os.MkdirAll(dir, 0o750); err != nil && s.logger != nil {
+			s.logger.Warn("create upload storage directory failed", zap.String("dir", dir), zap.Error(err))
+		}
+	}
+}
+
+func companyLogoBadRequest(message string) *apperrors.AppError {
+	return apperrors.BadRequest("некоректний запит").WithDetails(map[string]string{"file": message})
+}
+
+func avatarBadRequest(message string) *apperrors.AppError {
+	return apperrors.BadRequest("некоректний запит").WithDetails(map[string]string{"file": message})
+}
+
+func avatarPublicURL(storedName string) string {
+	return "/api/v1/files/avatars/" + storedName
+}
+
+func companyLogoPublicURL(storedName string) string {
+	return "/api/v1/files/logos/" + storedName
+}
+
+func (s *Service) GetAvatarPath(filename string) (string, error) {
+	if strings.Contains(filename, "..") || strings.ContainsAny(filename, "/\\") {
+		return "", apperrors.Validation("некоректний запит", map[string]string{"filename": "недійсна назва файлу"})
+	}
+
+	absPath := filepath.Join(s.storageDir, "avatars", filename)
+	cleanBase := filepath.Clean(filepath.Join(s.storageDir, "avatars"))
+	cleanPath := filepath.Clean(absPath)
+	if !strings.HasPrefix(cleanPath, cleanBase+string(filepath.Separator)) {
+		return "", apperrors.Forbidden("доступ заборонено")
+	}
+	return cleanPath, nil
+}
+
+func (s *Service) GetCompanyLogoPath(filename string) (string, error) {
+	if strings.Contains(filename, "..") || strings.ContainsAny(filename, "/\\") {
+		return "", apperrors.Validation("некоректний запит", map[string]string{"filename": "недійсна назва файлу"})
+	}
+
+	absPath := filepath.Join(s.storageDir, "logos", filename)
+	cleanBase := filepath.Clean(filepath.Join(s.storageDir, "logos"))
+	cleanPath := filepath.Clean(absPath)
+	if !strings.HasPrefix(cleanPath, cleanBase+string(filepath.Separator)) {
+		return "", apperrors.Forbidden("доступ заборонено")
+	}
+	return cleanPath, nil
 }
 
 func (s *Service) GetDownload(ctx context.Context, actorUserID uuid.UUID, actorRole string, fileID uuid.UUID) (*domain.File, error) {

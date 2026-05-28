@@ -68,6 +68,7 @@ export type AdminCompanySummary = {
   id: string;
   name: string;
   slug: string;
+  logo_url?: string;
   industry: string;
   city: string;
   country: string;
@@ -82,6 +83,7 @@ export type AdminCompanyDetail = {
   id: string;
   name: string;
   slug: string;
+  logo_url?: string;
   description: string;
   website_url: string;
   industry: string;
@@ -100,6 +102,7 @@ export type AdminVacancySummary = {
   title: string;
   company_id: string;
   company_name: string;
+  company_logo_url?: string;
   status: string;
   employment_type: string;
   workplace_type: string;
@@ -120,6 +123,7 @@ export type AdminApplicationSummary = {
   vacancy_title: string;
   company_id: string;
   company_name: string;
+  company_logo_url?: string;
   candidate_user_id: string;
   candidate_email: string;
   candidate_name: string;
@@ -135,6 +139,7 @@ export type AdminApplicationDetail = {
   vacancy_title: string;
   company_id: string;
   company_name: string;
+  company_logo_url?: string;
   candidate_user_id: string;
   candidate_email: string;
   candidate_name: string;

@@ -222,7 +222,6 @@
   box-shadow: var(--shadow-card);
 }
 
-
 .panelHeader {
   display: flex;
   align-items: baseline;
@@ -249,7 +248,7 @@
 
 .recentItem {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   justify-content: space-between;
   gap: var(--space-3);
@@ -267,9 +266,10 @@
     background: white;
   }
 
-  div:first-child {
+  .recentCopy {
     display: grid;
     gap: var(--space-1);
+    min-width: 0;
 
     strong {
       font-size: 0.97rem;
@@ -280,6 +280,10 @@
       font-size: 0.88rem;
     }
   }
+}
+
+.recentLogo {
+  margin-top: 1px;
 }
 
 .recentMeta {

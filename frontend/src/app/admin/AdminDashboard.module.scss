@@ -199,6 +199,126 @@
   gap: 0.75rem;
 }
 
+.emptyText {
+  margin: 0;
+  padding: 1.5rem 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.miniTableWrapper {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.miniTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8375rem;
+
+  th {
+    padding: 0.6rem 0.875rem;
+    border-bottom: 1px solid var(--color-border);
+    background: rgb(255 247 236 / 90%);
+    color: var(--color-muted);
+    font-size: 0.7rem;
+    font-weight: 850;
+    letter-spacing: 0.075em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.7rem 0.875rem;
+    border-bottom: 1px solid rgb(132 92 61 / 8%);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover td {
+    background: rgb(255 247 236 / 50%);
+  }
+}
+
+.miniCompany {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.miniLogo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 0.62rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  padding: 0.1rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 850;
+  line-height: 1;
+  text-transform: capitalize;
+  white-space: nowrap;
+
+  &.active,
+  &.published,
+  &.offer,
+  &.hired {
+    border-color: rgb(24 160 88 / 22%);
+    background: var(--color-success-soft);
+    color: #0f7a42;
+  }
+
+  &.pending_email_verification,
+  &.suspended,
+  &.reviewing {
+    border-color: rgb(245 158 11 / 22%);
+    background: var(--color-warning-soft);
+    color: #935d00;
+  }
+
+  &.draft,
+  &.withdrawn,
+  &.submitted {
+    border-color: rgb(132 92 61 / 16%);
+    background: #fff3df;
+    color: var(--color-muted-strong);
+  }
+
+  &.closed,
+  &.rejected {
+    border-color: rgb(229 57 53 / 20%);
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+  }
+
+  &.candidate,
+  &.interview {
+    border-color: rgb(124 77 255 / 22%);
+    background: rgb(124 77 255 / 10%);
+    color: #5b36c9;
+  }
+
+  &.recruiter {
+    border-color: rgb(21 154 150 / 24%);
+    background: rgb(101 220 203 / 16%);
+    color: var(--color-deep-teal);
+  }
+}
+
 .quickNavItem {
   display: block;
   border: 1px solid var(--color-border);

@@ -143,6 +143,27 @@
   flex-wrap: wrap;
 }
 
+.entityCell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.entityCell > div {
+  min-width: 0;
+}
+
+.entityCell strong,
+.entityCell span {
+  display: block;
+}
+
+.entityCell span {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
 .actionBtn {
   min-height: 32px;
   border: 1px solid transparent;

@@ -1,5 +1,4 @@
 
-
 export const text = {
 	common: {
 		brand: "JobBoard",
@@ -806,6 +805,22 @@ export const text = {
 			slugRequired: "Slug компанії є обов'язковим.",
 			updatedSuccess: "Компанію успішно оновлено.",
 			notFound: "Профіль компанії не знайдено.",
+			logoModal: {
+				title: "Логотип компанії",
+				formats: "JPG, PNG або WebP",
+				maxSize: "Максимальний розмір файлу — 2 МБ",
+				invalidType: "Файл має бути у форматі JPG, PNG або WebP",
+				tooLarge: "Максимальний розмір файлу — 2 МБ",
+				chooseFirst: "Спочатку виберіть зображення.",
+				uploadError: "Не вдалося завантажити логотип",
+				removeError: "Не вдалося видалити логотип",
+				success: "Логотип оновлено.",
+				removeSuccess: "Логотип видалено.",
+				removeBtn: "Видалити логотип",
+				upload: "Завантажити логотип",
+				uploadBtn: "Завантажити логотип",
+				changeBtn: "Змінити логотип",
+			},
 		},
 		profile: {
 			title: "Редагувати профіль",
@@ -1098,4 +1113,3 @@ export const text = {
 		salaryError: "Мінімальна зарплата має бути меншою за максимальну.",
 	},
 };
-

@@ -1,6 +1,8 @@
 package http
 
 import (
+	"path/filepath"
+
 	"github.com/gofiber/fiber/v2"
 
 	"course_work/internal/middleware"
@@ -24,6 +26,7 @@ type Dependencies struct {
 	AdminHandler            *handler.AdminHandler
 	AdminMiddleware         fiber.Handler
 	RateLimits              middleware.RateLimitHandlers
+	FileStorageDir          string
 }
 
 func RegisterRoutes(app *fiber.App, deps Dependencies) {
@@ -74,11 +77,11 @@ func RegisterRoutes(app *fiber.App, deps Dependencies) {
 	recruiterProfileGroup.Put("/me", deps.RecruiterProfileHandler.UpdateMe)
 
 	v1.Get("/companies", deps.RateLimits.Public, deps.CompanyHandler.ListPublic)
-	// Use route-specific middleware for /companies. A broad protected group with
-	// this prefix intercepts public browsing routes before Fiber reaches the
-	// intended handler — same issue as /vacancies, fixed the same way.
+
 	v1.Get("/companies/me", middleware.RequireAuth(), middleware.RequireRoles("recruiter"), deps.CompanyHandler.GetMe)
 	v1.Put("/companies/me", middleware.RequireAuth(), middleware.RequireRoles("recruiter"), deps.CompanyHandler.UpdateMe)
+	v1.Post("/companies/me/logo", middleware.RequireAuth(), middleware.RequireRoles("recruiter"), deps.RateLimits.FileUpload, deps.CompanyHandler.UploadLogo)
+	v1.Delete("/companies/me/logo", middleware.RequireAuth(), middleware.RequireRoles("recruiter"), deps.CompanyHandler.DeleteLogo)
 	v1.Get("/companies/:id", deps.RateLimits.Public, deps.CompanyHandler.GetPublic)
 
 	securityGroup := v1.Group("/security", middleware.RequireAuth())
@@ -103,20 +106,28 @@ func RegisterRoutes(app *fiber.App, deps Dependencies) {
 	notificationsGroup.Delete("/:id", deps.NotificationHandler.Delete)
 
 	if deps.FileHandler != nil {
+		if deps.FileStorageDir != "" {
+			v1.Static("/files/logos", filepath.Join(deps.FileStorageDir, "logos"), fiber.Static{
+				ModifyResponse: func(c *fiber.Ctx) error {
+					c.Set(fiber.HeaderCrossOriginResourcePolicy, "cross-origin")
+					return nil
+				},
+			})
+		}
+
 		filesGroup := v1.Group("/files", middleware.RequireAuth())
 		filesGroup.Post("/upload", deps.RateLimits.FileUpload, middleware.RequireRoles("candidate"), deps.FileHandler.Upload)
 		filesGroup.Get("/:id/download", deps.FileHandler.Download)
-		v1.Post("/profile/avatar", middleware.RequireAuth(), deps.FileHandler.UploadAvatar)
+		v1.Post("/profile/avatar", middleware.RequireAuth(), deps.RateLimits.FileUpload, deps.FileHandler.UploadAvatar)
 		v1.Delete("/profile/avatar", middleware.RequireAuth(), deps.FileHandler.DeleteAvatar)
+		v1.Get("/files/avatars/:filename", deps.FileHandler.ServeAvatar)
+		v1.Get("/files/logos/:filename", deps.FileHandler.ServeCompanyLogo)
 	}
 
 	recruiterVacanciesGroup := v1.Group("/recruiter/vacancies", middleware.RequireAuth(), middleware.RequireRoles("recruiter"))
 	recruiterVacanciesGroup.Get("/", deps.VacancyHandler.ListRecruiterVacancies)
 	recruiterVacanciesGroup.Get("/:id", deps.VacancyHandler.GetRecruiterVacancy)
 
-	// Use route-specific middleware for /vacancies. Broad protected groups with
-	// this prefix intercept public browsing and cross-role vacancy routes before
-	// Fiber reaches the intended handler.
 	v1.Get("/home/stats", deps.RateLimits.Public, deps.VacancyHandler.GetHomeStats)
 	v1.Get("/vacancies", deps.RateLimits.Public, deps.VacancyHandler.ListPublicVacancies)
 	v1.Get("/vacancies/categories", deps.RateLimits.Public, deps.VacancyHandler.GetCategoryStats)

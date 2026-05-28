@@ -19,7 +19,7 @@ import {
 } from "@/entities/vacancy/model/format";
 import { getApiErrorMessage, getApiErrorStatus } from "@/shared/api/error";
 import { text } from "@/shared/text";
-import { Badge, Button, Card, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
+import { Badge, Button, Card, CompanyLogo, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
 
 import styles from "./VacancyDetailPage.module.scss";
 
@@ -288,8 +288,11 @@ export function VacancyDetailPage() {
           <Card className={styles.sideCard}>
             <h2>{text.jobs.vacancy.companyInfo}</h2>
             <div className={styles.companyBox}>
-              <strong>{vacancy.company.name}</strong>
-              <span>{[vacancy.company.city, vacancy.company.country].filter(Boolean).join(", ") || text.jobs.vacancy.locationNotListed}</span>
+              <CompanyLogo name={vacancy.company.name} logoUrl={vacancy.company.logoUrl} size="md" />
+              <div>
+                <strong>{vacancy.company.name}</strong>
+                <span>{[vacancy.company.city, vacancy.company.country].filter(Boolean).join(", ") || text.jobs.vacancy.locationNotListed}</span>
+              </div>
             </div>
           </Card>
 
@@ -298,10 +301,13 @@ export function VacancyDetailPage() {
               <h2>{text.jobs.vacancy.similarJobs}</h2>
               {similarJobs.map((sj) => (
                 <div className={styles.similarCard} key={sj.id}>
-                  <strong>{sj.title}</strong>
-                  <span>{sj.company.name}</span>
+                  <CompanyLogo name={sj.company.name} logoUrl={sj.company.logoUrl} size="sm" />
+                  <div>
+                    <strong>{sj.title}</strong>
+                    <span>{sj.company.name}</span>
+                  </div>
                   <Link className={styles.linkButton} href={`/jobs/${sj.id}`}>
-                    View
+                    {text.common.view}
                   </Link>
                 </div>
               ))}

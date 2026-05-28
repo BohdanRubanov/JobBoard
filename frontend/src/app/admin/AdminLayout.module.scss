@@ -8,8 +8,6 @@
   font-family: var(--font-sans, system-ui, sans-serif);
 }
 
-/* ── Top bar (kept dark for admin identity) ───────── */
-
 .topBar {
   display: flex;
   align-items: center;
@@ -29,8 +27,6 @@
     flex: 1;
   }
 }
-
-/* ── Top bar logo ─────────────────────────────────── */
 
 .logo {
   display: flex;
@@ -129,15 +125,11 @@
   }
 }
 
-/* ── Body: sidebar + content ──────────────────────── */
-
 .body {
   display: flex;
   flex: 1;
   min-height: 0;
 }
-
-/* ── Sidebar (warm cream) ─────────────────────────── */
 
 .sidebar {
   width: 240px;
@@ -177,8 +169,6 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
-
-/* ── Nav items ────────────────────────────────────── */
 
 .nav {
   display: flex;
@@ -253,8 +243,6 @@
     color: var(--color-danger) !important;
   }
 }
-
-/* ── Content ──────────────────────────────────────── */
 
 .content {
   flex: 1;

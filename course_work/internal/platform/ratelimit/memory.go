@@ -11,7 +11,6 @@ type memoryEntry struct {
 	expiresAt time.Time
 }
 
-// MemoryLimiter is an in-process fallback when Redis is unavailable.
 type MemoryLimiter struct {
 	mu      sync.Mutex
 	entries map[string]memoryEntry

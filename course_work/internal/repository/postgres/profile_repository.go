@@ -926,6 +926,24 @@ RETURNING updated_at;
 	return nil
 }
 
+func (r *CompanyRepository) SetLogoURL(ctx context.Context, companyID uuid.UUID, logoURL string) error {
+	const query = `
+UPDATE companies
+SET logo_url = $2,
+    updated_at = NOW()
+WHERE id = $1;
+`
+
+	tag, err := db.QuerierFromContext(ctx, r.pool).Exec(ctx, query, companyID, nullIfEmpty(logoURL))
+	if err != nil {
+		return fmt.Errorf("set company logo url: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return apperrors.NotFound("компанію не знайдено")
+	}
+	return nil
+}
+
 func (r *CompanyRepository) ExistsBySlug(ctx context.Context, slug string) (bool, error) {
 	const query = `
 SELECT EXISTS (

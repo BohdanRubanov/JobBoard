@@ -9,7 +9,7 @@ import {
 } from "@/entities/application/api/applicationsApi";
 import { getApiErrorMessage, getApiErrorStatus } from "@/shared/api/error";
 import { text } from "@/shared/text";
-import { Badge, Button, EmptyState, ErrorState, Modal, Skeleton } from "@/shared/ui";
+import { Badge, Button, CompanyLogo, EmptyState, ErrorState, Modal, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
 import styles from "./ApplicationDetailPage.module.scss";
@@ -110,9 +110,12 @@ function ApplicationDetailContent({ id }: { id: string }) {
 
       <section className={styles.panel}>
         <div className={styles.header}>
-          <div>
-            <h2>{app.vacancy.title}</h2>
-            <p className={styles.subtle}>{app.vacancy.company.name}</p>
+          <div className={styles.titleCell}>
+            <CompanyLogo name={app.vacancy.company.name} logoUrl={app.vacancy.company.logo_url} size="md" />
+            <div>
+              <h2>{app.vacancy.title}</h2>
+              <p className={styles.subtle}>{app.vacancy.company.name}</p>
+            </div>
           </div>
           <Badge tone={stageTone(app.stage)}>{formatStage(app.stage)}</Badge>
         </div>

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useEffect, useState } from "react";
 
+import { resolveBackendAssetUrl } from "@/shared/config/env";
 import { classNames } from "@/shared/lib/classNames";
 
 import styles from "./CompanyLogo.module.scss";
@@ -11,7 +11,7 @@ type CompanyLogoSize = "sm" | "md" | "lg" | "xl";
 
 type CompanyLogoProps = {
   name: string;
-  logoUrl?: string;
+  logoUrl?: string | null;
   size?: CompanyLogoSize;
   className?: string;
 };
@@ -28,7 +28,13 @@ function initials(name: string): string {
 export function CompanyLogo({ name, logoUrl, size = "md", className }: CompanyLogoProps) {
   const [imgError, setImgError] = useState(false);
 
-  const showImage = Boolean(logoUrl) && !imgError;
+  const resolvedUrl = resolveBackendAssetUrl(logoUrl);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [resolvedUrl]);
+
+  const showImage = Boolean(resolvedUrl) && !imgError;
 
   return (
     <span
@@ -36,11 +42,9 @@ export function CompanyLogo({ name, logoUrl, size = "md", className }: CompanyLo
       aria-hidden="true"
     >
       {showImage ? (
-        <Image
-          src={logoUrl!}
+        <img
+          src={resolvedUrl!}
           alt=""
-          fill
-          unoptimized
           className={styles.logoImg}
           onError={() => setImgError(true)}
         />

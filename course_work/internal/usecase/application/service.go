@@ -92,6 +92,7 @@ type EmailSender interface {
 	SendApplicationStageChanged(ctx context.Context, user domain.User, application domain.ApplicationDetail) error
 	SendApplicationRejected(ctx context.Context, user domain.User, application domain.ApplicationDetail) error
 	SendApplicationHired(ctx context.Context, user domain.User, application domain.ApplicationDetail) error
+	SendInterviewScheduled(ctx context.Context, user domain.User, application domain.ApplicationDetail, interview domain.Interview) error
 }
 
 func NewService(

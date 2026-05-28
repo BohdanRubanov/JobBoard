@@ -27,7 +27,7 @@ import type {
   UpdateCandidateProfileRequest
 } from "@/entities/candidate-profile/model/types";
 import { getApiErrorDetails, getApiErrorMessage } from "@/shared/api/error";
-import { getApiBaseUrl } from "@/shared/config/env";
+import { getApiBaseUrl, resolveBackendAssetUrl } from "@/shared/config/env";
 import { useProtectedFileUrl } from "@/shared/lib/useProtectedFileUrl";
 import { text } from "@/shared/text";
 import { Button, ErrorState, Input, Modal, Skeleton, Textarea } from "@/shared/ui";
@@ -200,11 +200,13 @@ function UploadAvatarModal({
   open,
   currentAvatarUrl,
   canRemove,
+  onAvatarChange,
   onClose
 }: {
   open: boolean;
   currentAvatarUrl?: string;
   canRemove: boolean;
+  onAvatarChange: (avatarUrl: string | undefined) => void;
   onClose: () => void;
 }) {
   const [uploadAvatar, uploadState] = useUploadAvatarMutation();
@@ -212,7 +214,17 @@ function UploadAvatarModal({
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [avatarRemoved, setAvatarRemoved] = useState(false);
   const previewUrl = useMemo(() => file ? window.URL.createObjectURL(file) : undefined, [file]);
+
+  useEffect(() => {
+    if (open) {
+      setFile(null);
+      setError("");
+      setSuccess("");
+      setAvatarRemoved(false);
+    }
+  }, [open]);
 
   useEffect(() => {
     return () => {
@@ -225,6 +237,7 @@ function UploadAvatarModal({
   function handleFile(nextFile: File | null) {
     setError("");
     setSuccess("");
+    setAvatarRemoved(false);
     if (!nextFile) {
       setFile(null);
       return;
@@ -253,7 +266,8 @@ function UploadAvatarModal({
     setError("");
     setSuccess("");
     try {
-      await uploadAvatar(file).unwrap();
+      const uploaded = await uploadAvatar(file).unwrap();
+      onAvatarChange(uploaded.url);
       setSuccess(text.candidate.profile.avatarModal.success);
       setFile(null);
       window.setTimeout(onClose, 700);
@@ -267,6 +281,8 @@ function UploadAvatarModal({
     setSuccess("");
     try {
       await deleteAvatar().unwrap();
+      onAvatarChange(undefined);
+      setAvatarRemoved(true);
       setSuccess(text.candidate.profile.avatarModal.removeSuccess);
       setFile(null);
       window.setTimeout(onClose, 700);
@@ -276,7 +292,7 @@ function UploadAvatarModal({
   }
 
   const busy = uploadState.isLoading || deleteState.isLoading;
-  const visibleAvatar = previewUrl ?? currentAvatarUrl;
+  const visibleAvatar = previewUrl ?? (avatarRemoved ? undefined : currentAvatarUrl);
 
   return (
     <Modal open={open} title={text.candidate.profile.avatarModal.title} onClose={busy ? () => undefined : onClose}>
@@ -572,13 +588,18 @@ function CandidateProfileForm({ profile }: CandidateProfileFormProps) {
   const [updateProfile, { isLoading: isSaving }] = useUpdateCandidateProfileMutation();
   const protectedAvatarUrl = useProtectedFileUrl(profile.avatarFileId);
   const [form, setForm] = useState<CandidateFormState>(() => toCandidateForm(profile));
+  const [localAvatarUrl, setLocalAvatarUrl] = useState<string | undefined>(profile.avatarUrl);
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState("");
   const [downloadError, setDownloadError] = useState("");
   const [success, setSuccess] = useState(false);
-  const avatarUrl = profile.avatarUrl || protectedAvatarUrl;
+  useEffect(() => {
+    setLocalAvatarUrl(profile.avatarUrl);
+  }, [profile.avatarUrl]);
+
+  const avatarUrl = resolveBackendAssetUrl(localAvatarUrl) || protectedAvatarUrl;
 
   function updateField(name: keyof CandidateFormState, value: string) {
     setForm((current) => ({ ...current, [name]: value }));
@@ -722,7 +743,8 @@ function CandidateProfileForm({ profile }: CandidateProfileFormProps) {
       <UploadAvatarModal
         open={avatarModalOpen}
         currentAvatarUrl={avatarUrl}
-        canRemove={Boolean(profile.avatarFileId || profile.avatarUrl)}
+        canRemove={Boolean(profile.avatarFileId || localAvatarUrl)}
+        onAvatarChange={setLocalAvatarUrl}
         onClose={() => setAvatarModalOpen(false)}
       />
     </form>

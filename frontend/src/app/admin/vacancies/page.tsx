@@ -10,14 +10,21 @@ import {
   useAdminDeleteVacancyMutation,
 } from "@/entities/admin/api/adminApi";
 import type { AdminVacancySummary } from "@/entities/admin/model/types";
-import { Button, Modal, Skeleton } from "@/shared/ui";
+import { Button, CompanyLogo, Modal, Skeleton } from "@/shared/ui";
 
 import styles from "../AdminTable.module.scss";
 
 const PAGE_SIZE = 20;
 
+const statusLabels: Record<string, string> = {
+  published: "Опубліковано",
+  draft: "Чернетка",
+  archived: "Архів",
+  closed: "Закрито",
+};
+
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString("uk-UA", { year: "numeric", month: "short", day: "numeric" });
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -27,7 +34,7 @@ function StatusBadge({ status }: { status: string }) {
     archived: styles.archived,
     closed: styles.closed,
   };
-  return <span className={`${styles.badge} ${classMap[status] ?? styles.draft}`}>{status}</span>;
+  return <span className={`${styles.badge} ${classMap[status] ?? styles.draft}`}>{statusLabels[status] ?? status}</span>;
 }
 
 export default function AdminVacanciesPage() {
@@ -76,8 +83,8 @@ export default function AdminVacanciesPage() {
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <div>
-          <h1>Vacancies</h1>
-          <p>Moderate and manage all job postings.</p>
+          <h1>Вакансії</h1>
+          <p>Модерація та управління всіма вакансіями платформи.</p>
         </div>
       </div>
 
@@ -93,11 +100,11 @@ export default function AdminVacanciesPage() {
           value={status}
           onChange={(e) => { setStatus(e.target.value); setOffset(0); }}
         >
-          <option value="">All statuses</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
-          <option value="archived">Archived</option>
-          <option value="closed">Closed</option>
+          <option value="">Усі статуси</option>
+          <option value="published">Опубліковано</option>
+          <option value="draft">Чернетка</option>
+          <option value="archived">Архів</option>
+          <option value="closed">Закрито</option>
         </select>
       </div>
 
@@ -105,26 +112,31 @@ export default function AdminVacanciesPage() {
         {isLoading || isFetching ? (
           <div style={{ padding: "1.5rem" }}><Skeleton rows={5} /></div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>Ні vacancies found.</div>
+          <div className={styles.emptyState}>Вакансій не знайдено.</div>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Title</th>
-                <th>Company</th>
-                <th>Status</th>
-                <th>Type</th>
-                <th>Level</th>
-                <th>Applications</th>
-                <th>Created</th>
-                <th>Actions</th>
+                <th>Назва</th>
+                <th>Компанія</th>
+                <th>Статус</th>
+                <th>Тип</th>
+                <th>Рівень</th>
+                <th>Заявки</th>
+                <th>Створено</th>
+                <th>Дії</th>
               </tr>
             </thead>
             <tbody>
               {items.map((v) => (
                 <tr key={v.id}>
                   <td><strong>{v.title}</strong></td>
-                  <td>{v.company_name}</td>
+                  <td>
+                    <div className={styles.entityCell}>
+                      <CompanyLogo name={v.company_name} logoUrl={v.company_logo_url} size="sm" />
+                      <span>{v.company_name}</span>
+                    </div>
+                  </td>
                   <td><StatusBadge status={v.status} /></td>
                   <td>{v.employment_type?.replace("_", " ") || "—"}</td>
                   <td>{v.seniority_level || "—"}</td>
@@ -134,17 +146,17 @@ export default function AdminVacanciesPage() {
                     <div className={styles.actions}>
                       {v.status !== "published" && (
                         <button type="button" className={`${styles.actionBtn} ${styles.publish}`} onClick={() => publish(v.id)}>
-                          Publish
+                          Опублікувати
                         </button>
                       )}
                       {v.status === "published" && (
                         <button type="button" className={`${styles.actionBtn} ${styles.block}`} onClick={() => unpublish(v.id)}>
-                          Unpublish
+                          Зняти з публікації
                         </button>
                       )}
                       {v.status !== "archived" && (
                         <button type="button" className={`${styles.actionBtn} ${styles.archive}`} onClick={() => archive(v.id)}>
-                          Archive
+                          Архівувати
                         </button>
                       )}
                       <button type="button" className={`${styles.actionBtn} ${styles.danger}`} onClick={() => setConfirmDelete(v)}>

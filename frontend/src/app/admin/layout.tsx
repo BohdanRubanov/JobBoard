@@ -15,8 +15,6 @@ import { Button, Modal } from "@/shared/ui";
 
 import styles from "./AdminLayout.module.scss";
 
-// ── Icons ──────────────────────────────────────────────────────────────────────
-
 function IconHome() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -109,8 +107,6 @@ function IconLogOut() {
   );
 }
 
-// ── Types ──────────────────────────────────────────────────────────────────────
-
 type NavLink = { href: string; label: string; icon: ReactNode; match: (p: string) => boolean };
 
 const navLinks: NavLink[] = [
@@ -123,8 +119,6 @@ const navLinks: NavLink[] = [
   { href: "/admin/applications", label: "Заявки", icon: <IconFileText />, match: (p) => p.startsWith("/admin/applications") },
   { href: "/admin/analytics", label: "Аналітика", icon: <IconBarChart />, match: (p) => p.startsWith("/admin/analytics") },
 ];
-
-// ── Component ──────────────────────────────────────────────────────────────────
 
 function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -141,8 +135,8 @@ function AdminShell({ children }: { children: ReactNode }) {
   async function confirmLogout() {
     try {
       await logout().unwrap();
-    } catch {
-      // ignore
+    } catch (error) {
+      void error;
     } finally {
       dispatch(clearCredentials());
       dispatch(baseApi.util.resetApiState());

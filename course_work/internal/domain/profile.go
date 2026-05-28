@@ -139,4 +139,5 @@ type CompanyRepository interface {
 	GetByID(ctx context.Context, companyID uuid.UUID) (*Company, error)
 	ListPublic(ctx context.Context, params CompanyListParams) ([]Company, error)
 	Update(ctx context.Context, company *Company) error
+	SetLogoURL(ctx context.Context, companyID uuid.UUID, logoURL string) error
 }

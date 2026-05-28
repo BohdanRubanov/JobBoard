@@ -43,7 +43,7 @@ func (h *FileHandler) UploadAvatar(c *fiber.Ctx) error {
 
 	header, err := c.FormFile("file")
 	if err != nil {
-		return apperrors.Validation("некоректний запит", map[string]string{"file": "зображення аватара є обов'язковим"})
+		return apperrors.BadRequest("некоректний запит").WithDetails(map[string]string{"file": "зображення аватара є обов'язковим"})
 	}
 
 	file, err := h.usecase.UploadAvatar(c.UserContext(), claims.UserID, header)
@@ -65,6 +65,28 @@ func (h *FileHandler) DeleteAvatar(c *fiber.Ctx) error {
 	}
 
 	return c.SendStatus(fiber.StatusNoContent)
+}
+
+func (h *FileHandler) ServeAvatar(c *fiber.Ctx) error {
+	filename := c.Params("filename")
+
+	path, err := h.usecase.GetAvatarPath(filename)
+	if err != nil {
+		return err
+	}
+
+	return c.SendFile(path)
+}
+
+func (h *FileHandler) ServeCompanyLogo(c *fiber.Ctx) error {
+	filename := c.Params("filename")
+
+	path, err := h.usecase.GetCompanyLogoPath(filename)
+	if err != nil {
+		return err
+	}
+
+	return c.SendFile(path)
 }
 
 func (h *FileHandler) Download(c *fiber.Ctx) error {

@@ -17,8 +17,6 @@ import { Button, Modal } from "@/shared/ui";
 
 import styles from "./DashboardShell.module.scss";
 
-// ── Icons ──────────────────────────────────────────────────────────────────────
-
 function IconHome() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -115,8 +113,6 @@ function IconBuilding() {
   );
 }
 
-// ── Types ──────────────────────────────────────────────────────────────────────
-
 type ShellLinkKey = keyof typeof text.shell.links;
 
 type DashboardLink = {
@@ -134,8 +130,6 @@ type DashboardShellProps = {
   action?: ReactNode;
   children: ReactNode;
 };
-
-// ── Nav definitions ────────────────────────────────────────────────────────────
 
 const candidateLinkDefs: DashboardLink[] = [
   { href: "/candidate", labelKey: "dashboard", icon: <IconHome />, match: (p) => p === "/candidate" },
@@ -159,8 +153,6 @@ const recruiterLinkDefs: DashboardLink[] = [
   { href: "/recruiter/notifications", labelKey: "notifications", icon: <IconBell />, isNotification: true, match: (p) => p === "/recruiter/notifications" || p === "/notifications" },
   { href: "/recruiter/security", labelKey: "security", icon: <IconShield />, match: (p) => p === "/recruiter/security" }
 ];
-
-// ── Component ──────────────────────────────────────────────────────────────────
 
 function EmailVerificationBanner({ user }: { user: User }) {
   const [resendVerification, resendState] = useResendEmailVerificationMutation();
@@ -223,7 +215,7 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
     label: text.shell.links[def.labelKey]
   }));
 
-  const { data: notificationsData } = useGetNotificationsQuery({ limit: 1 }, { skip: !storedUser });
+  const { data: notificationsData } = useGetNotificationsQuery({ limit: 1 }, { skip: !storedUser, pollingInterval: 30000 });
   const unreadCount = notificationsData?.unreadCount ?? 0;
 
   const activeLink = useMemo(() => {
@@ -240,8 +232,8 @@ export function DashboardShell({ role, title, subtitle, action, children }: Dash
   async function confirmLogout() {
     try {
       await logout().unwrap();
-    } catch {
-      // If the server-side session is already gone, local cleanup must still happen.
+    } catch (error) {
+      void error;
     } finally {
       dispatch(clearCredentials());
       dispatch(baseApi.util.resetApiState());

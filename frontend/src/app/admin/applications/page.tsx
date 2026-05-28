@@ -3,14 +3,30 @@
 import { useCallback, useState } from "react";
 
 import { useAdminApplicationsQuery } from "@/entities/admin/api/adminApi";
-import { Skeleton } from "@/shared/ui";
+import { CompanyLogo, Skeleton } from "@/shared/ui";
 
 import styles from "../AdminTable.module.scss";
 
 const PAGE_SIZE = 20;
 
+const stageLabels: Record<string, string> = {
+  submitted: "Надіслано",
+  reviewing: "На розгляді",
+  interview: "Співбесіда",
+  offer: "Офер",
+  hired: "Прийнято",
+  rejected: "Відхилено",
+};
+
+const statusLabels: Record<string, string> = {
+  active: "Активна",
+  withdrawn: "Відкликано",
+  rejected: "Відхилено",
+  hired: "Прийнято",
+};
+
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString("uk-UA", { year: "numeric", month: "short", day: "numeric" });
 }
 
 function StageBadge({ stage }: { stage: string }) {
@@ -22,7 +38,7 @@ function StageBadge({ stage }: { stage: string }) {
     hired: styles.hired,
     rejected: styles.rejected,
   };
-  return <span className={`${styles.badge} ${classMap[stage] ?? styles.draft}`}>{stage}</span>;
+  return <span className={`${styles.badge} ${classMap[stage] ?? styles.draft}`}>{stageLabels[stage] ?? stage}</span>;
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -32,7 +48,7 @@ function StatusBadge({ status }: { status: string }) {
     rejected: styles.rejected,
     hired: styles.hired,
   };
-  return <span className={`${styles.badge} ${classMap[status] ?? styles.draft}`}>{status}</span>;
+  return <span className={`${styles.badge} ${classMap[status] ?? styles.draft}`}>{statusLabels[status] ?? status}</span>;
 }
 
 export default function AdminApplicationsPage() {
@@ -71,7 +87,7 @@ export default function AdminApplicationsPage() {
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <div>
-          <h1>Applications</h1>
+          <h1>Заявки</h1>
           <p>Перегляд усіх заявок на вакансії на платформі.</p>
         </div>
       </div>
@@ -89,24 +105,24 @@ export default function AdminApplicationsPage() {
           value={stage}
           onChange={(e) => { setStage(e.target.value); setOffset(0); }}
         >
-          <option value="">All stages</option>
-          <option value="submitted">Submitted</option>
-          <option value="reviewing">Reviewing</option>
-          <option value="interview">Interview</option>
-          <option value="offer">Offer</option>
-          <option value="hired">Hired</option>
-          <option value="rejected">Rejected</option>
+          <option value="">Усі стадії</option>
+          <option value="submitted">Надіслано</option>
+          <option value="reviewing">На розгляді</option>
+          <option value="interview">Співбесіда</option>
+          <option value="offer">Офер</option>
+          <option value="hired">Прийнято</option>
+          <option value="rejected">Відхилено</option>
         </select>
         <select
           className={styles.filterSelect}
           value={status}
           onChange={(e) => { setStatus(e.target.value); setOffset(0); }}
         >
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          <option value="withdrawn">Withdrawn</option>
-          <option value="rejected">Rejected</option>
-          <option value="hired">Hired</option>
+          <option value="">Усі статуси</option>
+          <option value="active">Активна</option>
+          <option value="withdrawn">Відкликано</option>
+          <option value="rejected">Відхилено</option>
+          <option value="hired">Прийнято</option>
         </select>
       </div>
 
@@ -114,18 +130,18 @@ export default function AdminApplicationsPage() {
         {isLoading || isFetching ? (
           <div style={{ padding: "1.5rem" }}><Skeleton rows={5} /></div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>Ні applications found.</div>
+          <div className={styles.emptyState}>Заявок не знайдено.</div>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Candidate</th>
-                <th>Vacancy</th>
-                <th>Company</th>
-                <th>Stage</th>
-                <th>Status</th>
-                <th>Applied</th>
-                <th>Updated</th>
+                <th>Кандидат</th>
+                <th>Вакансія</th>
+                <th>Компанія</th>
+                <th>Стадія</th>
+                <th>Статус</th>
+                <th>Подано</th>
+                <th>Оновлено</th>
               </tr>
             </thead>
             <tbody>
@@ -138,7 +154,12 @@ export default function AdminApplicationsPage() {
                     </div>
                   </td>
                   <td>{app.vacancy_title}</td>
-                  <td>{app.company_name}</td>
+                  <td>
+                    <div className={styles.entityCell}>
+                      <CompanyLogo name={app.company_name} logoUrl={app.company_logo_url} size="sm" />
+                      <span>{app.company_name}</span>
+                    </div>
+                  </td>
                   <td><StageBadge stage={app.stage} /></td>
                   <td><StatusBadge status={app.status} /></td>
                   <td>{formatDate(app.applied_at)}</td>

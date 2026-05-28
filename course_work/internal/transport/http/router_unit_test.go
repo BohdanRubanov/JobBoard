@@ -2,6 +2,7 @@ package http
 
 import (
 	"context"
+	"mime/multipart"
 	stdhttp "net/http"
 	"testing"
 	"time"
@@ -204,8 +205,6 @@ func (routerTestVacancyUseCase) GetPublicVacancy(context.Context, uuid.UUID) (*d
 	}, nil
 }
 
-// ---- company router tests ----
-
 func TestPublicCompanyRoutesAccessibleWithoutAuth(t *testing.T) {
 	app := newCompanyRouterTestApp(false)
 
@@ -229,6 +228,8 @@ func TestProtectedCompanyMeRoutesRequireAuth(t *testing.T) {
 	}{
 		{method: stdhttp.MethodGet, path: "/api/v1/companies/me"},
 		{method: stdhttp.MethodPut, path: "/api/v1/companies/me"},
+		{method: stdhttp.MethodPost, path: "/api/v1/companies/me/logo"},
+		{method: stdhttp.MethodDelete, path: "/api/v1/companies/me/logo"},
 	} {
 		resp := executeRouterTestRequest(t, app, tc.method, tc.path)
 		if resp.StatusCode != stdhttp.StatusUnauthorized {
@@ -260,7 +261,7 @@ func newCompanyRouterTestApp(withClaims bool) *fiber.App {
 	}
 
 	RegisterRoutes(app, Dependencies{
-		CompanyHandler: handler.NewCompanyHandler(routerTestCompanyUseCase{}, validate.New()),
+		CompanyHandler: handler.NewCompanyHandler(routerTestCompanyUseCase{}, routerTestFileUseCase{}, validate.New()),
 		RateLimits:     rateLimits,
 	})
 
@@ -287,4 +288,42 @@ func (routerTestCompanyUseCase) GetPublic(_ context.Context, _ uuid.UUID) (*doma
 		Name: "Router Test Co",
 		Slug: "router-test-co",
 	}, nil
+}
+
+func (routerTestCompanyUseCase) SetMyLogoURL(_ context.Context, _ uuid.UUID, _ string) (*domain.Company, error) {
+	return nil, apperrors.NotImplemented("not implemented in router test")
+}
+
+func (routerTestCompanyUseCase) DeleteMyLogo(_ context.Context, _ uuid.UUID) (*domain.Company, error) {
+	return nil, apperrors.NotImplemented("not implemented in router test")
+}
+
+type routerTestFileUseCase struct{}
+
+func (routerTestFileUseCase) UploadResume(_ context.Context, _ uuid.UUID, _ string, _ *multipart.FileHeader) (*domain.File, error) {
+	return nil, apperrors.NotImplemented("not implemented in router test")
+}
+
+func (routerTestFileUseCase) UploadAvatar(_ context.Context, _ uuid.UUID, _ *multipart.FileHeader) (*domain.File, error) {
+	return nil, apperrors.NotImplemented("not implemented in router test")
+}
+
+func (routerTestFileUseCase) DeleteAvatar(_ context.Context, _ uuid.UUID) error {
+	return apperrors.NotImplemented("not implemented in router test")
+}
+
+func (routerTestFileUseCase) GetDownload(_ context.Context, _ uuid.UUID, _ string, _ uuid.UUID) (*domain.File, error) {
+	return nil, apperrors.NotImplemented("not implemented in router test")
+}
+
+func (routerTestFileUseCase) UploadCompanyLogoFile(_ context.Context, _ uuid.UUID, _ uuid.UUID, _ *multipart.FileHeader) (string, error) {
+	return "", apperrors.NotImplemented("not implemented in router test")
+}
+
+func (routerTestFileUseCase) GetAvatarPath(_ string) (string, error) {
+	return "", apperrors.NotImplemented("not implemented in router test")
+}
+
+func (routerTestFileUseCase) GetCompanyLogoPath(_ string) (string, error) {
+	return "", apperrors.NotImplemented("not implemented in router test")
 }

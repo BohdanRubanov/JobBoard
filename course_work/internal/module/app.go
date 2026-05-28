@@ -148,7 +148,7 @@ func NewApplication(ctx context.Context, cfg config.Config) (*Application, error
 	userHandler := handler.NewUserHandler(userService)
 	candidateProfileHandler := handler.NewCandidateProfileHandler(candidateProfileService, validator)
 	recruiterProfileHandler := handler.NewRecruiterProfileHandler(recruiterProfileService, validator)
-	companyHandler := handler.NewCompanyHandler(companyService, validator)
+	companyHandler := handler.NewCompanyHandler(companyService, fileService, validator)
 	securityHandler := handler.NewSecurityHandler(securityService, validator)
 	vacancyHandler := handler.NewVacancyHandler(vacancyService, validator)
 	applicationHandler := handler.NewApplicationHandler(applicationService, validator)
@@ -174,6 +174,7 @@ func NewApplication(ctx context.Context, cfg config.Config) (*Application, error
 		AdminHandler:            adminHandler,
 		AdminMiddleware:         middleware.RequireAdmin(cfg.Admin.Emails, userRepo),
 		RateLimits:              rateLimits,
+		FileStorageDir:          cfg.Storage.FileStorageDir,
 	})
 
 	return &Application{

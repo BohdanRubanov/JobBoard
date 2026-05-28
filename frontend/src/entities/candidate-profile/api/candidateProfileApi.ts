@@ -38,7 +38,7 @@ export const candidateProfileApi = baseApi.injectEndpoints({
         body
       }),
       transformResponse: (response: ApiSuccessResponse<CandidateProfileDto>) => mapCandidateProfile(response.data),
-      invalidatesTags: ["CandidateProfile"]
+      invalidatesTags: ["CandidateProfile", "User"]
     }),
     uploadResume: builder.mutation<FileAsset, File>({
       query: (file) => {

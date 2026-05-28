@@ -77,6 +77,7 @@ type AdminCompanySummaryResponse struct {
 	ID              string    `json:"id"`
 	Name            string    `json:"name"`
 	Slug            string    `json:"slug"`
+	LogoURL         string    `json:"logo_url,omitempty"`
 	Industry        string    `json:"industry"`
 	City            string    `json:"city"`
 	Country         string    `json:"country"`
@@ -91,6 +92,7 @@ type AdminCompanyDetailResponse struct {
 	ID              string    `json:"id"`
 	Name            string    `json:"name"`
 	Slug            string    `json:"slug"`
+	LogoURL         string    `json:"logo_url,omitempty"`
 	Description     string    `json:"description"`
 	WebsiteURL      string    `json:"website_url"`
 	Industry        string    `json:"industry"`
@@ -109,6 +111,7 @@ type AdminVacancySummaryResponse struct {
 	Title             string     `json:"title"`
 	CompanyID         string     `json:"company_id"`
 	CompanyName       string     `json:"company_name"`
+	CompanyLogoURL    string     `json:"company_logo_url,omitempty"`
 	Status            string     `json:"status"`
 	EmploymentType    string     `json:"employment_type"`
 	WorkplaceType     string     `json:"workplace_type"`
@@ -129,6 +132,7 @@ type AdminApplicationSummaryResponse struct {
 	VacancyTitle    string    `json:"vacancy_title"`
 	CompanyID       string    `json:"company_id"`
 	CompanyName     string    `json:"company_name"`
+	CompanyLogoURL  string    `json:"company_logo_url,omitempty"`
 	CandidateUserID string    `json:"candidate_user_id"`
 	CandidateEmail  string    `json:"candidate_email"`
 	CandidateName   string    `json:"candidate_name"`
@@ -144,6 +148,7 @@ type AdminApplicationDetailResponse struct {
 	VacancyTitle    string     `json:"vacancy_title"`
 	CompanyID       string     `json:"company_id"`
 	CompanyName     string     `json:"company_name"`
+	CompanyLogoURL  string     `json:"company_logo_url,omitempty"`
 	CandidateUserID string     `json:"candidate_user_id"`
 	CandidateEmail  string     `json:"candidate_email"`
 	CandidateName   string     `json:"candidate_name"`

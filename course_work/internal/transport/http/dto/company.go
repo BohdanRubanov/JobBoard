@@ -30,13 +30,13 @@ type PublicCompaniesQuery struct {
 }
 
 type UpdateCompanyRequest struct {
-	Name        string `json:"name" validate:"required,max=255"`
-	Slug        string `json:"slug" validate:"required,slug,max=120"`
-	Description string `json:"description" validate:"omitempty,max=5000"`
-	WebsiteURL  string `json:"website_url" validate:"omitempty,url,max=500"`
-	Industry    string `json:"industry" validate:"omitempty,max=255"`
-	SizeRange   string `json:"size_range" validate:"omitempty,max=100"`
-	Country     string `json:"country" validate:"omitempty,max=120"`
-	City        string `json:"city" validate:"omitempty,max=120"`
-	LogoURL     string `json:"logo_url" validate:"omitempty,url,max=1000"`
+	Name        string  `json:"name" validate:"required,max=255"`
+	Slug        string  `json:"slug" validate:"required,slug,max=120"`
+	Description string  `json:"description" validate:"omitempty,max=5000"`
+	WebsiteURL  string  `json:"website_url" validate:"omitempty,url,max=500"`
+	Industry    string  `json:"industry" validate:"omitempty,max=255"`
+	SizeRange   string  `json:"size_range" validate:"omitempty,max=100"`
+	Country     string  `json:"country" validate:"omitempty,max=120"`
+	City        string  `json:"city" validate:"omitempty,max=120"`
+	LogoURL     *string `json:"logo_url,omitempty" validate:"omitempty,max=1000"`
 }

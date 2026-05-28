@@ -23,7 +23,7 @@ export const recruiterProfileApi = baseApi.injectEndpoints({
         body
       }),
       transformResponse: (response: ApiSuccessResponse<RecruiterProfileDto>) => mapRecruiterProfile(response.data),
-      invalidatesTags: ["RecruiterProfile"]
+      invalidatesTags: ["RecruiterProfile", "User"]
     })
   })
 });

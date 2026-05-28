@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useGetMyApplicationsQuery } from "@/entities/application/api/applicationsApi";
 import { getApiErrorMessage } from "@/shared/api/error";
 import { text } from "@/shared/text";
-import { Badge, Button, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
+import { Badge, Button, CompanyLogo, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
 import styles from "./ApplicationsPage.module.scss";
@@ -73,6 +73,7 @@ function ApplicationsList() {
       <div className={styles.list} style={{ opacity: isFetching ? 0.6 : 1, transition: "opacity 0.15s" }}>
         {data.items.map((app) => (
           <article className={styles.card} key={app.id}>
+            <CompanyLogo name={app.vacancy.company.name} logoUrl={app.vacancy.company.logo_url} size="md" />
             <div className={styles.main}>
               <h2 className={styles.title}>{app.vacancy.title}</h2>
               <p className={styles.company}>{app.vacancy.company.name}</p>

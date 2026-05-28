@@ -77,6 +77,7 @@ type AdminCompanySummary struct {
 	ID              uuid.UUID
 	Name            string
 	Slug            string
+	LogoURL         string
 	Industry        string
 	City            string
 	Country         string
@@ -91,6 +92,7 @@ type AdminCompanyDetail struct {
 	ID              uuid.UUID
 	Name            string
 	Slug            string
+	LogoURL         string
 	Description     string
 	WebsiteURL      string
 	Industry        string
@@ -109,6 +111,7 @@ type AdminVacancySummary struct {
 	Title             string
 	CompanyID         uuid.UUID
 	CompanyName       string
+	CompanyLogoURL    string
 	Status            string
 	EmploymentType    string
 	WorkplaceType     string
@@ -129,6 +132,7 @@ type AdminApplicationSummary struct {
 	VacancyTitle    string
 	CompanyID       uuid.UUID
 	CompanyName     string
+	CompanyLogoURL  string
 	CandidateUserID uuid.UUID
 	CandidateEmail  string
 	CandidateName   string
@@ -144,6 +148,7 @@ type AdminApplicationDetail struct {
 	VacancyTitle    string
 	CompanyID       uuid.UUID
 	CompanyName     string
+	CompanyLogoURL  string
 	CandidateUserID uuid.UUID
 	CandidateEmail  string
 	CandidateName   string

@@ -58,6 +58,8 @@ type UserResponse struct {
 	Email           string        `json:"email"`
 	Role            string        `json:"role"`
 	Status          string        `json:"status"`
+	FirstName       string        `json:"first_name,omitempty"`
+	LastName        string        `json:"last_name,omitempty"`
 	AvatarFileID    *string       `json:"avatar_file_id,omitempty"`
 	AvatarURL       string        `json:"avatar_url,omitempty"`
 	AvatarFile      *FileResponse `json:"avatar_file,omitempty"`

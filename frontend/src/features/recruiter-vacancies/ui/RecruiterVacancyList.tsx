@@ -12,7 +12,7 @@ import { formatPublishedDate, formatVacancyEnum, formatVacancyLocation, formatVa
 import type { Vacancy } from "@/entities/vacancy/model/types";
 import { getApiErrorMessage } from "@/shared/api/error";
 import { text } from "@/shared/text";
-import { Badge, Button, EmptyState, ErrorState, Modal, Skeleton } from "@/shared/ui";
+import { Badge, Button, CompanyLogo, EmptyState, ErrorState, Modal, Skeleton } from "@/shared/ui";
 
 import styles from "./VacancyManagement.module.scss";
 
@@ -92,9 +92,12 @@ export function RecruiterVacancyList() {
       <div className={styles.cards}>
         {data.items.map((vacancy) => (
           <article className={styles.vacancyCard} key={vacancy.id}>
-            <div>
-              <h2>{vacancy.title}</h2>
-              <p>{vacancy.department || formatVacancyLocation(vacancy)}</p>
+            <div className={styles.vacancyTitleCell}>
+              <CompanyLogo name={vacancy.company.name} logoUrl={vacancy.company.logoUrl} size="sm" />
+              <div>
+                <h2>{vacancy.title}</h2>
+                <p>{vacancy.company.name} · {vacancy.department || formatVacancyLocation(vacancy)}</p>
+              </div>
             </div>
             <Badge tone={statusTone(vacancy.status)}>{formatVacancyEnum(vacancy.status ?? "draft")}</Badge>
             <div className={styles.meta}>{formatVacancyEnum(vacancy.employmentType)}</div>

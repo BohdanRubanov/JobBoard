@@ -345,3 +345,85 @@ func (s *Sender) SendApplicationHired(ctx context.Context, user domain.User, app
 
 	return s.send(ctx, user.Email, subject, textBody, htmlBody)
 }
+
+func (s *Sender) SendInterviewScheduled(ctx context.Context, user domain.User, application domain.ApplicationDetail, interview domain.Interview) error {
+	subject := "Співбесіду заплановано"
+
+	candidateName := strings.TrimSpace(user.FirstName + " " + user.LastName)
+	if candidateName == "" {
+		candidateName = user.Email
+	}
+
+	dateStr := interview.ScheduledAt.Format("02.01.2006 о 15:04 UTC")
+
+	var textParts []string
+	textParts = append(textParts, fmt.Sprintf("Вашу співбесіду за вакансією «%s» заплановано на %s.", application.Vacancy.Title, dateStr))
+	if application.Vacancy.Company.Name != "" {
+		textParts = append(textParts, fmt.Sprintf("Компанія: %s.", application.Vacancy.Company.Name))
+	}
+	if interview.DurationMinutes > 0 {
+		textParts = append(textParts, fmt.Sprintf("Тривалість: %d хв.", interview.DurationMinutes))
+	}
+	if interview.Location != "" {
+		textParts = append(textParts, fmt.Sprintf("Місце: %s.", interview.Location))
+	}
+	if interview.MeetingURL != "" {
+		textParts = append(textParts, fmt.Sprintf("Посилання на зустріч: %s", interview.MeetingURL))
+	}
+
+	textBody := strings.Join(textParts, "\n")
+
+	safeVacancyTitle := html.EscapeString(application.Vacancy.Title)
+	safeCompanyName := html.EscapeString(application.Vacancy.Company.Name)
+	safeDateStr := html.EscapeString(dateStr)
+	safeMeetingURL := html.EscapeString(interview.MeetingURL)
+	safeLocation := html.EscapeString(interview.Location)
+	safeCandidateName := html.EscapeString(candidateName)
+
+	var detailRows strings.Builder
+	if safeCompanyName != "" {
+		fmt.Fprintf(&detailRows, "<tr><td style='color:#59495b;padding:4px 0;'>Компанія</td><td style='padding:4px 0;font-weight:600;'>%s</td></tr>", safeCompanyName)
+	}
+	fmt.Fprintf(&detailRows, "<tr><td style='color:#59495b;padding:4px 0;'>Дата та час</td><td style='padding:4px 0;font-weight:600;'>%s</td></tr>", safeDateStr)
+	if interview.DurationMinutes > 0 {
+		fmt.Fprintf(&detailRows, "<tr><td style='color:#59495b;padding:4px 0;'>Тривалість</td><td style='padding:4px 0;font-weight:600;'>%d хв.</td></tr>", interview.DurationMinutes)
+	}
+	if safeLocation != "" {
+		fmt.Fprintf(&detailRows, "<tr><td style='color:#59495b;padding:4px 0;'>Місце</td><td style='padding:4px 0;font-weight:600;'>%s</td></tr>", safeLocation)
+	}
+
+	var meetingLinkHTML string
+	if safeMeetingURL != "" {
+		meetingLinkHTML = fmt.Sprintf(`<p style="margin:16px 0 0;"><a href="%s" style="display:inline-block;border-radius:12px;background:linear-gradient(135deg,#ff6b57,#f6a524);color:#ffffff;font-weight:700;text-decoration:none;padding:12px 20px;">Приєднатися до зустрічі</a></p>`, safeMeetingURL)
+	}
+
+	var appLinkHTML string
+	if s.frontendURL != "" {
+		appLink := html.EscapeString(fmt.Sprintf("%s/candidate/applications/%s", s.frontendURL, application.Application.ID.String()))
+		appLinkHTML = fmt.Sprintf(`<p style="margin:12px 0 0;font-size:13px;"><a href="%s" style="color:#d94d36;">Переглянути деталі заявки</a></p>`, appLink)
+	}
+
+	htmlBody := fmt.Sprintf(`<!doctype html>
+<html lang="uk">
+<body style="margin:0;background:#fff7ec;color:#251826;font-family:Arial,sans-serif;">
+  <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="background:#fff7ec;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #f0dac7;border-radius:18px;padding:32px;">
+        <tr><td>
+          <p style="margin:0 0 10px;color:#d94d36;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">JobBoard</p>
+          <h1 style="margin:0 0 12px;color:#251826;font-size:26px;line-height:1.2;">Співбесіду заплановано</h1>
+          <p style="margin:0 0 20px;color:#59495b;font-size:16px;line-height:1.6;">Вітаємо, %s! Рекрутер запланував співбесіду за вакансією <strong>%s</strong>.</p>
+          <table style="width:100%%;border-collapse:collapse;margin:0 0 16px;">
+            %s
+          </table>
+          %s%s
+          <p style="margin:24px 0 0;color:#7a6b7d;font-size:13px;">Якщо у вас є питання, зв'яжіться з рекрутером через платформу.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`, safeCandidateName, safeVacancyTitle, detailRows.String(), meetingLinkHTML, appLinkHTML)
+
+	return s.send(ctx, user.Email, subject, textBody, htmlBody)
+}

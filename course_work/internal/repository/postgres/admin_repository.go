@@ -379,6 +379,7 @@ func (r *AdminRepository) ListCompanies(ctx context.Context, params domain.Admin
 	query := fmt.Sprintf(`
 SELECT
     c.id, c.name, c.slug,
+    COALESCE(c.logo_url, ''),
     COALESCE(c.industry, ''), COALESCE(c.city, ''), COALESCE(c.country, ''), COALESCE(c.size_range, ''),
     c.status,
     (SELECT COUNT(*)::INT FROM vacancies v WHERE v.company_id = c.id AND v.status = 'published'),
@@ -404,6 +405,7 @@ LIMIT $%d OFFSET $%d;`,
 		var co domain.AdminCompanySummary
 		if err := rows.Scan(
 			&co.ID, &co.Name, &co.Slug,
+			&co.LogoURL,
 			&co.Industry, &co.City, &co.Country, &co.SizeRange,
 			&co.Status,
 			&co.VacanciesCount, &co.RecruitersCount,
@@ -423,6 +425,7 @@ func (r *AdminRepository) GetCompanyDetail(ctx context.Context, companyID uuid.U
 	const query = `
 SELECT
     c.id, c.name, c.slug,
+    COALESCE(c.logo_url, ''),
     COALESCE(c.description, ''), COALESCE(c.website_url, ''), COALESCE(c.industry, ''),
     COALESCE(c.city, ''), COALESCE(c.country, ''), COALESCE(c.size_range, ''),
     c.status,
@@ -435,6 +438,7 @@ WHERE c.id = $1;
 	var co domain.AdminCompanyDetail
 	err := db.QuerierFromContext(ctx, r.pool).QueryRow(ctx, query, companyID).Scan(
 		&co.ID, &co.Name, &co.Slug,
+		&co.LogoURL,
 		&co.Description, &co.WebsiteURL, &co.Industry,
 		&co.City, &co.Country, &co.SizeRange,
 		&co.Status,
@@ -505,6 +509,7 @@ WHERE ` + strings.Join(conditions, " AND ")
 	query := fmt.Sprintf(`
 SELECT
     v.id, v.title, v.company_id, c.name,
+    COALESCE(c.logo_url, ''),
     v.status, COALESCE(v.employment_type,''), COALESCE(v.workplace_type,''), COALESCE(v.seniority_level,''),
     COALESCE(v.city,''), COALESCE(v.country,''),
     v.salary_min, v.salary_max, COALESCE(v.salary_currency,''),
@@ -532,6 +537,7 @@ LIMIT $%d OFFSET $%d;`,
 		var publishedAt pgtype.Timestamptz
 		if err := rows.Scan(
 			&v.ID, &v.Title, &v.CompanyID, &v.CompanyName,
+			&v.CompanyLogoURL,
 			&v.Status, &v.EmploymentType, &v.WorkplaceType, &v.SeniorityLevel,
 			&v.City, &v.Country,
 			&v.SalaryMin, &v.SalaryMax, &v.SalaryCurrency,
@@ -639,6 +645,7 @@ WHERE ` + strings.Join(conditions, " AND ")
 	query := fmt.Sprintf(`
 SELECT
     a.id, a.vacancy_id, v.title, v.company_id, co.name,
+    COALESCE(co.logo_url, ''),
     a.candidate_user_id, u.email,
     COALESCE((SELECT cp.first_name || ' ' || cp.last_name FROM candidate_profiles cp WHERE cp.user_id = a.candidate_user_id), u.email),
     a.stage, a.status, a.applied_at, a.updated_at
@@ -665,6 +672,7 @@ LIMIT $%d OFFSET $%d;`,
 		var app domain.AdminApplicationSummary
 		if err := rows.Scan(
 			&app.ID, &app.VacancyID, &app.VacancyTitle, &app.CompanyID, &app.CompanyName,
+			&app.CompanyLogoURL,
 			&app.CandidateUserID, &app.CandidateEmail, &app.CandidateName,
 			&app.Stage, &app.Status, &app.AppliedAt, &app.UpdatedAt,
 		); err != nil {
@@ -682,6 +690,7 @@ func (r *AdminRepository) GetApplicationDetail(ctx context.Context, appID uuid.U
 	const query = `
 SELECT
     a.id, a.vacancy_id, v.title, v.company_id, co.name,
+    COALESCE(co.logo_url, ''),
     a.candidate_user_id, u.email,
     COALESCE((SELECT cp.first_name || ' ' || cp.last_name FROM candidate_profiles cp WHERE cp.user_id = a.candidate_user_id), u.email),
     COALESCE(a.cover_letter, ''),
@@ -696,6 +705,7 @@ WHERE a.id = $1;
 	var reviewedAt pgtype.Timestamptz
 	err := db.QuerierFromContext(ctx, r.pool).QueryRow(ctx, query, appID).Scan(
 		&app.ID, &app.VacancyID, &app.VacancyTitle, &app.CompanyID, &app.CompanyName,
+		&app.CompanyLogoURL,
 		&app.CandidateUserID, &app.CandidateEmail, &app.CandidateName,
 		&app.CoverLetter,
 		&app.Stage, &app.Status, &app.AppliedAt, &reviewedAt, &app.UpdatedAt,

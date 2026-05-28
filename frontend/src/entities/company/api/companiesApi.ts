@@ -65,9 +65,37 @@ export const companiesApi = baseApi.injectEndpoints({
         body
       }),
       transformResponse: (response: ApiSuccessResponse<CompanyDto>) => mapCompany(response.data),
-      invalidatesTags: ["Company"]
+      invalidatesTags: ["Company", "Vacancy", "SavedJob", "Application", "Admin"]
+    }),
+    uploadCompanyLogo: builder.mutation<Company, File>({
+      query: (file) => {
+        const body = new FormData();
+        body.append("file", file);
+        return {
+          url: "/companies/me/logo",
+          method: "POST",
+          body
+        };
+      },
+      transformResponse: (response: ApiSuccessResponse<CompanyDto>) => mapCompany(response.data),
+      invalidatesTags: ["Company", "Vacancy", "SavedJob", "Application", "Admin"]
+    }),
+    deleteCompanyLogo: builder.mutation<Company, void>({
+      query: () => ({
+        url: "/companies/me/logo",
+        method: "DELETE"
+      }),
+      transformResponse: (response: ApiSuccessResponse<CompanyDto>) => mapCompany(response.data),
+      invalidatesTags: ["Company", "Vacancy", "SavedJob", "Application", "Admin"]
     })
   })
 });
 
-export const { useListCompaniesQuery, useGetPublicCompanyQuery, useGetCompanyQuery, useUpdateCompanyMutation } = companiesApi;
+export const {
+  useListCompaniesQuery,
+  useGetPublicCompanyQuery,
+  useGetCompanyQuery,
+  useUpdateCompanyMutation,
+  useUploadCompanyLogoMutation,
+  useDeleteCompanyLogoMutation
+} = companiesApi;

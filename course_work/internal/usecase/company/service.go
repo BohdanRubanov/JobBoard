@@ -38,6 +38,8 @@ type UseCase interface {
 	UpdateMe(ctx context.Context, userID uuid.UUID, input UpdateInput) (*domain.Company, error)
 	ListPublic(ctx context.Context, input ListInput) (*ListResult, error)
 	GetPublic(ctx context.Context, companyID uuid.UUID) (*domain.Company, error)
+	SetMyLogoURL(ctx context.Context, userID uuid.UUID, logoURL string) (*domain.Company, error)
+	DeleteMyLogo(ctx context.Context, userID uuid.UUID) (*domain.Company, error)
 }
 
 type Service struct {
@@ -56,7 +58,7 @@ type UpdateInput struct {
 	SizeRange   string
 	Country     string
 	City        string
-	LogoURL     string
+	LogoURL     *string
 }
 
 type ListInput struct {
@@ -173,7 +175,9 @@ func (s *Service) UpdateMe(ctx context.Context, userID uuid.UUID, input UpdateIn
 		company.SizeRange = strings.TrimSpace(input.SizeRange)
 		company.Country = strings.TrimSpace(input.Country)
 		company.City = strings.TrimSpace(input.City)
-		company.LogoURL = strings.TrimSpace(input.LogoURL)
+		if input.LogoURL != nil {
+			company.LogoURL = strings.TrimSpace(*input.LogoURL)
+		}
 
 		if err := s.repo.Update(txCtx, company); err != nil {
 			return err
@@ -185,12 +189,50 @@ func (s *Service) UpdateMe(ctx context.Context, userID uuid.UUID, input UpdateIn
 		return nil, err
 	}
 
-	s.invalidateCompanyCache(ctx, updated.ID)
-	if err := s.cache.Delete(ctx, companyMeKey(userID)); err != nil {
-		s.logger.Warn(fmt.Sprintf("cache invalidation failed for company me %s: %v", userID, err))
-	}
+	s.invalidateCompanyAndVacancyCache(ctx, updated.ID, userID)
 	s.logger.Info("company profile updated", zap.String("user_id", userID.String()), zap.String("company_id", updated.ID.String()))
 	return updated, nil
+}
+
+func (s *Service) SetMyLogoURL(ctx context.Context, userID uuid.UUID, logoURL string) (*domain.Company, error) {
+	if userID == uuid.Nil {
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
+	}
+
+	company, err := s.repo.GetByCreatedByUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	logoURL = strings.TrimSpace(logoURL)
+	if err := s.repo.SetLogoURL(ctx, company.ID, logoURL); err != nil {
+		return nil, err
+	}
+	company.LogoURL = logoURL
+
+	s.invalidateCompanyAndVacancyCache(ctx, company.ID, userID)
+	s.logger.Info("company logo url set", zap.String("user_id", userID.String()), zap.String("company_id", company.ID.String()))
+	return company, nil
+}
+
+func (s *Service) DeleteMyLogo(ctx context.Context, userID uuid.UUID) (*domain.Company, error) {
+	if userID == uuid.Nil {
+		return nil, apperrors.Unauthorized("потрібна автентифікація")
+	}
+
+	company, err := s.repo.GetByCreatedByUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := s.repo.SetLogoURL(ctx, company.ID, ""); err != nil {
+		return nil, err
+	}
+	company.LogoURL = ""
+
+	s.invalidateCompanyAndVacancyCache(ctx, company.ID, userID)
+	s.logger.Info("company logo removed", zap.String("user_id", userID.String()), zap.String("company_id", company.ID.String()))
+	return company, nil
 }
 
 func (s *Service) invalidateCompanyCache(ctx context.Context, companyID uuid.UUID) {
@@ -199,6 +241,25 @@ func (s *Service) invalidateCompanyCache(ctx context.Context, companyID uuid.UUI
 	}
 	if err := s.cache.DeleteByPattern(ctx, "jobboard:v1:companies:list:*"); err != nil {
 		s.logger.Warn(fmt.Sprintf("cache invalidation failed for company list: %v", err))
+	}
+}
+
+func (s *Service) invalidateCompanyAndVacancyCache(ctx context.Context, companyID uuid.UUID, userID uuid.UUID) {
+	s.invalidateCompanyCache(ctx, companyID)
+	if err := s.cache.Delete(ctx, companyMeKey(userID)); err != nil {
+		s.logger.Warn(fmt.Sprintf("cache invalidation failed for company me %s: %v", userID, err))
+	}
+	if err := s.cache.DeleteByPattern(ctx, "jobboard:v1:recruiter:vacancies:list:"+companyID.String()+":*"); err != nil {
+		s.logger.Warn(fmt.Sprintf("cache invalidation failed for recruiter vacancy list: %v", err))
+	}
+	if err := s.cache.DeleteByPattern(ctx, "jobboard:v1:vacancies:list:*"); err != nil {
+		s.logger.Warn(fmt.Sprintf("cache invalidation failed for vacancy list: %v", err))
+	}
+	if err := s.cache.DeleteByPattern(ctx, "jobboard:v1:vacancies:detail:*"); err != nil {
+		s.logger.Warn(fmt.Sprintf("cache invalidation failed for vacancy detail: %v", err))
+	}
+	if err := s.cache.Delete(ctx, "jobboard:v1:home:stats"); err != nil {
+		s.logger.Warn(fmt.Sprintf("cache invalidation failed for home stats: %v", err))
 	}
 }
 

@@ -27,8 +27,6 @@ import { SearchBar } from "@/shared/ui/SearchBar";
 import { careerArticles } from "./career-advice/articles";
 import styles from "./HomePage.module.scss";
 
-/* ── SVG icons ─────────────────────────────────────── */
-
 function BriefcaseIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -81,8 +79,6 @@ function PlayCircleIcon() {
   );
 }
 
-/* ── Inline compact job row ─────────────────────────── */
-
 function CompactJobRow({ vacancy }: { vacancy: Vacancy }) {
   const salary = formatVacancySalary(vacancy);
   const location = formatVacancyLocation(vacancy);
@@ -106,8 +102,6 @@ function CompactJobRow({ vacancy }: { vacancy: Vacancy }) {
   );
 }
 
-/* ── Category icon map ─────────────────────────────── */
-
 function CategoryIcon({ categoryKey }: { categoryKey: string }) {
   const icons: Record<string, string> = {
     engineering: "⚙️",
@@ -125,8 +119,6 @@ function CategoryIcon({ categoryKey }: { categoryKey: string }) {
   };
   return <span className={styles.catEmoji} aria-hidden="true">{icons[categoryKey] ?? "🗂️"}</span>;
 }
-
-/* ── How It Works steps ────────────────────────────── */
 
 function SearchIcon() {
   return (
@@ -161,8 +153,6 @@ function CheckCircleIcon() {
 const howItWorksIconBgs = ["#fff0ea", "#e8fbf8", "rgba(74, 18, 63, 0.08)"] as const;
 const howItWorksIconColors = ["var(--color-coral-dark)", "var(--color-teal-deep)", "var(--color-wine)"] as const;
 const howItWorksIcons = [<SearchIcon />, <FileTextIcon />, <CheckCircleIcon />] as const;
-
-/* ── Auth-aware bottom CTA ──────────────────────────── */
 
 function CtaBanner() {
   const currentUser = useAppSelector((state) => state.auth.currentUser);
@@ -220,8 +210,6 @@ function CtaBanner() {
   );
 }
 
-/* ── Pastel palette for categories ─────────────────── */
-
 const catPastels = [
   { bg: "#FFF0EA", color: "#C2410C" },
   { bg: "#EFF6FF", color: "#1D4ED8" },
@@ -232,8 +220,6 @@ const catPastels = [
   { bg: "#FFF1F2", color: "#BE123C" },
   { bg: "#F8FAFC", color: "#475569" }
 ];
-
-/* ── Main page ─────────────────────────────────────── */
 
 export function HomePage() {
   const router = useRouter();
@@ -264,17 +250,14 @@ export function HomePage() {
     router.push(query ? `/jobs?${query}` : "/jobs");
   }
 
-  /* salary preview stat label */
   const avgSalary = salaryData?.items[0];
 
   return (
     <div className={styles.page}>
 
-      {/* ══════ HERO ══════════════════════════════════ */}
       <section className={styles.heroSection}>
         <div className={`container ${styles.heroGrid}`}>
 
-          {/* Left copy */}
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>
               <span className={styles.eyebrowDot} aria-hidden="true" />
@@ -315,7 +298,6 @@ export function HomePage() {
             </Link>
           </div>
 
-          {/* Right illustration */}
           <div className={styles.heroVisual} aria-hidden="true">
             <span className={styles.decoBlob1} />
             <span className={styles.decoBlob2} />
@@ -331,7 +313,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ══════ STATS STRIP ═══════════════════════════ */}
       <div className={styles.statsWrap}>
         <div className={`container ${styles.statsStrip}`}>
 
@@ -390,10 +371,8 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* ══════ THREE-COLUMN SECTION ══════════════════ */}
       <section className={`container ${styles.threeCol}`}>
 
-        {/* Col 1: Latest Job Openings */}
         <div className={styles.colCard}>
           <div className={styles.colHeader}>
             <h2 className={styles.colTitle}>{text.home.latestJobs}</h2>
@@ -424,7 +403,6 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Col 2: Browse by Category */}
         <div className={styles.colCard}>
           <div className={styles.colHeader}>
             <h2 className={styles.colTitle}>{text.home.browseByCategory}</h2>
@@ -460,7 +438,6 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Col 3: Top Employers */}
         <div className={styles.colCard}>
           <div className={styles.colHeader}>
             <h2 className={styles.colTitle}>{text.home.topEmployers}</h2>
@@ -497,10 +474,8 @@ export function HomePage() {
 
       </section>
 
-      {/* ══════ PROMO CARDS ═══════════════════════════ */}
       <section className={`container ${styles.promoSection}`}>
 
-        {/* Salary Guide */}
         <Link href="/salaries" className={`${styles.promoCard} ${styles.salaryPromo}`}>
           <div className={styles.promoContent}>
             <p className={styles.promoEyebrow}>{text.home.salaryGuide.eyebrow}</p>
@@ -544,7 +519,6 @@ export function HomePage() {
           </div>
         </Link>
 
-        {/* Career Resources */}
         <Link href="/career-advice" className={`${styles.promoCard} ${styles.resourcesPromo}`}>
           <div className={styles.promoContent}>
             <p className={styles.promoEyebrow}>{text.home.careerResources.eyebrow}</p>
@@ -565,7 +539,6 @@ export function HomePage() {
 
       </section>
 
-      {/* ══════ HOW IT WORKS ══════════════════════════ */}
       <section className={`container ${styles.howSection}`}>
         <div className={styles.howHeader}>
           <p className={styles.howEyebrow}>{text.home.howItWorks.eyebrow}</p>
@@ -588,7 +561,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ══════ BOTTOM CTA ════════════════════════════ */}
       <CtaBanner />
 
     </div>

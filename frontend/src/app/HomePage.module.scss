@@ -1,7 +1,5 @@
 @use "./styles/mixins" as *;
 
-/* ── Page shell ────────────────────────────────────── */
-
 .page {
   display: flex;
   flex-direction: column;
@@ -9,10 +7,6 @@
   padding-bottom: clamp(var(--space-10), 5vw, var(--space-14));
   background: #fff8ed;
 }
-
-/* ══════════════════════════════════════════════════════
-   HERO
-══════════════════════════════════════════════════════ */
 
 .heroSection {
   padding-top: clamp(var(--space-6), 4vw, var(--space-12));
@@ -27,11 +21,9 @@
   align-items: center;
   gap: clamp(var(--space-6), 3vw, var(--space-10));
   min-height: clamp(320px, 38vw, 460px);
-  max-width: 1360px;
+  max-width: var(--container-max);
   margin-inline: auto;
 }
-
-/* Left copy */
 
 .heroCopy {
   display: flex;
@@ -92,8 +84,6 @@
   width: 100%;
 }
 
-/* Popular searches */
-
 .popularRow {
   display: flex;
   flex-wrap: wrap;
@@ -135,8 +125,6 @@
   transform: translateY(-1px);
 }
 
-/* Resources CTA */
-
 .resourcesCta {
   display: inline-flex;
   align-items: center;
@@ -167,8 +155,6 @@
 .resourcesCta:hover .playIconWrap {
   background: rgba(74, 18, 63, 0.14);
 }
-
-/* Right illustration */
 
 .heroVisual {
   position: relative;
@@ -212,10 +198,6 @@
   object-fit: contain;
   border-radius: 20px;
 }
-
-/* ══════════════════════════════════════════════════════
-   STATS STRIP
-══════════════════════════════════════════════════════ */
 
 .statsWrap {
   margin-top: calc(-1 * clamp(var(--space-8), 5vw, var(--space-14)));
@@ -301,10 +283,6 @@
   background: rgba(44, 38, 51, 0.12);
   flex-shrink: 0;
 }
-
-/* ══════════════════════════════════════════════════════
-   HOW IT WORKS
-══════════════════════════════════════════════════════ */
 
 .howSection {
   display: flex;
@@ -400,13 +378,7 @@
   line-height: 1.65;
 }
 
-/* ══════════════════════════════════════════════════════
-   BOTTOM CTA
-══════════════════════════════════════════════════════ */
-
-.ctaSection {
-  /* inherits container width */
-}
+.ctaSection
 
 .ctaCard {
   display: flex;
@@ -480,10 +452,6 @@
   z-index: 1;
 }
 
-/* ══════════════════════════════════════════════════════
-   THREE-COLUMN SECTION
-══════════════════════════════════════════════════════ */
-
 .threeCol {
   display: grid;
   grid-template-columns: 1.2fr 1fr 0.85fr;
@@ -533,8 +501,6 @@
 .viewAll:hover {
   color: var(--color-wine);
 }
-
-/* ── Job list ─────────────────────────────────────── */
 
 .jobList {
   display: flex;
@@ -620,8 +586,6 @@
   white-space: nowrap;
 }
 
-/* ── Category grid ────────────────────────────────── */
-
 .catGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -675,8 +639,6 @@
   opacity: 0.75;
   white-space: nowrap;
 }
-
-/* ── Employers grid ───────────────────────────────── */
 
 .employersGrid {
   display: grid;
@@ -736,8 +698,6 @@
   font-weight: 700;
 }
 
-/* ── Shared empty / retry ─────────────────────────── */
-
 .emptyMsg {
   margin: 0;
   padding: var(--space-4);
@@ -761,10 +721,6 @@
 .retryBtn:hover {
   border-color: var(--color-coral);
 }
-
-/* ══════════════════════════════════════════════════════
-   PROMO CARDS
-══════════════════════════════════════════════════════ */
 
 .promoSection {
   display: grid;
@@ -791,16 +747,12 @@
   box-shadow: 0 28px 70px rgba(11, 16, 36, 0.22);
 }
 
-/* Salary card */
-
 .salaryPromo {
   background:
     radial-gradient(circle at 80% 20%, rgba(110, 29, 92, 0.7) 0%, transparent 55%),
     linear-gradient(135deg, #3a0e31 0%, #4a123f 40%, #5b174d 100%);
   box-shadow: 0 20px 56px rgba(74, 18, 63, 0.36);
 }
-
-/* Resources card */
 
 .resourcesPromo {
   background:
@@ -854,8 +806,6 @@
   letter-spacing: 0.01em;
 }
 
-/* Salary mini card */
-
 .salaryMiniCard {
   display: flex;
   flex-direction: column;
@@ -880,8 +830,6 @@
   color: white;
 }
 
-/* Salary chart decoration */
-
 .salaryDecoChartWrap {
   position: absolute;
   right: 0;
@@ -896,8 +844,6 @@
   width: 100%;
   height: 100%;
 }
-
-/* Resources decoration */
 
 .resourcesDecoWrap {
   position: absolute;
@@ -943,10 +889,6 @@
   background: rgba(255, 255, 255, 0.07);
   transform: rotate(18deg) translate(20px, -20px);
 }
-
-/* ══════════════════════════════════════════════════════
-   RESPONSIVE
-══════════════════════════════════════════════════════ */
 
 @media (max-width: 1100px) {
   .heroGrid {

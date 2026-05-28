@@ -3,21 +3,25 @@ package handler
 import (
 	"github.com/gofiber/fiber/v2"
 
+	"course_work/internal/apperrors"
 	"course_work/internal/middleware"
 	"course_work/internal/transport/http/dto"
 	companyusecase "course_work/internal/usecase/company"
+	fileusecase "course_work/internal/usecase/file"
 	"course_work/pkg/validate"
 )
 
 type CompanyHandler struct {
-	usecase   companyusecase.UseCase
-	validator *validate.Validator
+	usecase     companyusecase.UseCase
+	fileService fileusecase.UseCase
+	validator   *validate.Validator
 }
 
-func NewCompanyHandler(usecase companyusecase.UseCase, validator *validate.Validator) *CompanyHandler {
+func NewCompanyHandler(usecase companyusecase.UseCase, fileService fileusecase.UseCase, validator *validate.Validator) *CompanyHandler {
 	return &CompanyHandler{
-		usecase:   usecase,
-		validator: validator,
+		usecase:     usecase,
+		fileService: fileService,
+		validator:   validator,
 	}
 }
 
@@ -75,6 +79,49 @@ func (h *CompanyHandler) GetPublic(c *fiber.Ctx) error {
 		return err
 	}
 	return respondSuccess(c, fiber.StatusOK, toCompanyResponse(*company), nil)
+}
+
+func (h *CompanyHandler) UploadLogo(c *fiber.Ctx) error {
+	claims, err := middleware.CurrentClaims(c)
+	if err != nil {
+		return err
+	}
+
+	header, err := c.FormFile("file")
+	if err != nil {
+		return apperrors.BadRequest("некоректний запит").WithDetails(map[string]string{"file": "файл логотипу є обов'язковим"})
+	}
+
+	company, err := h.usecase.GetMe(c.UserContext(), claims.UserID)
+	if err != nil {
+		return err
+	}
+
+	logoPath, err := h.fileService.UploadCompanyLogoFile(c.UserContext(), claims.UserID, company.ID, header)
+	if err != nil {
+		return err
+	}
+
+	updated, err := h.usecase.SetMyLogoURL(c.UserContext(), claims.UserID, logoPath)
+	if err != nil {
+		return err
+	}
+
+	return respondSuccess(c, fiber.StatusCreated, toCompanyResponse(*updated), nil)
+}
+
+func (h *CompanyHandler) DeleteLogo(c *fiber.Ctx) error {
+	claims, err := middleware.CurrentClaims(c)
+	if err != nil {
+		return err
+	}
+
+	updated, err := h.usecase.DeleteMyLogo(c.UserContext(), claims.UserID)
+	if err != nil {
+		return err
+	}
+
+	return respondSuccess(c, fiber.StatusOK, toCompanyResponse(*updated), nil)
 }
 
 func (h *CompanyHandler) UpdateMe(c *fiber.Ctx) error {

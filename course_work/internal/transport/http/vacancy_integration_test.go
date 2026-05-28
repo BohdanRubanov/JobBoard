@@ -31,7 +31,7 @@ func TestVacancyRecruiterCRUDAndTransitions(t *testing.T) {
 		t.Fatalf("expected draft status, got %s", created.Data.Status)
 	}
 	if created.Data.Slug == "" {
-		t.Fatal("expected generated vacancy slug")
+		t.Fatal("expected vacancy slug")
 	}
 
 	status, updated := testutil.DoJSONRequest[testutil.Envelope[dto.VacancyDetailResponse]](

@@ -32,7 +32,7 @@ function formatDate(isoDate: string): string {
 
 export function NotificationsList() {
   const [offset, setOffset] = useState(0);
-  const { data, isLoading, isFetching, error, refetch } = useGetNotificationsQuery({ limit: PAGE_LIMIT, offset });
+  const { data, isLoading, isFetching, error, refetch } = useGetNotificationsQuery({ limit: PAGE_LIMIT, offset }, { pollingInterval: 30000 });
   const [markRead] = useMarkNotificationReadMutation();
   const [markAllRead, markAllState] = useMarkAllNotificationsReadMutation();
   const [deleteNotification] = useDeleteNotificationMutation();

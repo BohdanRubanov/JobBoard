@@ -32,6 +32,7 @@ export const adminApi = baseApi.injectEndpoints({
 
     adminOverview: builder.query<AdminOverview, void>({
       query: () => "/admin/overview",
+      transformResponse: (resp: ApiSuccessResponse<AdminOverview>) => resp.data,
       providesTags: ["Admin"],
     }),
 

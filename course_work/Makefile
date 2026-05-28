@@ -3,7 +3,7 @@ APP_NAME=job-platform-api
 .PHONY: up down run build docker-build docker-up docker-down migrate-up migrate-down seed-dev test test-integration
 
 up:
-	docker compose up -d postgres
+	docker compose up --build -d
 
 down:
 	docker compose down

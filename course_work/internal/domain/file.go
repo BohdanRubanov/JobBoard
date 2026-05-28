@@ -8,8 +8,9 @@ import (
 )
 
 const (
-	FilePurposeResume = "resume"
-	FilePurposeAvatar = "avatar"
+	FilePurposeResume      = "resume"
+	FilePurposeAvatar      = "avatar"
+	FilePurposeCompanyLogo = "company_logo"
 )
 
 type File struct {
@@ -18,6 +19,7 @@ type File struct {
 	OriginalName string
 	StoredName   string
 	StoragePath  string
+	PublicURL    string
 	MimeType     string
 	SizeBytes    int64
 	Purpose      string

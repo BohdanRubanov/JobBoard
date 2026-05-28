@@ -9,8 +9,14 @@ import styles from "../AdminTable.module.scss";
 
 const PAGE_SIZE = 20;
 
+const statusLabels: Record<string, string> = {
+  active: "Активний",
+  suspended: "Заблокований",
+  pending_email_verification: "Очікує підтвердження",
+};
+
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString("uk-UA", { year: "numeric", month: "short", day: "numeric" });
 }
 
 export default function AdminCandidatesPage() {
@@ -47,7 +53,7 @@ export default function AdminCandidatesPage() {
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <div>
-          <h1>Candidates</h1>
+          <h1>Кандидати</h1>
           <p>Перегляд усіх акаунтів кандидатів та їхніх профілів.</p>
         </div>
       </div>
@@ -64,10 +70,10 @@ export default function AdminCandidatesPage() {
           value={status}
           onChange={(e) => { setStatus(e.target.value); setOffset(0); }}
         >
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          <option value="suspended">Suspended</option>
-          <option value="pending_email_verification">Pending verification</option>
+          <option value="">Усі статуси</option>
+          <option value="active">Активний</option>
+          <option value="suspended">Заблокований</option>
+          <option value="pending_email_verification">Очікує підтвердження</option>
         </select>
       </div>
 
@@ -75,20 +81,20 @@ export default function AdminCandidatesPage() {
         {isLoading || isFetching ? (
           <div style={{ padding: "1.5rem" }}><Skeleton rows={5} /></div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>Ні candidates found.</div>
+          <div className={styles.emptyState}>Кандидатів не знайдено.</div>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Name</th>
+                <th>Ім'я</th>
                 <th>Email</th>
-                <th>Status</th>
-                <th>Title</th>
-                <th>Location</th>
-                <th>Skills</th>
-                <th>Applications</th>
-                <th>Resume</th>
-                <th>Joined</th>
+                <th>Статус</th>
+                <th>Посада</th>
+                <th>Місто/Країна</th>
+                <th>Навички</th>
+                <th>Заявки</th>
+                <th>Резюме</th>
+                <th>Зареєстрований</th>
               </tr>
             </thead>
             <tbody>
@@ -98,7 +104,7 @@ export default function AdminCandidatesPage() {
                   <td>{c.email}</td>
                   <td>
                     <span className={`${styles.badge} ${c.status === "active" ? styles.active : styles.suspended}`}>
-                      {c.status}
+                      {statusLabels[c.status] ?? c.status}
                     </span>
                   </td>
                   <td>{c.current_title || "—"}</td>

@@ -38,6 +38,8 @@ func (s *Service) ScheduleInterview(ctx context.Context, actorUserID uuid.UUID, 
 	}
 
 	var result *domain.Interview
+	var candidateUser *domain.User
+	var interviewDetail *domain.ApplicationDetail
 	if err := s.txManager.WithinTransaction(ctx, func(txCtx context.Context) error {
 		detail, err := s.getRecruiterApplication(txCtx, applicationID, companyID, true)
 		if err != nil {
@@ -46,6 +48,13 @@ func (s *Service) ScheduleInterview(ctx context.Context, actorUserID uuid.UUID, 
 		if detail.Application.Status != domain.ApplicationStatusActive || detail.Application.Stage == domain.ApplicationStageRejected || detail.Application.Stage == domain.ApplicationStageHired {
 			return apperrors.Conflict("не можна запланувати співбесіду для цієї заявки")
 		}
+
+		user, err := s.users.GetByID(txCtx, detail.Application.CandidateUserID)
+		if err != nil {
+			return err
+		}
+		candidateUser = user
+		interviewDetail = detail
 
 		interview := &domain.Interview{
 			ApplicationID:   detail.Application.ID,
@@ -93,6 +102,17 @@ func (s *Service) ScheduleInterview(ctx context.Context, actorUserID uuid.UUID, 
 		return nil
 	}); err != nil {
 		return nil, err
+	}
+
+	if s.emailSender != nil && candidateUser != nil && interviewDetail != nil {
+		if err := s.emailSender.SendInterviewScheduled(ctx, *candidateUser, *interviewDetail, *result); err != nil {
+			s.logger.Warn("interview email hook failed",
+				zap.String("user_id", candidateUser.ID.String()),
+				zap.String("application_id", applicationID.String()),
+				zap.String("interview_id", result.ID.String()),
+				zap.Error(err),
+			)
+		}
 	}
 
 	s.logger.Info("interview scheduled",

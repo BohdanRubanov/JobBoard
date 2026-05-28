@@ -61,7 +61,7 @@ services:
       EMAIL_SMTP_PASSWORD: ${EMAIL_SMTP_PASSWORD:-}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
     volumes:
-      - file_storage:/app/storage/uploads
+      - ./storage/uploads:/app/storage/uploads
     ports:
       - "8080:8080"
     depends_on:
@@ -77,4 +77,3 @@ services:
 
 volumes:
   postgres_data:
-  file_storage:

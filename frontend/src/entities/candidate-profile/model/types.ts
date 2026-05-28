@@ -1,6 +1,7 @@
 export type FileAsset = {
   id: string;
   originalName: string;
+  url?: string;
   mimeType: string;
   sizeBytes: number;
   purpose: string;
@@ -10,6 +11,7 @@ export type FileAsset = {
 export type FileAssetDto = {
   id: string;
   original_name: string;
+  url?: string;
   mime_type: string;
   size_bytes: number;
   purpose: string;
@@ -163,6 +165,7 @@ export function mapFileAsset(dto: FileAssetDto): FileAsset {
   return {
     id: dto.id,
     originalName: dto.original_name,
+    url: dto.url,
     mimeType: dto.mime_type,
     sizeBytes: dto.size_bytes,
     purpose: dto.purpose,

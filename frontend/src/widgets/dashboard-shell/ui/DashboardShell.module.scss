@@ -1,4 +1,3 @@
-/* Dashboard Shell — sidebar redesigned to warm/cream editorial style */
 
 .shell {
   --dashboard-header-height: 72px;
@@ -14,13 +13,9 @@
     var(--gradient-page);
 }
 
-/* ── Mobile-only bar ──────────────────────────────── */
-
 .mobileBar {
   display: none;
 }
-
-/* ── Layout ───────────────────────────────────────── */
 
 .body {
   display: grid;
@@ -29,8 +24,6 @@
   min-height: calc(100vh - var(--dashboard-header-height));
   min-height: calc(100svh - var(--dashboard-header-height));
 }
-
-/* ── Sidebar ──────────────────────────────────────── */
 
 .sidebar {
   position: fixed;
@@ -50,8 +43,6 @@
   overflow: hidden;
 }
 
-/* ── Workspace label ──────────────────────────────── */
-
 .workspaceLabel {
   padding: var(--space-2) var(--space-2) var(--space-3);
   font-size: 0.68rem;
@@ -60,8 +51,6 @@
   letter-spacing: 0.1em;
   color: var(--color-muted);
 }
-
-/* ── Nav ──────────────────────────────────────────── */
 
 .nav {
   flex: 0 1 auto;
@@ -135,8 +124,6 @@
   color: #ff6b57;
 }
 
-/* ── Notification badge ───────────────────────────── */
-
 .notificationBadge {
   flex-shrink: 0;
   min-width: 20px;
@@ -153,15 +140,11 @@
   line-height: 1;
 }
 
-/* ── Logout ───────────────────────────────────────── */
-
 .logoutButton {
   margin-top: var(--space-4);
   width: 100%;
   color: var(--color-muted) !important;
 }
-
-/* ── Screen-reader only ───────────────────────────── */
 
 .srOnly {
   position: absolute;
@@ -174,8 +157,6 @@
   white-space: nowrap;
   border: 0;
 }
-
-/* ── Bottom promo card ────────────────────────────── */
 
 .sidebarPromo {
   flex: 0 0 auto;
@@ -267,8 +248,6 @@
 .promoBtn:hover {
   background: #380e2f;
 }
-
-/* ── Content ───────────────────────────────────────── */
 
 .content {
   grid-column: 2;
@@ -365,16 +344,12 @@
   white-space: nowrap;
 }
 
-/* ── Modal ─────────────────────────────────────────── */
-
 .modalActions {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-3);
   margin-top: var(--space-6);
 }
-
-/* ── Responsive ────────────────────────────────────── */
 
 @media (max-width: 960px) {
   .shell {

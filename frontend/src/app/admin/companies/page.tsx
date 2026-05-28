@@ -7,14 +7,19 @@ import {
   useAdminDeleteCompanyMutation,
 } from "@/entities/admin/api/adminApi";
 import type { AdminCompanySummary } from "@/entities/admin/model/types";
-import { Button, Modal, Skeleton } from "@/shared/ui";
+import { Button, CompanyLogo, Modal, Skeleton } from "@/shared/ui";
 
 import styles from "../AdminTable.module.scss";
 
 const PAGE_SIZE = 20;
 
+const statusLabels: Record<string, string> = {
+  active: "Активна",
+  deleted: "Деактивована",
+};
+
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString("uk-UA", { year: "numeric", month: "short", day: "numeric" });
 }
 
 export default function AdminCompaniesPage() {
@@ -58,8 +63,8 @@ export default function AdminCompaniesPage() {
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <div>
-          <h1>Companies</h1>
-          <p>View and manage all companies on the platform.</p>
+          <h1>Компанії</h1>
+          <p>Перегляд та управління всіма компаніями на платформі.</p>
         </div>
       </div>
 
@@ -76,32 +81,37 @@ export default function AdminCompaniesPage() {
         {isLoading || isFetching ? (
           <div style={{ padding: "1.5rem" }}><Skeleton rows={5} /></div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>Ні companies found.</div>
+          <div className={styles.emptyState}>Компаній не знайдено.</div>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Industry</th>
-                <th>Location</th>
-                <th>Size</th>
-                <th>Status</th>
-                <th>Open jobs</th>
-                <th>Recruiters</th>
-                <th>Created</th>
-                <th>Actions</th>
+                <th>Назва</th>
+                <th>Галузь</th>
+                <th>Місцезнаходження</th>
+                <th>Розмір</th>
+                <th>Статус</th>
+                <th>Вакансії</th>
+                <th>Рекрутери</th>
+                <th>Створено</th>
+                <th>Дії</th>
               </tr>
             </thead>
             <tbody>
               {items.map((co) => (
                 <tr key={co.id}>
-                  <td><strong>{co.name}</strong></td>
+                  <td>
+                    <div className={styles.entityCell}>
+                      <CompanyLogo name={co.name} logoUrl={co.logo_url} size="sm" />
+                      <strong>{co.name}</strong>
+                    </div>
+                  </td>
                   <td>{co.industry || "—"}</td>
                   <td>{[co.city, co.country].filter(Boolean).join(", ") || "—"}</td>
                   <td>{co.size_range || "—"}</td>
                   <td>
                     <span className={`${styles.badge} ${co.status === "active" ? styles.active : styles.deleted}`}>
-                      {co.status}
+                      {statusLabels[co.status] ?? co.status}
                     </span>
                   </td>
                   <td>{co.vacancies_count}</td>
@@ -114,7 +124,7 @@ export default function AdminCompaniesPage() {
                         className={`${styles.actionBtn} ${styles.danger}`}
                         onClick={() => setConfirmDelete(co)}
                       >
-                        Deactivate
+                        Деактивувати
                       </button>
                     </div>
                   </td>

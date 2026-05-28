@@ -12,7 +12,7 @@ import { formatPublishedDate, formatVacancyEnum, formatVacancyLocation, formatVa
 import type { Vacancy } from "@/entities/vacancy/model/types";
 import { getApiErrorMessage } from "@/shared/api/error";
 import { text } from "@/shared/text";
-import { Badge, Button, ErrorState, Modal, Skeleton } from "@/shared/ui";
+import { Badge, Button, CompanyLogo, ErrorState, Modal, Skeleton } from "@/shared/ui";
 
 import styles from "./VacancyManagement.module.scss";
 
@@ -103,11 +103,14 @@ export function RecruiterVacancyDetail({ id }: RecruiterVacancyDetailProps) {
 
       <section className={styles.panel}>
         <div className={styles.detailHeader}>
-          <div>
-            <h2>{vacancy.title}</h2>
-            <p className={styles.subtle}>
-              {vacancy.company.name} · {formatVacancyLocation(vacancy)} · {formatVacancyEnum(vacancy.employmentType)}
-            </p>
+          <div className={styles.detailTitleCell}>
+            <CompanyLogo name={vacancy.company.name} logoUrl={vacancy.company.logoUrl} size="md" />
+            <div>
+              <h2>{vacancy.title}</h2>
+              <p className={styles.subtle}>
+                {vacancy.company.name} · {formatVacancyLocation(vacancy)} · {formatVacancyEnum(vacancy.employmentType)}
+              </p>
+            </div>
           </div>
           <Badge tone={statusTone(vacancy.status)}>{formatVacancyEnum(vacancy.status ?? "draft")}</Badge>
         </div>

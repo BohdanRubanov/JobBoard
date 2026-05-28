@@ -109,9 +109,13 @@ SELECT
 	u.email_verified_at,
 	u.last_login_at,
 	u.created_at,
-	u.updated_at
+	u.updated_at,
+	COALESCE(cp.first_name, rp.first_name, '') AS first_name,
+	COALESCE(cp.last_name, rp.last_name, '') AS last_name
 FROM users u
 LEFT JOIN files af ON af.id = u.avatar_file_id
+LEFT JOIN candidate_profiles cp ON cp.user_id = u.id
+LEFT JOIN recruiter_profiles rp ON rp.user_id = u.id
 WHERE u.email = $1;
 `
 
@@ -140,9 +144,13 @@ SELECT
 	u.email_verified_at,
 	u.last_login_at,
 	u.created_at,
-	u.updated_at
+	u.updated_at,
+	COALESCE(cp.first_name, rp.first_name, '') AS first_name,
+	COALESCE(cp.last_name, rp.last_name, '') AS last_name
 FROM users u
 LEFT JOIN files af ON af.id = u.avatar_file_id
+LEFT JOIN candidate_profiles cp ON cp.user_id = u.id
+LEFT JOIN recruiter_profiles rp ON rp.user_id = u.id
 WHERE u.id = $1;
 `
 
@@ -678,6 +686,8 @@ func scanUser(scanner userScanner) (*domain.User, error) {
 		&lastLoginAt,
 		&user.CreatedAt,
 		&user.UpdatedAt,
+		&user.FirstName,
+		&user.LastName,
 	); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, apperrors.NotFound("користувача не знайдено")

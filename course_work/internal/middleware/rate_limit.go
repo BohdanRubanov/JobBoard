@@ -17,7 +17,6 @@ import (
 
 const rateLimitMessage = "Занадто багато запитів. Спробуйте пізніше."
 
-// RateLimitHandlers groups route-specific rate limit middleware.
 type RateLimitHandlers struct {
 	Login              fiber.Handler
 	Register           fiber.Handler

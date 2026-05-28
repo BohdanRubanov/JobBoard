@@ -11,7 +11,7 @@ import { useListVacanciesQuery } from "@/entities/vacancy/api/vacanciesApi";
 import { JobCard } from "@/entities/vacancy/ui";
 import { designAssets, wideIllustrationSize } from "@/shared/config/designAssets";
 import { text } from "@/shared/text";
-import { Button, Card, EmptyState, Skeleton } from "@/shared/ui";
+import { Button, Card, CompanyLogo, EmptyState, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
 import styles from "./CandidateDashboard.module.scss";
@@ -46,7 +46,7 @@ function computeProfileCompletion(profile: { firstName?: string; lastName?: stri
 function DashboardContent() {
   const { data: applications, isLoading: loadingApps } = useGetMyApplicationsQuery();
   const { data: savedJobs, isLoading: loadingSaved } = useGetSavedJobsQuery();
-  const { data: notifications } = useGetNotificationsQuery();
+  const { data: notifications } = useGetNotificationsQuery(undefined, { pollingInterval: 30000 });
   const { data: profile } = useGetCandidateProfileQuery();
   const { data: recentVacancies, isLoading: loadingVacancies } = useListVacanciesQuery({ limit: 3, sort: "newest" });
 
@@ -134,7 +134,8 @@ function DashboardContent() {
             <div className={styles.recentList}>
               {activeApps.slice(0, 4).map((app) => (
                 <Link key={app.id} href={`/candidate/applications/${app.id}`} className={styles.recentItem}>
-                  <div>
+                  <CompanyLogo name={app.vacancy.company.name} logoUrl={app.vacancy.company.logo_url} size="sm" className={styles.recentLogo} />
+                  <div className={styles.recentCopy}>
                     <strong>{app.vacancy.title}</strong>
                     <span>{app.vacancy.company.name}</span>
                   </div>
@@ -159,7 +160,8 @@ function DashboardContent() {
             <div className={styles.recentList}>
               {savedJobs.items.slice(0, 4).map((saved) => (
                 <Link key={saved.vacancy_id} href={`/jobs/${saved.vacancy.id}`} className={styles.recentItem}>
-                  <div>
+                  <CompanyLogo name={saved.vacancy.company.name} logoUrl={saved.vacancy.company.logo_url} size="sm" className={styles.recentLogo} />
+                  <div className={styles.recentCopy}>
                     <strong>{saved.vacancy.title}</strong>
                     <span>{saved.vacancy.company.name}</span>
                   </div>

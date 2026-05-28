@@ -9,8 +9,13 @@ import styles from "../AdminTable.module.scss";
 
 const PAGE_SIZE = 20;
 
+const statusLabels: Record<string, string> = {
+  active: "Активний",
+  suspended: "Заблокований",
+};
+
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString("uk-UA", { year: "numeric", month: "short", day: "numeric" });
 }
 
 export default function AdminRecruitersPage() {
@@ -47,7 +52,7 @@ export default function AdminRecruitersPage() {
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <div>
-          <h1>Recruiters</h1>
+          <h1>Рекрутери</h1>
           <p>Перегляд усіх акаунтів рекрутерів та їхніх компаній.</p>
         </div>
       </div>
@@ -64,9 +69,9 @@ export default function AdminRecruitersPage() {
           value={status}
           onChange={(e) => { setStatus(e.target.value); setOffset(0); }}
         >
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          <option value="suspended">Suspended</option>
+          <option value="">Усі статуси</option>
+          <option value="active">Активний</option>
+          <option value="suspended">Заблокований</option>
         </select>
       </div>
 
@@ -74,18 +79,18 @@ export default function AdminRecruitersPage() {
         {isLoading || isFetching ? (
           <div style={{ padding: "1.5rem" }}><Skeleton rows={5} /></div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>Ні recruiters found.</div>
+          <div className={styles.emptyState}>Рекрутерів не знайдено.</div>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Name</th>
+                <th>Ім'я</th>
                 <th>Email</th>
-                <th>Status</th>
-                <th>Company</th>
-                <th>Vacancies</th>
-                <th>Applications received</th>
-                <th>Joined</th>
+                <th>Статус</th>
+                <th>Компанія</th>
+                <th>Вакансії</th>
+                <th>Заявок отримано</th>
+                <th>Зареєстрований</th>
               </tr>
             </thead>
             <tbody>
@@ -95,7 +100,7 @@ export default function AdminRecruitersPage() {
                   <td>{r.email}</td>
                   <td>
                     <span className={`${styles.badge} ${r.status === "active" ? styles.active : styles.suspended}`}>
-                      {r.status}
+                      {statusLabels[r.status] ?? r.status}
                     </span>
                   </td>
                   <td>{r.company_name || "—"}</td>

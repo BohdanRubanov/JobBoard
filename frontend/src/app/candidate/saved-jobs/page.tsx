@@ -10,7 +10,7 @@ import { formatVacancyEnum, formatVacancyLocation, formatVacancySalary } from "@
 import { getApiErrorMessage } from "@/shared/api/error";
 import { designAssets } from "@/shared/config/designAssets";
 import { text } from "@/shared/text";
-import { Badge, Button, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
+import { Badge, Button, CompanyLogo, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
 import { DashboardPageHeading } from "@/widgets/dashboard-shell";
 
 import styles from "./SavedJobsPage.module.scss";
@@ -76,9 +76,7 @@ function SavedJobsList() {
 
         return (
           <article className={styles.card} key={sj.vacancy_id}>
-            <div className={styles.logoBox} aria-hidden="true">
-              {v.company.name.slice(0, 1).toUpperCase()}
-            </div>
+            <CompanyLogo name={v.company.name} logoUrl={v.company.logo_url} size="md" className={styles.logoBox} />
             <div className={styles.main}>
               <h2>
                 <Link href={`/jobs/${v.id}`}>{v.title}</Link>

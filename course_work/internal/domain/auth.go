@@ -22,6 +22,8 @@ type User struct {
 	PasswordHash    string
 	Role            string
 	Status          string
+	FirstName       string
+	LastName        string
 	AvatarFileID    *uuid.UUID
 	AvatarURL       string
 	AvatarFile      *File

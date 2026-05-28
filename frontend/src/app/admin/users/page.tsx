@@ -15,6 +15,18 @@ import styles from "../AdminTable.module.scss";
 
 const PAGE_SIZE = 20;
 
+const statusLabels: Record<string, string> = {
+  active: "Активний",
+  suspended: "Заблокований",
+  pending_email_verification: "Очікує підтвердження",
+};
+
+const roleLabels: Record<string, string> = {
+  candidate: "Кандидат",
+  recruiter: "Рекрутер",
+  admin: "Адміністратор",
+};
+
 function StatusBadge({ status }: { status: string }) {
   const cls =
     status === "active"
@@ -22,16 +34,16 @@ function StatusBadge({ status }: { status: string }) {
       : status === "suspended"
       ? styles.suspended
       : styles.pending;
-  return <span className={`${styles.badge} ${cls}`}>{status}</span>;
+  return <span className={`${styles.badge} ${cls}`}>{statusLabels[status] ?? status}</span>;
 }
 
 function RoleBadge({ role }: { role: string }) {
   const cls = role === "candidate" ? styles.candidate : styles.recruiter;
-  return <span className={`${styles.badge} ${cls}`}>{role}</span>;
+  return <span className={`${styles.badge} ${cls}`}>{roleLabels[role] ?? role}</span>;
 }
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString("uk-UA", { year: "numeric", month: "short", day: "numeric" });
 }
 
 export default function AdminUsersPage() {
@@ -100,8 +112,8 @@ export default function AdminUsersPage() {
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <div>
-          <h1>Users</h1>
-          <p>Manage all platform users.</p>
+          <h1>Користувачі</h1>
+          <p>Управління всіма користувачами платформи.</p>
         </div>
       </div>
 
@@ -117,19 +129,19 @@ export default function AdminUsersPage() {
           value={role}
           onChange={(e) => { setRole(e.target.value); setOffset(0); }}
         >
-          <option value="">All roles</option>
-          <option value="candidate">Candidate</option>
-          <option value="recruiter">Recruiter</option>
+          <option value="">Усі ролі</option>
+          <option value="candidate">Кандидат</option>
+          <option value="recruiter">Рекрутер</option>
         </select>
         <select
           className={styles.filterSelect}
           value={status}
           onChange={(e) => { setStatus(e.target.value); setOffset(0); }}
         >
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          <option value="suspended">Suspended</option>
-          <option value="pending_email_verification">Pending verification</option>
+          <option value="">Усі статуси</option>
+          <option value="active">Активний</option>
+          <option value="suspended">Заблокований</option>
+          <option value="pending_email_verification">Очікує підтвердження</option>
         </select>
       </div>
 
@@ -139,17 +151,17 @@ export default function AdminUsersPage() {
             <Skeleton rows={5} />
           </div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>Ні users found.</div>
+          <div className={styles.emptyState}>Користувачів не знайдено.</div>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
                 <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Last login</th>
-                <th>Joined</th>
-                <th>Actions</th>
+                <th>Роль</th>
+                <th>Статус</th>
+                <th>Останній вхід</th>
+                <th>Зареєстрований</th>
+                <th>Дії</th>
               </tr>
             </thead>
             <tbody>

@@ -3,6 +3,15 @@
 import { useAdminAnalyticsQuery } from "@/entities/admin/api/adminApi";
 import { Skeleton } from "@/shared/ui";
 
+const stageLabels: Record<string, string> = {
+  submitted: "Надіслано",
+  reviewing: "На розгляді",
+  interview: "Співбесіда",
+  offer: "Офер",
+  hired: "Прийнято",
+  rejected: "Відхилено",
+};
+
 import styles from "../AdminDashboard.module.scss";
 
 export default function AdminAnalyticsPage() {
@@ -17,32 +26,32 @@ export default function AdminAnalyticsPage() {
   return (
     <div className={styles.stack}>
       <div className={styles.pageHeader}>
-        <h1>Analytics</h1>
-        <p>Platform-wide statistics and trends.</p>
+        <h1>Аналітика</h1>
+        <p>Загальна статистика та тенденції платформи.</p>
       </div>
 
       <div className={styles.statsGrid}>
-        <div className={styles.statCard}><span>Total users</span><strong>{data?.total_users ?? 0}</strong></div>
-        <div className={styles.statCard}><span>Candidates</span><strong>{data?.total_candidates ?? 0}</strong></div>
-        <div className={styles.statCard}><span>Recruiters</span><strong>{data?.total_recruiters ?? 0}</strong></div>
-        <div className={styles.statCard}><span>Companies</span><strong>{data?.total_companies ?? 0}</strong></div>
-        <div className={`${styles.statCard} ${styles.highlight}`}><span>Total vacancies</span><strong>{data?.total_vacancies ?? 0}</strong></div>
-        <div className={styles.statCard}><span>Published</span><strong>{data?.published_vacancies ?? 0}</strong></div>
-        <div className={styles.statCard}><span>Draft</span><strong>{data?.draft_vacancies ?? 0}</strong></div>
-        <div className={styles.statCard}><span>Archived</span><strong>{data?.archived_vacancies ?? 0}</strong></div>
-        <div className={styles.statCard}><span>Closed</span><strong>{data?.closed_vacancies ?? 0}</strong></div>
-        <div className={`${styles.statCard} ${styles.success}`}><span>Total applications</span><strong>{data?.total_applications ?? 0}</strong></div>
+        <div className={styles.statCard}><span>Усього користувачів</span><strong>{data?.total_users ?? 0}</strong></div>
+        <div className={styles.statCard}><span>Кандидати</span><strong>{data?.total_candidates ?? 0}</strong></div>
+        <div className={styles.statCard}><span>Рекрутери</span><strong>{data?.total_recruiters ?? 0}</strong></div>
+        <div className={styles.statCard}><span>Компанії</span><strong>{data?.total_companies ?? 0}</strong></div>
+        <div className={`${styles.statCard} ${styles.highlight}`}><span>Усього вакансій</span><strong>{data?.total_vacancies ?? 0}</strong></div>
+        <div className={styles.statCard}><span>Опубліковано</span><strong>{data?.published_vacancies ?? 0}</strong></div>
+        <div className={styles.statCard}><span>Чернетка</span><strong>{data?.draft_vacancies ?? 0}</strong></div>
+        <div className={styles.statCard}><span>Архів</span><strong>{data?.archived_vacancies ?? 0}</strong></div>
+        <div className={styles.statCard}><span>Закрито</span><strong>{data?.closed_vacancies ?? 0}</strong></div>
+        <div className={`${styles.statCard} ${styles.success}`}><span>Усього заявок</span><strong>{data?.total_applications ?? 0}</strong></div>
       </div>
 
       <div className={styles.twoCol}>
         <div className={styles.section}>
-          <div className={styles.sectionHeader}><h3>Applications by stage</h3></div>
+          <div className={styles.sectionHeader}><h3>Заявки за стадіями</h3></div>
           <div className={styles.barChart}>
             {stages.length === 0 ? (
-              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Ні data</p>
+              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Немає даних</p>
             ) : stages.map(([stage, count]) => (
               <div key={stage} className={styles.barItem}>
-                <span className={styles.barLabel}>{stage}</span>
+                <span className={styles.barLabel}>{stageLabels[stage] ?? stage}</span>
                 <div className={styles.barTrack}>
                   <div
                     className={styles.barFill}
@@ -56,10 +65,10 @@ export default function AdminAnalyticsPage() {
         </div>
 
         <div className={styles.section}>
-          <div className={styles.sectionHeader}><h3>Top companies by open vacancies</h3></div>
+          <div className={styles.sectionHeader}><h3>Топ компанії за вакансіями</h3></div>
           <div className={styles.barChart}>
             {(data?.top_companies_by_vacancies.length ?? 0) === 0 ? (
-              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Ні data</p>
+              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Немає даних</p>
             ) : data?.top_companies_by_vacancies.map((co) => (
               <div key={co.id} className={styles.barItem}>
                 <span className={styles.barLabel} title={co.name}>{co.name.slice(0, 12)}{co.name.length > 12 ? "…" : ""}</span>
@@ -78,10 +87,10 @@ export default function AdminAnalyticsPage() {
 
       <div className={styles.twoCol}>
         <div className={styles.section}>
-          <div className={styles.sectionHeader}><h3>New users (last 7 days)</h3></div>
+          <div className={styles.sectionHeader}><h3>Нові користувачі (останні 7 днів)</h3></div>
           <div className={styles.barChart}>
             {(data?.new_users_last_7_days.length ?? 0) === 0 ? (
-              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Ні data</p>
+              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Немає даних</p>
             ) : data?.new_users_last_7_days.map((d) => (
               <div key={d.date} className={styles.barItem}>
                 <span className={styles.barLabel}>{d.date.slice(5)}</span>
@@ -101,10 +110,10 @@ export default function AdminAnalyticsPage() {
         </div>
 
         <div className={styles.section}>
-          <div className={styles.sectionHeader}><h3>New vacancies (last 7 days)</h3></div>
+          <div className={styles.sectionHeader}><h3>Нові вакансії (останні 7 днів)</h3></div>
           <div className={styles.barChart}>
             {(data?.new_vacancies_last_7_days.length ?? 0) === 0 ? (
-              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Ні data</p>
+              <p style={{ color: "#94a3b8", fontSize: "0.875rem" }}>Немає даних</p>
             ) : data?.new_vacancies_last_7_days.map((d) => (
               <div key={d.date} className={styles.barItem}>
                 <span className={styles.barLabel}>{d.date.slice(5)}</span>

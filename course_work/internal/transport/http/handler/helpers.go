@@ -90,6 +90,7 @@ func toUserResponse(user domain.User) dto.UserResponse {
 	var avatarFile *dto.FileResponse
 	if user.AvatarFile != nil {
 		out := toFileResponse(*user.AvatarFile)
+		out.URL = user.AvatarURL
 		avatarFile = &out
 	}
 
@@ -98,6 +99,8 @@ func toUserResponse(user domain.User) dto.UserResponse {
 		Email:           user.Email,
 		Role:            user.Role,
 		Status:          user.Status,
+		FirstName:       user.FirstName,
+		LastName:        user.LastName,
 		AvatarFileID:    uuidPtrToStringPtr(user.AvatarFileID),
 		AvatarURL:       user.AvatarURL,
 		AvatarFile:      avatarFile,
@@ -124,6 +127,7 @@ func toCandidateProfileResponse(profile domain.CandidateProfile) dto.CandidatePr
 	var avatarFile *dto.FileResponse
 	if profile.AvatarFile != nil {
 		out := toFileResponse(*profile.AvatarFile)
+		out.URL = profile.AvatarURL
 		avatarFile = &out
 	}
 
@@ -157,6 +161,7 @@ func toFileResponse(file domain.File) dto.FileResponse {
 	return dto.FileResponse{
 		ID:           file.ID.String(),
 		OriginalName: file.OriginalName,
+		URL:          file.PublicURL,
 		MimeType:     file.MimeType,
 		SizeBytes:    file.SizeBytes,
 		Purpose:      file.Purpose,
@@ -202,6 +207,7 @@ func toRecruiterProfileResponse(profile domain.RecruiterProfile) dto.RecruiterPr
 	var avatarFile *dto.FileResponse
 	if profile.AvatarFile != nil {
 		out := toFileResponse(*profile.AvatarFile)
+		out.URL = profile.AvatarURL
 		avatarFile = &out
 	}
 
