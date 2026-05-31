@@ -52,12 +52,12 @@ The interface is written in Ukrainian.
 
 ```text
 course_web/
-├── backend/       Go REST API
+├── course_work/    Go REST API
 ├── frontend/      Next.js client
 └── README.md
 ```
 
-Backend details are in [backend/README.md](backend/README.md).
+Backend details are in [course_work/README.md](course_work/README.md).
 Frontend details are in [frontend/README.md](frontend/README.md).
 
 ## Local Setup
@@ -65,7 +65,7 @@ Frontend details are in [frontend/README.md](frontend/README.md).
 Backend:
 
 ```sh
-cd backend
+cd course_work
 cp .env.example .env
 docker compose up -d postgres redis
 go run ./cmd/migrate -direction up
@@ -93,7 +93,7 @@ URLs:
 ## Docker
 
 ```sh
-cd backend
+cd course_work
 make up
 make seed-dev
 ```
@@ -125,7 +125,7 @@ For admin access, keep `admin@jobboard.local` in `ADMIN_EMAILS`.
 Backend:
 
 ```sh
-cd backend
+cd course_work
 go build ./...
 go vet ./...
 go test ./... -count=1

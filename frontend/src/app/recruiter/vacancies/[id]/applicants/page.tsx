@@ -293,7 +293,7 @@ function ApplicantsContent({ vacancyId }: { vacancyId: string }) {
                       variant="secondary"
                       onClick={() => {
                         setDownloadError("");
-                        downloadResume(applicant.resume_file_id!).catch((requestError: unknown) => {
+                        downloadResume(applicant.resume_file_id!).catch(() => {
                           setDownloadError(text.recruiter.applicants.resumeDownloadFailed);
                         });
                       }}

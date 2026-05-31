@@ -53,7 +53,7 @@ export function VerifyEmailPanel() {
         setFailed(true);
         setMessage(getPublicAuthFormErrorMessage(error));
       });
-  }, [accessToken, dispatch, fetchCurrentUser, text.auth.verifyEmail.verified, token, verifyEmail]);
+  }, [accessToken, dispatch, fetchCurrentUser, token, verifyEmail]);
 
   useEffect(() => {
     if (!accessToken || failed || message !== text.auth.verifyEmail.verified || refreshedUserRef.current) {
@@ -67,7 +67,7 @@ export function VerifyEmailPanel() {
       .catch(() => {
         refreshedUserRef.current = false;
       });
-  }, [accessToken, dispatch, failed, fetchCurrentUser, message, text.auth.verifyEmail.verified]);
+  }, [accessToken, dispatch, failed, fetchCurrentUser, message]);
 
   if (!token) {
     return (

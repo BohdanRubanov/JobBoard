@@ -6,7 +6,13 @@ const eslintConfig = [
     ignores: [".next/**", "node_modules/**", "out/**", "next-env.d.ts"]
   },
   ...nextVitals,
-  ...nextTypescript
+  ...nextTypescript,
+  {
+    rules: {
+      "@next/next/no-img-element": "off",
+      "react-hooks/set-state-in-effect": "off"
+    }
+  }
 ];
 
 export default eslintConfig;

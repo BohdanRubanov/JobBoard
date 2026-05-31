@@ -13,5 +13,5 @@ coverage
 coverage.out
 *.log
 *.tsbuildinfo
-backend/storage/uploads/
+course_work/storage/uploads/
 frontend/design/

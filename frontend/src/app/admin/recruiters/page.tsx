@@ -84,7 +84,7 @@ export default function AdminRecruitersPage() {
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Ім'я</th>
+                <th>Ім&apos;я</th>
                 <th>Email</th>
                 <th>Статус</th>
                 <th>Компанія</th>

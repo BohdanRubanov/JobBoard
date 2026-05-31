@@ -152,7 +152,7 @@ function CheckCircleIcon() {
 
 const howItWorksIconBgs = ["#fff0ea", "#e8fbf8", "rgba(74, 18, 63, 0.08)"] as const;
 const howItWorksIconColors = ["var(--color-coral-dark)", "var(--color-teal-deep)", "var(--color-wine)"] as const;
-const howItWorksIcons = [<SearchIcon />, <FileTextIcon />, <CheckCircleIcon />] as const;
+const howItWorksIcons = [<SearchIcon key="search" />, <FileTextIcon key="file" />, <CheckCircleIcon key="check" />] as const;
 
 function CtaBanner() {
   const currentUser = useAppSelector((state) => state.auth.currentUser);

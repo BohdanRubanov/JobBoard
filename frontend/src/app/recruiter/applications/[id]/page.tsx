@@ -350,7 +350,7 @@ function ApplicantDetailContent({ id }: { id: string }) {
             variant="secondary"
             onClick={() => {
               setDownloadError("");
-              downloadResume(app.resume_file!.id, app.resume_file!.original_name).catch((requestError: unknown) => {
+              downloadResume(app.resume_file!.id, app.resume_file!.original_name).catch(() => {
                 setDownloadError(text.recruiter.applicants.resumeDownloadFailed);
               });
             }}
